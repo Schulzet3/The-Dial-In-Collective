@@ -3,7 +3,7 @@ on:
   push:
     branches: ['ops/3987-ci-diagnosis-20261129']
 permissions:
-  contents: write
+  contents: read
   actions: read
 jobs:
   diagnosis:
@@ -19,35 +19,39 @@ jobs:
       - uses: actions/setup-node@v7.1.0
         with:
           node-version: '22'
-      - name: Verify exact publication and prepare bounded documentation objects
+      - name: Preserve exact source and inspect manifest delivery without writes
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p /tmp/dic-closeout-evidence
-          git show "$GITHUB_SHA:docs/workstreams/issue3987-dev-closeout.patch" > /tmp/dic-dev.patch
-          test "$(sha256sum /tmp/dic-dev.patch | cut -d' ' -f1)" = 0a7221c93b3877b9d7309f693a75cd4b178d99b1377c920238aeec4bf4534451
-          git show "$GITHUB_SHA:docs/workstreams/issue3987-final-closeout-worker.mjs" > .dic-closeout.mjs
-          test "$(git hash-object .dic-closeout.mjs)" = 0fb8cb0b584bf7cfb3336fca2e820dd966a3511f
-          git show "$GITHUB_SHA:docs/workstreams/issue3987-closeout-transforms.json" > /tmp/dic-transforms.json
-          test "$(git hash-object /tmp/dic-transforms.json)" = 1ca068ad30f821ad2b5292cf77ec7e7aaceb4839
-          python3 - <<'PY'
-          from pathlib import Path
-          import json
-          p=Path('.dic-closeout.mjs');s=p.read_text()
-          for a,b in json.loads(Path('/tmp/dic-transforms.json').read_text()):
-            assert s.count(a)==1, (a,s.count(a))
-            s=s.replace(a,b)
-          p.write_text(s)
-          PY
-          test "$(git hash-object .dic-closeout.mjs)" = bc2bf5a173b132318f54c70e1711cf0a6550a8de
-          node --check .dic-closeout.mjs
-          node .dic-closeout.mjs
+          mkdir -p /tmp/dic-manifest-evidence
+          test "$(git rev-parse HEAD:docs/ai/PREFLIGHT.md)" = c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f
+          git branch dic-closeout-current 61ab521703fc08f77db7366bf985dc3211861717
+          git bundle create /tmp/dic-manifest-evidence/current.bundle refs/heads/dic-closeout-current ^1b9d53404af4e739044ab971279734e53e6481e0
+          node --input-type=module <<'JS'
+          import {writeFileSync} from 'node:fs';import {execFileSync} from 'node:child_process';import {createHash} from 'node:crypto';
+          const out='/tmp/dic-manifest-evidence',dev='61ab521703fc08f77db7366bf985dc3211861717',prod='e124071d725c7d5719b95890051d41f1ac054757';
+          const api=async path=>{const r=await fetch('https://api.github.com/repos/'+process.env.GITHUB_REPOSITORY+path,{headers:{Authorization:'Bearer '+process.env.GH_TOKEN,Accept:'application/vnd.github+json'}});if(!r.ok)throw Error('GitHub '+r.status);return r.json();};
+          if((await api('/git/ref/heads/development/backend-foundation')).object.sha!==dev)throw Error('Development moved');
+          if((await api('/git/ref/heads/release/production')).object.sha!==prod)throw Error('Production moved');
+          const rows=[];
+          for(const [host,origin] of [['primary','https://app.dialincollective.com'],['immutable','https://6b0c55e3dba4b0a6fb83a2fb--the-dial-in-collective.netlify.app']])for(const [route,path] of [['/','site/cloud.html'],['/admin.html','site/admin.html'],['/cloud/main.js','site/cloud/main.js'],['/lib/engine.js','site/lib/engine.js'],['/manifest.webmanifest','site/manifest.webmanifest']]){
+            const r=await fetch(origin+route,{method:'GET',redirect:'error',signal:AbortSignal.timeout(15000)}),b=Buffer.from(await r.arrayBuffer()),expected=execFileSync('git',['show',prod+':'+path]);
+            const name=host+'-'+(route==='/'?'root':route.slice(1).replaceAll('/','_'));writeFileSync(out+'/'+name,b);
+            const row={host,route,status:r.status,content_type:r.headers.get('content-type'),bytes:b.length,sha256:createHash('sha256').update(b).digest('hex'),source_sha256:createHash('sha256').update(expected).digest('hex'),exact_source_bytes:b.equals(expected)};
+            if(route==='/manifest.webmanifest'){try{const m=JSON.parse(b.toString());row.valid_json=!!m&&m.id==='/'&&m.start_url==='/'&&m.scope==='/'&&m.display==='standalone';}catch{row.valid_json=false;}row.json_mime=/^application\/(?:manifest\+json|json)(?:\s*;|$)/i.test(row.content_type||'');}
+            rows.push(row);
+          }
+          writeFileSync(out+'/responses.json',JSON.stringify(rows,null,2));
+          for(const path of ['netlify.toml','build_cloud.mjs','scripts/release/production-readonly-smoke.mjs'])writeFileSync(out+'/production-'+path.replaceAll('/','_'),execFileSync('git',['show',prod+':'+path]));
+          writeFileSync(out+'/runtime-production-diff.txt',execFileSync('git',['diff','--name-status',prod,dev,'--','site','build_cloud.mjs','netlify.toml'],{encoding:'utf8'}));
+          console.log('Read-only source/response capture complete. Failed manifest MIME is NOT relabeled PASS; no GitHub/provider/data writes.');
+          JS
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: dic-3987-final-production-closeout
-          path: /tmp/dic-closeout-evidence/
+          name: dic-3987-manifest-exact-source
+          path: /tmp/dic-manifest-evidence/
           retention-days: 7
           if-no-files-found: error
