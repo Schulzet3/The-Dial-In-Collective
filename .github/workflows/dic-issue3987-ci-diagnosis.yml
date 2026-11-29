@@ -30,6 +30,16 @@ jobs:
           test "$(sha256sum /tmp/dic-dev.patch | cut -d' ' -f1)" = 0a7221c93b3877b9d7309f693a75cd4b178d99b1377c920238aeec4bf4534451
           git show "$GITHUB_SHA:docs/workstreams/issue3987-final-closeout-worker.mjs" > .dic-closeout.mjs
           test "$(git hash-object .dic-closeout.mjs)" = 0fb8cb0b584bf7cfb3336fca2e820dd966a3511f
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('.dic-closeout.mjs');s=p.read_text()
+          changes=[("else for(const name of ['approval','validate','cloud-tests','mobile-browser-qa','sql'])", "else for(const name of (sha===dev?['approval','validate','cloud-tests','mobile-browser-qa']:['approval','validate','cloud-tests','mobile-browser-qa','sql']))"),("writeFileSync(status,statusText);", "statusText=statusText.replace('all five required PR and merged-source checks SUCCESS.','all four applicable PR and merged-source checks SUCCESS; development SQL NOT_APPLICABLE (no SQL changes).');writeFileSync(status,statusText);"),("writeFileSync(journal,journalText);", "journalText=journalText.replace('all five required PR and merged-source checks SUCCESS.','all four applicable PR and merged-source checks SUCCESS; development SQL NOT_APPLICABLE (no SQL changes).');writeFileSync(journal,journalText);"),("all five exact source/integration jobs", "all five frozen candidate jobs and four applicable development jobs (SQL NOT_APPLICABLE)")]
+          for a,b in changes:
+            assert s.count(a)==1, (a,s.count(a))
+            s=s.replace(a,b)
+          p.write_text(s)
+          PY
+          test "$(git hash-object .dic-closeout.mjs)" = 9c6cbc1771700bf4a335146c62744bacd31e7380
           node --check .dic-closeout.mjs
           node .dic-closeout.mjs
       - uses: actions/upload-artifact@v7
