@@ -1,0 +1,23 @@
+name: Issue 3987 nonpublishing source preparation
+on:
+  push:
+    branches: [ops/3987-shot-autofill-preparation]
+permissions:
+  contents: write
+concurrency:
+  group: dic-3987-source-preparation
+  cancel-in-progress: false
+jobs:
+  prepare:
+    if: github.repository == 'Schulzet3/The-Dial-In-Collective'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare and test only the owner-approved source branch
+        run: node scripts/task3987/prepare.mjs

@@ -1,0 +1,74 @@
+export function prefill(s,coffeeId,options={}) {
+ const v=activeVersion(s),p=coffeeState(s,coffeeId),basket=v.baskets.find(x=>x.id===options.basketId&&!x.archived)||selectedBasket(s,coffeeId),style=options.style||p.style,feed=options.feedMode||feedMode(v);
+ // Temperature follows the latest saved actual across coffees on this setup.
+ // Coffee-specific dose and grind remain scoped below; no cross-equipment transfer.
+ const history=s.shots.filter(x=>!x.hidden&&x.setupVersionId===v.id&&typeof x.timestamp==='string'&&x.timestamp.trim()&&Number.isFinite(Date.parse(x.timestamp))).sort((a,b)=>Date.parse(b.timestamp)-Date.parse(a.timestamp));
+ // Imported archival measurements remain in History but cannot prefill an
+ // impossible dose or an out-of-espresso-range grind into a new shot.
+ const [minDose,maxDose]=CONFIG.bounds.doseG;
+ // Only a physically measured, loggable historical shot may seed numeric
+ // Log Shot prefills. Keep incomplete/invalid imports and private notes in
+ // History unchanged; they do not outrank an older valid measurement.
+ // An archived shot with a corrupted explicit grinder or recorded temperature
+ // must not supply a new shot's dose, grind or temperature. Original History
+ // stays untouched; missing optional controls retain legacy compatibility.
+ // Prefer the older shot's own espresso range, never silently translate grind.
+ // A historical calibration may be disjoint from today's active espresso range.
+ // The shared familyEvidenceShots gate already verifies original physical
+ // eligibility; use the recorded scale for prefills, not today's scale.
+ // Unknown legacy calibration still falls back to the active range.
+ const versionsById=new Map((s.setups||[]).flatMap(set=>set.versions||[]).map(x=>[x.id,x]));
+ const admissible=sh=>{
+  if(sh.grindSetting!=null){
+   const originalVersion=versionsById.get(sh.setupVersionId);
+   const originalCalibration=originalVersion?.calibrations?.find(c=>c.id===sh.calibrationId);
+   const min=finite(sh.snapshot?.grinderMin)?sh.snapshot.grinderMin:
+    finite(originalCalibration?.min)?originalCalibration.min:
+    sh.calibrationId===originalVersion?.calibrationId?originalVersion?.grinderMin:v.grinderMin;
+   const max=finite(sh.snapshot?.grinderMax)?sh.snapshot.grinderMax:
+    finite(originalCalibration?.max)?originalCalibration.max:
+    sh.calibrationId===originalVersion?.calibrationId?originalVersion?.grinderMax:v.grinderMax;
+   if(!finite(sh.grindSetting)||sh.grindSetting<0||
+      (finite(min)&&sh.grindSetting<min)||
+      (finite(max)&&sh.grindSetting>max)||
+      (finite(min)&&finite(max)&&max<=min))return false;
+  }
+  return sh.tempC==null||validRecordedTemperature(sh.tempC);
+ };
+ // Original saved grinder calibration, not today's range, must qualify
+ // archived measurements before they prefill a fresh Log Shot.
+ const allMeasured=familyEvidenceShots(s,history).filter(admissible);
+ const measured=allMeasured.filter(x=>x.coffeeId===coffeeId);
+ const doses=measured.filter(x=>x.basketId===basket.id&&finite(x.doseG)&&x.doseG>=minDose&&x.doseG<=maxDose),
+  grinds=measured.filter(x=>x.basketId===basket.id&&x.style===style&&x.feedMode===feed&&x.calibrationId===v.calibrationId&&
+   finite(x.grindSetting)&&x.grindSetting>=v.grinderMin&&x.grindSetting<=v.grinderMax);
+ // A recorded temperature is still retained in History, but an archive
+ // with impossible dose/yield/time is not a reliable prior actual shot.
+ // Reuse existing Log Shot bounds; do not invent temperature thresholds.
+ const temp=allMeasured.find(x=>validRecordedTemperature(x.tempC));
+ // Reuse an actual successful dial, never a suggested or averaged value.
+ // Respect the existing selected recipe family and explicit Make Current choice.
+ // Later unsuccessful experiments must not replace the dialed-in setting.
+ const selected=chooseRecipeFamily(s,coffeeId,style,v,basket,feed,p);
+ const successful=grinds.filter(x=>x.dialedIn===true&&isDialed(x.tasteScales));
+ const familyId=selected?.family?.id;
+ const familySuccess=familyId?successful.filter(x=>x.familyId===familyId):[];
+ const favoriteId=familyId?p.favoriteShots?.[familyId]:null;
+ const favorite=favoriteId?familySuccess.find(x=>x.id===favoriteId&&!x.cloudPending):null;
+ const grind=favorite||familySuccess[0]||successful[0]||grinds[0];
+ // Recall may cross coffee/style/basket/feed, but never silently alter the
+ // stored temperature or pretend it was measured in the new context.
+ // Unknown archival context must not be guessed.
+ let tempSource='';
+ if(temp&&v.advanced?.temperature){
+  const differences=[];
+  if(temp.coffeeId!==coffeeId)differences.push('a different coffee');
+  if(temp.basketId!=null&&temp.basketId!==basket.id)differences.push('a different basket');
+  if(temp.feedMode!=null&&temp.feedMode!==feed)
+   differences.push(temp.feedMode==='slow'?'Slow Feed':temp.feedMode==='standard'?'Standard Feed':'a different feed mode');
+  if(temp.style!==style)
+   tempSource=`Last used on ${temp.style}${differences.length?` (${differences.join(', ')})`:''}`;
+  else if(differences.length)tempSource=`Last used with ${differences.join(' and ')}`;
+ }
+ return {doseG:doses[0]?.doseG??basket.doseG,yieldG:'',timeS:'',grindSetting:grind?.grindSetting??'',tempC:v.advanced?.temperature?(temp?.tempC??null):null,tempSource,style,basketId:basket.id,feedMode:feed,tasteScales:{extraction:null,body:null,clarity:null,sweetness:null,astringency:null},notes:''};
+}
