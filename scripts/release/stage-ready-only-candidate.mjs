@@ -155,7 +155,7 @@ export function stageReadyOnlyCandidate({repoDir=process.cwd(),developmentSource
   compatibleAuditSupportPaths:compatibleAuditSupport});
  const restoredSqlTests=discoverReviewedRestoredSqlTests({
   queue,restoredPaths:plan.restored_paths,publishedSourceSha,
-  developmentSourceSha,sourceObjectAt,selectedReadyItems:plan.ready_items
+  developmentSourceSha,sourceObjectAt,selectedReadyItems:plan.ready_items,isAncestor:ancestor
  });
  const restoredR232Tests=discoverReviewedRestoredR232CoffeeTests({
   queue,restoredPaths:plan.restored_paths,publishedSourceSha,

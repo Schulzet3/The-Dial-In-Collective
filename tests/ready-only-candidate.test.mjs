@@ -1701,3 +1701,36 @@ test('#3987 delivered SQL fixtures remain eligible after exact published baselin
   sourceObjectAt:(ref,path)=>ref===A+'^'&&path===first.path?null:at(ref,path)}),
   /modified a delivered SQL fixture/);
 });
+
+
+test('#3992 inherited deployed SQL fixtures require ancestor and exact historical bytes',()=>{
+ const specs=[REVIEWED_SOURCE_PATH_CASE_SQL_TEST,...REVIEWED_UNREADY_SQL_SUITE];
+ const objects=new Map(),rows=[];
+ for(const spec of specs){
+  objects.set(spec.path,'100644:'+spec.unpublishedBlob);
+  for(const migration of spec.chain?spec.chain.map(s=>s.migration):[spec.migration]){
+   objects.set(migration,'100644:'+D);
+   rows.push({id:'delivered-'+rows.length,state:'DEPLOYED',issue:509,
+    delivered_source_sha:A,scope_paths:[migration]});
+  }
+ }
+ const at=(ref,path)=>objects.get(path)||null;
+ const args={queue:{items:rows},restoredPaths:[],publishedSourceSha:B,
+  developmentSourceSha:C,sourceObjectAt:at,selectedReadyItems:[],
+  isAncestor:(from,to)=>from===A&&to===B};
+ assert.deepEqual(discoverReviewedRestoredSqlTests(args),[]);
+ for(const isAncestor of [undefined,()=>false,()=>undefined,()=>{throw Error('missing ancestry');}])
+  assert.throws(()=>discoverReviewedRestoredSqlTests({...args,isAncestor}));
+ const first=REVIEWED_SOURCE_PATH_CASE_SQL_TEST;
+ for(const path of [first.path,first.migration])for(const bad of [null,'100644:'+C])
+  assert.throws(()=>discoverReviewedRestoredSqlTests({...args,
+   sourceObjectAt:(ref,p)=>ref===A&&p===path?bad:at(ref,p)}));
+ assert.throws(()=>discoverReviewedRestoredSqlTests({...args,
+  queue:{items:rows.map((r,i)=>i===0?{...r,state:'TESTING'}:r)}}));
+ assert.throws(()=>discoverReviewedRestoredSqlTests({...args,
+  queue:{items:rows.map((r,i)=>i===0?{...r,delivered_source_sha:'missing'}:r)}}));
+ assert.throws(()=>discoverReviewedRestoredSqlTests({...args,
+  selectedReadyItems:[{id:'header',merged_source_sha:D,scope_paths:['netlify.toml']}],
+  sourceObjectAt:(ref,path)=>ref===D+'^'&&path===first.path?null:at(ref,path)}),
+  /modified a delivered SQL fixture/);
+});
