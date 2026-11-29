@@ -1,0 +1,66 @@
+name: DIC issue3987 isolated source preparation
+on:
+  push:
+    branches: ['work/issue3987-shot-defaults-worker']
+    paths:
+      - '.github/workflows/dic-shot-defaults-3987-worker.yml'
+      - 'scripts/audit/issue3987-apply-shot-defaults.mjs'
+      - 'docs/workstreams/issue-3987.md'
+permissions:
+  contents: write
+concurrency:
+  group: dic-issue3987-source-preparation
+  cancel-in-progress: false
+jobs:
+  prepare:
+    if: github.repository == 'Schulzet3/The-Dial-In-Collective' && github.ref == 'refs/heads/work/issue3987-shot-defaults-worker'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '22'
+      - name: Prepare only an isolated reviewed source branch; never merge or publish
+        shell: bash
+        env:
+          BASE: 3de096042d1c3b027825d312c7181a3bfb27cd51
+        run: |
+          set -euo pipefail
+          test "$(git ls-remote origin refs/heads/development/backend-foundation | cut -f1)" = "$BASE"
+          test "$(git rev-parse "$BASE:docs/ai/PREFLIGHT.md")" = c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f
+          cp scripts/audit/issue3987-apply-shot-defaults.mjs /tmp/issue3987-apply.mjs
+          git switch -c "work/issue3987-shot-defaults-${GITHUB_RUN_ID}" "$BASE"
+          node /tmp/issue3987-apply.mjs
+          node --check site/lib/engine.js
+          node --check tests/shot-defaults-autofill.test.mjs
+          git diff --check
+          git diff > /tmp/issue3987-source.patch
+          git config user.name 'DIC source preparation'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add site/lib/engine.js tests/shot-defaults-autofill.test.mjs docs/MASTER_SPECIFICATION.md docs/DECISION_LEDGER.json docs/APPROVAL_COVERAGE_MATRIX.json docs/RELEASE_QUEUE.json docs/CURRENT_STATUS.md docs/workstreams/issue-3987.md docs/workstreams/README.md
+          git commit -m 'feat(#3987): remember temperature and dialed-in grind [skip netlify]'
+          DIC_BASE_SHA="$BASE" DIC_HEAD_SHA="$(git rev-parse HEAD)" DIC_EVENT_NAME=push node scripts/audit/verify-commit-checkpoint.mjs
+          test "$(git ls-remote origin refs/heads/development/backend-foundation | cut -f1)" = "$BASE"
+          git push origin "HEAD:refs/heads/work/issue3987-shot-defaults-${GITHUB_RUN_ID}"
+          echo "SOURCE_SHA=$(git rev-parse HEAD)"
+          echo "SOURCE_BRANCH=work/issue3987-shot-defaults-${GITHUB_RUN_ID}"
+          mapfile -t targets < <( { grep -l 'prefill(' tests/*.test.mjs; echo tests/shot-temperature-preservation.test.mjs; } | sort -u )
+          printf 'Focused test files: %s\n' "${targets[*]}"
+          set +e
+          node --test "${targets[@]}" 2>&1 | tee /tmp/issue3987-tests.log
+          result=${PIPESTATUS[0]}
+          set -e
+          printf 'FOCUSED_TEST_EXIT=%s\n' "$result"
+          exit "$result"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: issue3987-source-preparation-${{ github.run_id }}
+          path: |
+            /tmp/issue3987-source.patch
+            /tmp/issue3987-tests.log
+          if-no-files-found: ignore
+          retention-days: 7
