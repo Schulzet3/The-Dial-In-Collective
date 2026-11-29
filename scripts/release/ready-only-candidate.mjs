@@ -450,7 +450,7 @@ export const REVIEWED_SOURCE_PATH_CASE_SQL_TEST=Object.freeze({
 // newer assertions. This is never permission to delete an unrelated test or
 // to silently certify the unfinished migration.
 export function discoverReviewedRestoredSqlTests({queue,restoredPaths,publishedSourceSha,
- developmentSourceSha,sourceObjectAt,selectedReadyItems=[]}={}){
+ developmentSourceSha,sourceObjectAt,selectedReadyItems=[],isAncestor}={}){
  const original=REVIEWED_SOURCE_PATH_CASE_SQL_TEST;
  if(typeof sourceObjectAt!=='function'||!Array.isArray(restoredPaths)||
     !Array.isArray(selectedReadyItems))
@@ -473,7 +473,11 @@ export function discoverReviewedRestoredSqlTests({queue,restoredPaths,publishedS
     const owners=(queue?.items||[]).filter(i=>i.scope_paths?.includes(path));
     return !!published&&published===sourceObjectAt(developmentSourceSha,path)&&
      !restoredPaths.includes(path)&&owners.length>0&&owners.every(i=>
-      i.state==='DEPLOYED'&&i.delivered_source_sha===publishedSourceSha)&&
+      i.state==='DEPLOYED'&&SHA.test(i.delivered_source_sha||'')&&
+      (i.delivered_source_sha===publishedSourceSha||
+       (typeof isAncestor==='function'&&isAncestor(i.delivered_source_sha,publishedSourceSha)===true&&
+        sourceObjectAt(i.delivered_source_sha,spec.path)===publishedTest&&
+        sourceObjectAt(i.delivered_source_sha,path)===published)))&&
      !selectedReadyItems.some(i=>i.scope_paths?.includes(path));
    });
   if(unchangedPublished){
@@ -1437,7 +1441,7 @@ export function validateReadyOnlyCandidate(queue,{manifest,publishedSourceSha,de
  const sqlTests=discoverReviewedRestoredSqlTests({queue,
   restoredPaths:plan.restored_paths,publishedSourceSha,
   developmentSourceSha:manifest.development_source_sha,sourceObjectAt,
-  selectedReadyItems:plan.ready_items});
+  selectedReadyItems:plan.ready_items,isAncestor});
  const coffeeTests=discoverReviewedRestoredR232CoffeeTests({queue,
   restoredPaths:plan.restored_paths,publishedSourceSha,
   developmentSourceSha:manifest.development_source_sha,sourceObjectAt,
