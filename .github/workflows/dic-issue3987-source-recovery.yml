@@ -27,6 +27,8 @@ jobs:
           test "$(gh api repos/${GITHUB_REPOSITORY}/git/ref/heads/main --jq .object.sha)" = "$ops"
           test "$(gh api repos/${GITHUB_REPOSITORY}/git/ref/heads/release/production --jq .object.sha)" = "$published"
           test "$(git rev-parse "$app:docs/ai/PREFLIGHT.md")" = c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f
+          git fetch --no-tags --no-recurse-submodules origin "$ops" "$published"
+          for sha in "$app" "$ops" "$published"; do git cat-file -e "$sha^{commit}"; done
           mkdir -p source-recovery
           git show "$app:docs/RELEASE_QUEUE.json" > source-recovery/queue.json
           git show "$app:docs/CURRENT_STATUS.md" > source-recovery/status.md
