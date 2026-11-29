@@ -36,10 +36,19 @@ test('R195 Log Shot exposes source of a valid cross-style temperature prefill',(
   {extraction:null,body:null,clarity:null,sweetness:null,astringency:null});
  assert.deepEqual(app.state,before,'the original shot and private notes remain untouched');
 });
-test('R195 same-style measured temperature does not show a misleading cross-style hint',()=>{
+test('#3987 newer cross-style temperature wins and displays accurate provenance',()=>{
  const {app,render}=appFixture();
  app.state.shots.push(shot('older-turbo','Turbo',92,'2026-11-09T12:00:00Z'));
  app.state.shots.push(shot('newer-other','Traditional',96,'2026-11-10T12:00:00Z'));
+ app.showLog('coffee',null,'Turbo');
+ assert.equal(app.draft.tempC,96);
+ assert.equal(app.draft.tempSource,'Last used on Traditional');
+ assert.match(render(),/Last used on Traditional/);
+});
+test('#3987 newest same-style temperature does not show a cross-style hint',()=>{
+ const {app,render}=appFixture();
+ app.state.shots.push(shot('older-other','Traditional',96,'2026-11-09T12:00:00Z'));
+ app.state.shots.push(shot('newer-turbo','Turbo',92,'2026-11-10T12:00:00Z'));
  app.showLog('coffee',null,'Turbo');
  assert.equal(app.draft.tempC,92);
  assert.equal(app.draft.tempSource,'');
