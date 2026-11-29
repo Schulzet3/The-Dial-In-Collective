@@ -1,0 +1,7 @@
+# Issue3987 bounded source object materialization
+
+DIC_PREFLIGHT_VERIFIED development_sha=c85c35ec51dce4753b49582f205d5bc7e56c459b preflight_blob_sha=c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f
+
+Owner requests immediate repair and publication. Original diagnostic recovered exact failures, independently downloaded ZIP SHA256d413a5a20863860e1d8e0e5d11a5dcf4aea97583ee326f5980443db346dd5f61. Local red23:19PASS/4FAIL, corrected focused85PASS/0FAIL/0SKIP, approval coverage and whitespace PASS. Detailed contemporaneous source journal is inside the five-file patch. No runtime behavior changes or weakened guards; three superseded historical temperature assertions and one retired device-label format corrected under explicit #3987 authority.
+
+This isolated existing helper branch materializes only five exact Git blobs and one tree, independently precomputed locally as1a5dbeb0d9be4b037629abead3a848ca35aefb33 against pinned PRhead1b9. Patch SHA256b33d3bfeb0860d369429d66b394d627ff53e28e813cb8f6dacf29a63e7ebba1c checked before application. The permission is narrowly used for Git object creation, not branch/ref writes. No Actions or provider secrets other than standard GitHub token, no production/source grant changes, release calls, remote branch push or publication; no test/build repeated. Source commit/PR update remains a separate native connector operation after independently matched object receipt. All six unready exclusions and frozen341c remain untouched. Native exact applicable CI must pass before integration and sole publication controller.

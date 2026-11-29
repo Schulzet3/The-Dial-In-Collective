@@ -3,12 +3,11 @@ on:
   push:
     branches: ['ops/3987-ci-diagnosis-20261129']
 permissions:
-  contents: read
-  actions: read
+  contents: write
 jobs:
   diagnosis:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 4
     steps:
       - uses: actions/checkout@v7
         with:
@@ -18,7 +17,7 @@ jobs:
       - uses: actions/setup-node@v7.1.0
         with:
           node-version: '22'
-      - name: Preserve exact failing evidence and pinned source without writes
+      - name: Materialize only the independently verified integration Git objects
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
@@ -27,30 +26,41 @@ jobs:
           test "$(gh api repos/${GITHUB_REPOSITORY}/git/ref/heads/development/backend-foundation --jq .object.sha)" = c85c35ec51dce4753b49582f205d5bc7e56c459b
           test "$(git rev-parse HEAD)" = 1b9d53404af4e739044ab971279734e53e6481e0
           test "$(git rev-parse HEAD:docs/ai/PREFLIGHT.md)" = c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f
+          git show "$GITHUB_SHA:docs/workstreams/issue3987-integration-fix.patch" > /tmp/integration-fix.patch
+          test "$(sha256sum /tmp/integration-fix.patch | cut -d' ' -f1)" = b33d3bfeb0860d369429d66b394d627ff53e28e813cb8f6dacf29a63e7ebba1c
+          git apply --check /tmp/integration-fix.patch
+          git apply --index /tmp/integration-fix.patch
+          test "$(git write-tree)" = 1a5dbeb0d9be4b037629abead3a848ca35aefb33
           mkdir diagnosis
-          for job in 141403363872 141403363717; do
-            gh api "repos/${GITHUB_REPOSITORY}/actions/jobs/$job" > "diagnosis/job-$job.json"
-            gh api --allow-escape-sequences "repos/${GITHUB_REPOSITORY}/actions/jobs/$job/logs" > "diagnosis/log-$job.txt"
-          done
-          git diff --name-status c85c35ec51dce4753b49582f205d5bc7e56c459b HEAD > diagnosis/changed-paths.txt
-          git ls-tree -r HEAD > diagnosis/source-tree.txt
-          git rev-parse HEAD HEAD^{tree} HEAD:site/lib/engine.js > diagnosis/source-ids.txt
-          git bundle create diagnosis/recovery.bundle HEAD refs/remotes/origin/main refs/remotes/origin/release/production
           node --input-type=module <<'JS'
           import {readFileSync,writeFileSync} from 'node:fs';
-          for(const job of [141403363872,141403363717]){
-            const lines=readFileSync('diagnosis/log-'+job+'.txt','utf8').split('\n');
-            const failures=[];
-            for(let i=0;i<lines.length;i++)if(/not ok|# fail|# tests|DIC full suite/.test(lines[i]))failures.push(...lines.slice(Math.max(0,i-2),Math.min(lines.length,i+45)));
-            writeFileSync('diagnosis/summary-'+job+'.txt',[...new Set(failures)].join('\n'));
+          import {execFileSync} from 'node:child_process';
+          const git=(...a)=>execFileSync('git',a,{encoding:'utf8'}).trim();
+          const paths=['docs/APPROVAL_COVERAGE_MATRIX.json','docs/workstreams/ops-shot-autofill-20261128.md','tests/issue455-prefill-temperature-measured-history.test.mjs','tests/issue455-temperature-history-integrity.test.mjs','tests/issue455-temperature-prefill-provenance.test.mjs'];
+          const changed=git('diff','--cached','--name-only').split('\n');
+          if(JSON.stringify(changed)!==JSON.stringify(paths))throw Error('Unexpected changed paths');
+          const api=async(path,body)=>{
+            const r=await fetch('https://api.github.com/repos/'+process.env.GITHUB_REPOSITORY+path,{method:'POST',headers:{Authorization:'Bearer '+process.env.GH_TOKEN,Accept:'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify(body)});
+            if(!r.ok)throw Error('Git object write HTTP '+r.status);
+            return r.json();
+          };
+          const tree=[];
+          for(const path of paths){
+            const expected=git('hash-object',path);
+            const blob=await api('/git/blobs',{content:readFileSync(path).toString('base64'),encoding:'base64'});
+            if(blob.sha!==expected)throw Error('Blob identity mismatch');
+            tree.push({path,mode:'100644',type:'blob',sha:blob.sha});
           }
+          const created=await api('/git/trees',{base_tree:'e171ca18aff9be1c2ed1a3f0078f9068b8a772f9',tree});
+          if(created.sha!=='1a5dbeb0d9be4b037629abead3a848ca35aefb33')throw Error('Tree identity mismatch');
+          writeFileSync('diagnosis/objects.json',JSON.stringify({parent:git('rev-parse','HEAD'),tree:created.sha,files:tree},null,2));
+          console.log('VERIFIED_INTEGRATION_TREE '+created.sha+'; Git objects only; no refs changed');
           JS
-          node --test tests/shot-sticky-autofill.test.mjs tests/shot-temperature-preservation.test.mjs tests/issue455-r270-temperature-context-provenance.test.mjs > diagnosis/focused.log 2>&1
           sha256sum diagnosis/* > diagnosis/SHA256SUMS
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: dic-3987-exact-ci-diagnosis
+          name: dic-3987-integration-objects
           path: diagnosis/
           retention-days: 1
           if-no-files-found: error

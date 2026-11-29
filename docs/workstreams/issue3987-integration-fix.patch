@@ -1,0 +1,106 @@
+diff --git a/docs/APPROVAL_COVERAGE_MATRIX.json b/docs/APPROVAL_COVERAGE_MATRIX.json
+index f576d3c32..6db590cda 100644
+--- a/docs/APPROVAL_COVERAGE_MATRIX.json
++++ b/docs/APPROVAL_COVERAGE_MATRIX.json
+@@ -1050,7 +1050,7 @@
+       "issue": 3987,
+       "scope": "New-shot actual temperature across coffees within the active setup; compatible same-coffee dialed-in actual grinder recall. No Auth, SQL, existing history or recommendation-origin changes.",
+       "implementation": "TESTING_SOURCE_PREPARATION",
+-      "device_acceptance": "NOT_PERFORMED; physical-device acceptance is optional. Hosted exact-source CI and source isolation remain required.",
++      "device_acceptance": "RETIRED_NOT_REQUIRED; physical-device acceptance is optional and was not performed. Hosted exact-source CI and source isolation remain required.",
+       "assertions": [
+         {
+           "path": "site/lib/engine.js",
+diff --git a/docs/workstreams/ops-shot-autofill-20261128.md b/docs/workstreams/ops-shot-autofill-20261128.md
+index 378b9e86d..37a983745 100644
+--- a/docs/workstreams/ops-shot-autofill-20261128.md
++++ b/docs/workstreams/ops-shot-autofill-20261128.md
+@@ -41,3 +41,18 @@ Frozen candidate 341c4eec33ac29f802c25d688ab1608b26e786d2 / tree d52b912943d6e23
+ Attached certificate binds unchanged READY selection and published base; historical63 reconciliation and all six unfinished exclusions remain intact. NEW owner Publish is bound to unique DIC-20261129-READY1AUTOFILL-01 and exact frozen source/one selected ID, expires17:54UTC. No release request or publication yet. Existing sole two-file main push publisher remains mandatory.
+ 
+ Recovery: Nov28 scheduled46165296645/job141041379603 exported snapshot16:28:16Z and encrypted archive completed16:28:43.935Z, artifact15271416421. Direct private Drive file1dJCe_7rb6AgRFTRmVnBWr5t8qcnoOMHr, parent1Nxs_AYpacPdgGEwKvI-ej4KFszZwPLhf, owner-only/unshared. Independently downloaded exact41,278,155-byte ZIP SHA2569418075f580be4885c2fb63c5fe28846ed12dd6b8851801776f36c25b3eaef17 equals GitHub upload digest; its sole encrypted backup.age41,278,021 bytes SHA256aab31dc105411fd5f6695c9f764b6324d92f1d62d9821d590c1f2fe16a27e059, valid age format. No decryption or private row reads; reuse Nov24 saved encrypted archive restore45506286882 and Nov22 fresh restore45052643716 evidence, not a new restore claim. No new backup requested or provider change. Next: exact promotion approval, nonforce integration, fresh live preflight, main two-file request, one-use controller, Netlify READY/current source/function postflight and queue reconciliation.
++
++
++## November29 - repair superseded integration assertions without changing frozen release bytes
++
++DIC_PREFLIGHT_VERIFIED development_sha=c85c35ec51dce4753b49582f205d5bc7e56c459b preflight_blob_sha=c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f
++
++Authority: owner now requests immediate repair and publication; #3987 and paired Master/Ledger explicitly supersede same-style-first temperature recall. Actual downloaded diagnosis artifact15318729929/run46283979826 SHA256d413a5a20863860e1d8e0e5d11a5dcf4aea97583ee326f5980443db346dd5f61 recovered exact Git objects and original failing logs. Previous diagnostic46281879201 never reached tests: gh rejected ANSI-containing log download, now corrected in isolated helper7d0fee2a. No runtime/source mismatch was found in recovered Git objects; disregard inaccurate prior summarized test descriptions.
++
++Reproduced all FOUR actual integration failures locally: R098 expected older same-style91 instead of latest96; R083 expected older endpoint70 instead of latest90; R195 expected older same-style92 instead of latest96 and wrong provenance; coverage device_acceptance used NOT_PERFORMED rather than required RETIRED_NOT_REQUIRED prefix. Fix three historical test assertions to match explicit #3987 authority, preserving endpoint validity checks and adding newest-same-style provenance negative coverage. Correct only #3987 device metadata; no device acceptance is newly required or claimed. No test removed, weakened eligibility guard, runtime/recommendation/data/provider change.
++
++Scope: tests/issue455-prefill-temperature-measured-history.test.mjs; tests/issue455-temperature-history-integrity.test.mjs; tests/issue455-temperature-prefill-provenance.test.mjs; docs/APPROVAL_COVERAGE_MATRIX.json; this append-only journal. Existing frozen candidate341c4eec33ac29f802c25d688ab1608b26e786d2, certificate, selected queue signature, one-use grant and all six exclusions remain byte-identical. These are development integration QA/metadata corrections, not replacement release bytes; reuse exact frozen candidate CI, no rebuild.
++
++Red:23 tests,19 PASS/4 FAIL/0 SKIP. Repaired focused tests plus autofill/temperature-context regressions and approval coverage are recorded after execution below. Hosted integration must pass before nonforce merge; pending is not PASS. Next: exact applicable CI, verify merged unchanged runtime and frozen certificate, then one two-file main request and sole publisher under current owner authority.
++
++Actual local corrected result: 85 tests PASS, 0 FAIL, 0 SKIP; approval coverage PASS; git diff --check PASS. No full suite/build repeated locally. Hosted exact integration remains pending until read back.
+diff --git a/tests/issue455-prefill-temperature-measured-history.test.mjs b/tests/issue455-prefill-temperature-measured-history.test.mjs
+index 19aa7017a..9b4d44beb 100644
+--- a/tests/issue455-prefill-temperature-measured-history.test.mjs
++++ b/tests/issue455-prefill-temperature-measured-history.test.mjs
+@@ -49,13 +49,15 @@ test('#455 R098 invalid archived dose, yield, or time never provides temperature
+  }
+ });
+ 
+-test('#455 R098 exact actual measured same-style temperature wins over other style',()=>{
++test('#3987 latest actual measured temperature supersedes older same-style preference',()=>{
+  const {s,c,v,basket}=fixture();
+  s.shots=[
+   shot(c,v,basket,'older-turbo','2026-11-04T12:00:00Z',91),
+   shot(c,v,basket,'recent-traditional','2026-11-06T12:00:00Z',96,{style:'Traditional'})
+  ];
+- assert.equal(prefill(s,c.id,{style:'Turbo',basketId:basket.id}).tempC,91);
++ const p=prefill(s,c.id,{style:'Turbo',basketId:basket.id});
++ assert.equal(p.tempC,96);
++ assert.equal(p.tempSource,'Last used on Traditional');
+ });
+ 
+ test('#455 R098 measured other-style fallback remains labeled when exact style absent',()=>{
+diff --git a/tests/issue455-temperature-history-integrity.test.mjs b/tests/issue455-temperature-history-integrity.test.mjs
+index 98d9a58a0..7a3de7c90 100644
+--- a/tests/issue455-temperature-history-integrity.test.mjs
++++ b/tests/issue455-temperature-history-integrity.test.mjs
+@@ -35,11 +35,14 @@ test('R083 Log Shot falls back to no recorded temperature when no eligible histo
+  assert.equal(next(s).notes,'');
+ });
+ 
+-test('R083 valid inclusive logged temperature endpoints and same-style priority survive',()=>{
++test('#3987 inclusive temperature endpoints remain valid before a newer cross-style actual',()=>{
+  for(const tempC of [70,100]){
+-  const s=state();s.shots.push(shot('endpoint',older,{tempC}),shot('new-other',newer,{style:'Traditional',tempC:90}));
++  const s=state();s.shots.push(shot('endpoint',older,{tempC}));
++  assert.equal(next(s).tempC,tempC,'inclusive measured endpoint remains usable');
++  s.shots.push(shot('new-other',newer,{style:'Traditional',tempC:90}));
+   const original=structuredClone(s);
+-  assert.equal(next(s).tempC,tempC);
++  assert.equal(next(s).tempC,90,'latest actual wins regardless of style');
++  assert.equal(next(s).tempSource,'Last used on Traditional');
+   assert.deepEqual(s,original);
+  }
+ });
+diff --git a/tests/issue455-temperature-prefill-provenance.test.mjs b/tests/issue455-temperature-prefill-provenance.test.mjs
+index 81492922d..91bf4217b 100644
+--- a/tests/issue455-temperature-prefill-provenance.test.mjs
++++ b/tests/issue455-temperature-prefill-provenance.test.mjs
+@@ -36,11 +36,20 @@ test('R195 Log Shot exposes source of a valid cross-style temperature prefill',(
+   {extraction:null,body:null,clarity:null,sweetness:null,astringency:null});
+  assert.deepEqual(app.state,before,'the original shot and private notes remain untouched');
+ });
+-test('R195 same-style measured temperature does not show a misleading cross-style hint',()=>{
++test('#3987 newer cross-style temperature wins and displays accurate provenance',()=>{
+  const {app,render}=appFixture();
+  app.state.shots.push(shot('older-turbo','Turbo',92,'2026-11-09T12:00:00Z'));
+  app.state.shots.push(shot('newer-other','Traditional',96,'2026-11-10T12:00:00Z'));
+  app.showLog('coffee',null,'Turbo');
++ assert.equal(app.draft.tempC,96);
++ assert.equal(app.draft.tempSource,'Last used on Traditional');
++ assert.match(render(),/Last used on Traditional/);
++});
++test('#3987 newest same-style temperature does not show a cross-style hint',()=>{
++ const {app,render}=appFixture();
++ app.state.shots.push(shot('older-other','Traditional',96,'2026-11-09T12:00:00Z'));
++ app.state.shots.push(shot('newer-turbo','Turbo',92,'2026-11-10T12:00:00Z'));
++ app.showLog('coffee',null,'Turbo');
+  assert.equal(app.draft.tempC,92);
+  assert.equal(app.draft.tempSource,'');
+  assert.doesNotMatch(render(),/Last used on/);
