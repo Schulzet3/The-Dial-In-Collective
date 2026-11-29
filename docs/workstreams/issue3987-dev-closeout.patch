@@ -1,0 +1,145 @@
+diff --git a/docs/APPROVAL_COVERAGE_MATRIX.json b/docs/APPROVAL_COVERAGE_MATRIX.json
+index 6db590cda..7d490dd08 100644
+--- a/docs/APPROVAL_COVERAGE_MATRIX.json
++++ b/docs/APPROVAL_COVERAGE_MATRIX.json
+@@ -1049,7 +1049,7 @@
+       "decision_key": "current_owner_persistent_shot_temperature_and_dialed_grind_20261128",
+       "issue": 3987,
+       "scope": "New-shot actual temperature across coffees within the active setup; compatible same-coffee dialed-in actual grinder recall. No Auth, SQL, existing history or recommendation-origin changes.",
+-      "implementation": "TESTING_SOURCE_PREPARATION",
++      "implementation": "DEPLOYED e124071d725c7d5719b95890051d41f1ac054757 / Netlify 6b0c55e3dba4b0a6fb83a2fb; explicit owner #3987 scope only",
+       "device_acceptance": "RETIRED_NOT_REQUIRED; physical-device acceptance is optional and was not performed. Hosted exact-source CI and source isolation remain required.",
+       "assertions": [
+         {
+diff --git a/docs/CURRENT_STATUS.md b/docs/CURRENT_STATUS.md
+index 59610298c..1cfdb12ad 100644
+--- a/docs/CURRENT_STATUS.md
++++ b/docs/CURRENT_STATUS.md
+@@ -1,3 +1,13 @@
++## November 29 - #3987 DEPLOYED: persistent actual shot defaults
++
++Both owner-approved autofill changes are live: last valid actual temperature across coffees/styles within the active setup, and compatible same-coffee successful actual grind recall. This final receipt supersedes the earlier provisional/TESTING notes below, without erasing history.
++
++Frozen tested source `341c4eec33ac29f802c25d688ab1608b26e786d2` was published once as `e124071d725c7d5719b95890051d41f1ac054757`, Netlify `6b0c55e3dba4b0a6fb83a2fb` READY/current at `2026-11-29T16:42:26.400Z`. Native one-parent main request `a3b3b5e408a7980c04c48490c114cfbef423ca49`; sole controller46285433454 SUCCESS; main acceptance46285433432 SUCCESS and terminal controller-event verification46285499378 SUCCESS. One-use `DIC-20261129-READY1AUTOFILL-01` consumed at16:42:05.951Z. Five functions and both five-minute polling schedules preserved. No SQL/Edge/Auth/private-record changes, new backup, duplicate publication or future grant.
++
++Four stale integration assertions were reproduced and repaired: three superseded same-style temperature expectations plus one retired-device metadata prefix. Local85 PASS/0 FAIL/0 SKIP; all five required PR and merged-source checks SUCCESS. Frozen candidate five exact native jobs SUCCESS (46280840610/46280840679/46280840685/46280840644). Source-bound certificate unchanged. Production read-only HTTP/asset/hash smoke is required to pass before committing this closeout; physical-device and signed-in private-data checks are NOT_PERFORMED, not PASS.
++
++Queue:468 DEPLOYED,0 READY,6 IN_PROGRESS. Prior63 delivery preserved; six unfinished exclusions unchanged. Historical grant/certificate are retained; consumption ledger is authoritative against replay. Encrypted backup source is separately pinned to the verified live release without triggering an extra export. Full evidence and limits: [task journal](workstreams/ops-shot-autofill-20261128.md).
++
+ ## November 29 - verified historical READY63 delivery; #3987 provisional certification
+ 
+ November 29 direct Netlify readback: deploy 6b088d5cbf6b8d27ae1f88b0 READY/current, exact release ef1843a9bce9be4a50ccf9780f436f406d0d0dd9, published November26 19:50:07.412Z; immutable release claim and consumed one-use ID DIC-20261126-READY63-01 bind all63 and tested d8639edb. Five functions remain active. #417 comment7201939206 records exact25 SQL/2 Edge prerequisites and protected-data checks; not repeated. Reconciliation only, no replay or new production effect.
+diff --git a/docs/RELEASE_QUEUE.json b/docs/RELEASE_QUEUE.json
+index e36bf5158..69eaa9fab 100644
+--- a/docs/RELEASE_QUEUE.json
++++ b/docs/RELEASE_QUEUE.json
+@@ -2,9 +2,9 @@
+   "schema_version": 1,
+   "authority": "OPS-AUTONOMOUS-BUILD-TEST-QUEUE-20261022",
+   "published_base": {
+-    "tested_source_sha": "d8639edb2b4ee240afe6cd507086588c2493f2a5",
+-    "release_sha": "ef1843a9bce9be4a50ccf9780f436f406d0d0dd9",
+-    "netlify_deploy_id": "6b088d5cbf6b8d27ae1f88b0"
++    "tested_source_sha": "341c4eec33ac29f802c25d688ab1608b26e786d2",
++    "release_sha": "e124071d725c7d5719b95890051d41f1ac054757",
++    "netlify_deploy_id": "6b0c55e3dba4b0a6fb83a2fb"
+   },
+   "items": [
+     {
+@@ -19005,7 +19005,7 @@
+       "id": "DIC-Q-3987-sticky-shot-defaults",
+       "issue": 3987,
+       "title": "Remember last actual temperature across coffees and compatible dialed-in grind",
+-      "state": "READY",
++      "state": "DEPLOYED",
+       "owner_source": "Direct owner November 28, 2026 request; issue #3987.",
+       "merged_source_sha": "c85c35ec51dce4753b49582f205d5bc7e56c459b",
+       "scope_paths": [
+@@ -19017,16 +19017,30 @@
+       "tests": [
+         "Real-engine focused regression: # tests 55; # pass 55; # fail 0; # cancelled 0; # skipped 0; # todo 0; # duration_ms 119.497046",
+         "Approval coverage PASS; git diff --check PASS",
+-        "Exact merged-source approval, validate, cloud-tests and mobile-browser-qa SUCCESS. New frozen candidate must separately pass all five required jobs before this provisional queue branch can merge."
++        "Exact merged-source approval, validate, cloud-tests and mobile-browser-qa SUCCESS. New frozen candidate must separately pass all five required jobs before this provisional queue branch can merge.",
++        "Integration correction85 PASS/0 FAIL/0 SKIP; exact PR7675445d and merged61ab5217 required checks SUCCESS.",
++        "Frozen341c native approval, validate, cloud-tests, mobile-browser-qa and sql jobs all SUCCESS; applicability limits retained."
+       ],
+       "ci_runs": [
+         46229277748,
+         46229277727,
+-        46229277739
+-      ],
+-      "blockers": [],
+-      "updated_at": "2026-11-29T15:45:00Z",
+-      "notes": "PROVISIONAL queue-only promotion on a nonproduction PR under #3347. Not live READY until the frozen source certificate and all five exact candidate jobs independently verify. Source merge c85c35ec and 55 focused real-engine checks retained; no SQL/Auth/provider/member writes or publication in this commit."
++        46229277739,
++        46280840610,
++        46280840679,
++        46280840685,
++        46280840644,
++        46285433454,
++        46285499378
++      ],
++      "blockers": [],
++      "updated_at": "2026-11-29T16:42:26.400Z",
++      "notes": "PROVISIONAL queue-only promotion on a nonproduction PR under #3347. Not live READY until the frozen source certificate and all five exact candidate jobs independently verify. Source merge c85c35ec and 55 focused real-engine checks retained; no SQL/Auth/provider/member writes or publication in this commit.\nFINAL VERIFIED PRODUCTION DELIVERY 2026-11-29T16:42:26.400Z: DIC-20261129-READY1AUTOFILL-01; tested 341c4eec33ac29f802c25d688ab1608b26e786d2; release e124071d725c7d5719b95890051d41f1ac054757; Netlify 6b0c55e3dba4b0a6fb83a2fb READY/current. Supersedes provisional status. One-use controller46285433454 and terminal verification46285499378 SUCCESS. Local85 PASS and exact frozen five native SUCCESS. No runtime substitutions, SQL/Edge or private data writes; six exclusions unchanged. Physical-device and signed-in production checks NOT_PERFORMED.",
++      "production_deployed": true,
++      "delivered_release_id": "DIC-20261129-READY1AUTOFILL-01",
++      "delivered_source_sha": "341c4eec33ac29f802c25d688ab1608b26e786d2",
++      "delivered_release_sha": "e124071d725c7d5719b95890051d41f1ac054757",
++      "delivered_netlify_deploy_id": "6b0c55e3dba4b0a6fb83a2fb",
++      "delivered_at_utc": "2026-11-29T16:42:26.400Z"
+     }
+   ],
+   "history": [
+@@ -23229,8 +23243,20 @@
+       "delivered_netlify_deploy_id": "6b088d5cbf6b8d27ae1f88b0",
+       "at": "2026-11-29T15:45:00Z",
+       "evidence": "November 29 direct Netlify readback: deploy 6b088d5cbf6b8d27ae1f88b0 READY/current, exact release ef1843a9bce9be4a50ccf9780f436f406d0d0dd9, published November26 19:50:07.412Z; immutable release claim and consumed one-use ID DIC-20261126-READY63-01 bind all63 and tested d8639edb. Five functions remain active. #417 comment7201939206 records exact25 SQL/2 Edge prerequisites and protected-data checks; not repeated. Reconciliation only, no replay or new production effect."
++    },
++    {
++      "date": "2026-11-29",
++      "issue": 3987,
++      "item_id": "DIC-Q-3987-sticky-shot-defaults",
++      "state": "DEPLOYED",
++      "source_sha": "341c4eec33ac29f802c25d688ab1608b26e786d2",
++      "production_deployed": true,
++      "delivered_release_sha": "e124071d725c7d5719b95890051d41f1ac054757",
++      "delivered_netlify_deploy_id": "6b0c55e3dba4b0a6fb83a2fb",
++      "at": "2026-11-29T16:42:26.400Z",
++      "evidence": "Netlify READY/current exact release, five functions and polling schedules; controller46285433454 and terminal46285499378 SUCCESS; one-use consumption16:42:05.951Z. Prior63 not replayed; six unfinished exclusions retained."
+     }
+   ],
+   "publication_policy": "SINGLE_EXPLICIT_OWNER_APPROVED_RELEASE_ONLY",
+-  "updated_at": "2026-11-29T15:45:00Z"
++  "updated_at": "2026-11-29T16:42:26.400Z"
+ }
+diff --git a/docs/workstreams/ops-shot-autofill-20261128.md b/docs/workstreams/ops-shot-autofill-20261128.md
+index 37a983745..b63792194 100644
+--- a/docs/workstreams/ops-shot-autofill-20261128.md
++++ b/docs/workstreams/ops-shot-autofill-20261128.md
+@@ -56,3 +56,24 @@ Scope: tests/issue455-prefill-temperature-measured-history.test.mjs; tests/issue
+ Red:23 tests,19 PASS/4 FAIL/0 SKIP. Repaired focused tests plus autofill/temperature-context regressions and approval coverage are recorded after execution below. Hosted integration must pass before nonforce merge; pending is not PASS. Next: exact applicable CI, verify merged unchanged runtime and frozen certificate, then one two-file main request and sole publisher under current owner authority.
+ 
+ Actual local corrected result: 85 tests PASS, 0 FAIL, 0 SKIP; approval coverage PASS; git diff --check PASS. No full suite/build repeated locally. Hosted exact integration remains pending until read back.
++
++## November29 - final #3987 production closeout [skip netlify]
++
++DIC_PREFLIGHT_VERIFIED development_sha=61ab521703fc08f77db7366bf985dc3211861717 preflight_blob_sha=c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f
++
++## November 29 - #3987 DEPLOYED: persistent actual shot defaults
++
++Both owner-approved autofill changes are live: last valid actual temperature across coffees/styles within the active setup, and compatible same-coffee successful actual grind recall. This final receipt supersedes the earlier provisional/TESTING notes below, without erasing history.
++
++Frozen tested source `341c4eec33ac29f802c25d688ab1608b26e786d2` was published once as `e124071d725c7d5719b95890051d41f1ac054757`, Netlify `6b0c55e3dba4b0a6fb83a2fb` READY/current at `2026-11-29T16:42:26.400Z`. Native one-parent main request `a3b3b5e408a7980c04c48490c114cfbef423ca49`; sole controller46285433454 SUCCESS; main acceptance46285433432 SUCCESS and terminal controller-event verification46285499378 SUCCESS. One-use `DIC-20261129-READY1AUTOFILL-01` consumed at16:42:05.951Z. Five functions and both five-minute polling schedules preserved. No SQL/Edge/Auth/private-record changes, new backup, duplicate publication or future grant.
++
++Four stale integration assertions were reproduced and repaired: three superseded same-style temperature expectations plus one retired-device metadata prefix. Local85 PASS/0 FAIL/0 SKIP; all five required PR and merged-source checks SUCCESS. Frozen candidate five exact native jobs SUCCESS (46280840610/46280840679/46280840685/46280840644). Source-bound certificate unchanged. Production read-only HTTP/asset/hash smoke is required to pass before committing this closeout; physical-device and signed-in private-data checks are NOT_PERFORMED, not PASS.
++
++Queue:468 DEPLOYED,0 READY,6 IN_PROGRESS. Prior63 delivery preserved; six unfinished exclusions unchanged. Historical grant/certificate are retained; consumption ledger is authoritative against replay. Encrypted backup source is separately pinned to the verified live release without triggering an extra export. Full evidence and limits: [task journal](workstreams/ops-shot-autofill-20261128.md).
++
++
++Acceptance: actual Netlify READY/current commit and functions read back; source candidate341c engine and dedicated test must match releasee124, and only consumption metadata may differ candidate-to-release. Read-only hosted public smoke checks primary and immutable deploy entry/assets and exact engine bytes before these Git objects are created. No private/user data are read or written; no physical-device/signed-in acceptance claimed. Main request/claim succeeded once; do not replay. Same frozen source and six exclusions retained. Current task authority is owner immediate repair/publication, paired #3987 Master/Ledger unchanged.
++
++Helper failures preserved: initial log download rejected terminal sequences; request helper then omitted an inert call argument and another request tree mismatch stopped before refs. Neither was a production attempt. Final independent object artifact15319952401 SHA256a779b49bcb9d72fc5626455c1f1e87b7f42b7716214569554a34364bba81e895 matched local request/journal bytes and treef8b27f9b before actual main push. Earlier summarized nonexistent artifact15318910768 and wrong tree references were rejected by native404/422, not counted PASS.
++
++Final reconciliation scope: queue, current status, #3987 coverage metadata and this journal only. Existing runtime/tests/workflows, historical receipts, source certificate, six unfinished rows and grants byte-preserved. Queue/schema/intake and coverage checks required; exact docs integration approval remains required before completion. Provider publication is already independently verified; this metadata commit cannot deploy. Backup workflow pin is separate main-only housekeeping using verified livee124, preserving encryption/Drive schedules and triggering no extra export.

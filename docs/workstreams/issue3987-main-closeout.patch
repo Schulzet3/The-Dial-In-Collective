@@ -1,0 +1,28 @@
+diff --git a/.github/workflows/nightly-backup.yml b/.github/workflows/nightly-backup.yml
+index 819ba57c1..7a938bb18 100644
+--- a/.github/workflows/nightly-backup.yml
++++ b/.github/workflows/nightly-backup.yml
+@@ -53,7 +53,7 @@ jobs:
+         uses: actions/checkout@v7
+         with:
+           # Update only after independent evidence confirms a newer live deploy.
+-          ref: ef1843a9bce9be4a50ccf9780f436f406d0d0dd9
++          ref: e124071d725c7d5719b95890051d41f1ac054757
+           path: backup-app-source
+           persist-credentials: false
+       - name: Install age encryption
+diff --git a/docs/workstreams/ops-issue28-3987-backup-pin-20261129.md b/docs/workstreams/ops-issue28-3987-backup-pin-20261129.md
+new file mode 100644
+index 000000000..50d95104e
+--- /dev/null
++++ b/docs/workstreams/ops-issue28-3987-backup-pin-20261129.md
+@@ -0,0 +1,9 @@
++# #28 / #3987 verified production backup-source pin
++
++DIC_PREFLIGHT_VERIFIED development_sha=61ab521703fc08f77db7366bf985dc3211861717 preflight_blob_sha=c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f
++
++Authority: current owner #3987 repair/publication and standing #28 proactive postdeployment backup maintenance. Actual single-use controller46285433454 SUCCESS; terminal verification46285499378 SUCCESS; productione124071d725c7d5719b95890051d41f1ac054757; Netlify6b0c55e3dba4b0a6fb83a2fb READY/current published2026-11-29T16:42:26.400Z, five functions and two five-minute schedules unchanged. No further publication authorized.
++
++Change ONLY the independently verified application checkout ref in .github/workflows/nightly-backup.yml fromef1843a9 toe124071d725c7d5719b95890051d41f1ac054757; schedules, encryption, recipients, Drive parent/courier, archive retention, restore paths, secrets and source guard unchanged. This code/workflow journal is same-commit. No BACKUP_REQUEST edit and no additional database export/provider or member action. Next scheduled backup must be assessed by actual runs and private Drive delivery, not this YAML.
++
++Acceptance: exact one-line workflow diff, backup-security/snapshot/scheduled guard/weekly-source policy tests and native main ops CI; no duplicate app build/full suite. Prior encrypted recovery artifact15271416421 and private direct Drive1dJCe_7rb6AgRFTRmVnBWr5t8qcnoOMHr retained, ZIP SHA2569418075f580be4885c2fb63c5fe28846ed12dd6b8851801776f36c25b3eaef17; no archive deletion, decryption or false new restore claim. Production HTTP asset/hash smoke is read-only; source/provider verification evidence belongs to #3987 journal.

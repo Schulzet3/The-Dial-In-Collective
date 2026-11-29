@@ -1,0 +1,9 @@
+# #3987 production postflight and source-neutral closeout
+
+DIC_PREFLIGHT_VERIFIED development_sha=61ab521703fc08f77db7366bf985dc3211861717 preflight_blob_sha=c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f
+
+Current owner repair/publication completed through sole one-use main requesta3b3b5e4/controller46285433454 SUCCESS, terminal46285499378 SUCCESS, productione124071d725c7d5719b95890051d41f1ac054757, Netlify6b0c55e3dba4b0a6fb83a2fb READY/current published16:42:26.400Z. Native provider readback confirmed five functions and both five-minute schedules. Current one-use consumption independently read back; no second request/publication.
+
+Reuse existing credential-free production-readonly-smoke.mjs; no separate production-sha Actions run exists, so do not invent one. This isolated helper runs only public GET smoke and exact static-asset byte comparisons on primary/immutable origins, rejects candidate-to-release substitutions, then materializes four development docs-only closeout paths and two main-only backup-pin/journal paths from independently computed patches/trees. Devb44aa220 and main007bfa4b; exact patch hashes in workflow. Scoped backup policy checks, queue/intake/coverage only; no application build or repeated full suite/SQL/browser. Physical-device/private signed-in checks not performed.
+
+All object writes are inert Git blobs/trees. NO ref/branch/commit push, provider/API writes, deployment, backup export, private-data read, source grant or replay in helper. Separate native nonforce integration and exact applicable hosted CI remain required. Six unfinished rows, prior63 receipts, runtime/tests/workflows and frozen certificate/grants retained. Main nightly-backup application ref pin only; no schedule, encryption, secret, Drive or retention changes. Actual future backup delivery/restore needs existing watchdog evidence, not YAML. Failures must preserve evidence and be repaired before completion.

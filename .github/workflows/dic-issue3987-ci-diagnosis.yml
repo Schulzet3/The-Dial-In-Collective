@@ -4,72 +4,78 @@ on:
     branches: ['ops/3987-ci-diagnosis-20261129']
 permissions:
   contents: write
+  actions: read
 jobs:
   diagnosis:
     runs-on: ubuntu-24.04
-    timeout-minutes: 4
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: 7886554fa226fbcb1ba14910d07506ee0c7ef5c1
+          ref: 61ab521703fc08f77db7366bf985dc3211861717
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v7.1.0
         with:
           node-version: '22'
-      - name: Preserve and verify exact request Git objects without ref writes
+      - name: Verify published bytes and prepare bounded reconciliation objects
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
-          mkdir diagnosis
-          git show "$GITHUB_SHA:docs/workstreams/issue3987-main-request-data.json" > diagnosis/request-data.json
-          test "$(sha256sum diagnosis/request-data.json | cut -d' ' -f1)" = 13745753d51d040b3584fb8928cc77b7d94c5b5adedd2c56d5d0d57d44939bc3
+          mkdir -p /tmp/dic-closeout-evidence
+          git show "$GITHUB_SHA:docs/workstreams/issue3987-dev-closeout.patch" > /tmp/dic-dev.patch
+          git show "$GITHUB_SHA:docs/workstreams/issue3987-main-closeout.patch" > /tmp/dic-main.patch
+          test "$(sha256sum /tmp/dic-dev.patch | cut -d' ' -f1)" = 0a7221c93b3877b9d7309f693a75cd4b178d99b1377c920238aeec4bf4534451
+          test "$(sha256sum /tmp/dic-main.patch | cut -d' ' -f1)" = 769cee6c3ef8fd501069833c40117be72145ce0216ac46a33ee04137feac211f
           node --input-type=module <<'JS'
           import {readFileSync,writeFileSync} from 'node:fs';
           import {execFileSync} from 'node:child_process';
           import {createHash} from 'node:crypto';
-          const git=(...a)=>execFileSync('git',a,{encoding:'utf8'}).trim();
-          const data=JSON.parse(readFileSync('diagnosis/request-data.json','utf8'));
-          const main='7886554fa226fbcb1ba14910d07506ee0c7ef5c1',dev='61ab521703fc08f77db7366bf985dc3211861717';
-          const api=async(path,body)=>{
-            const r=await fetch('https://api.github.com/repos/'+process.env.GITHUB_REPOSITORY+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+process.env.GH_TOKEN,Accept:'application/vnd.github+json','Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});
-            if(!r.ok)throw Error('GitHub HTTP '+r.status+' '+path);return r.json();
-          };
-          for(const [branch,sha] of [['main',main],['development/backend-foundation',dev],['release/production',data.request.expected_release_head_sha]])if((await api('/git/ref/heads/'+branch)).object.sha!==sha)throw Error('Ref moved '+branch);
-          if(git('rev-parse',dev+':docs/ai/PREFLIGHT.md')!=='c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f')throw Error('Preflight mismatch');
-          const journal='docs/OPS_RELEASE_CONTROLLER_WORK_JOURNAL_2026-10-21.md',request='docs/RELEASE_REQUEST.json';
-          writeFileSync(journal,Buffer.concat([readFileSync(journal),Buffer.from(data.journal_appendix)]));
-          writeFileSync(request,JSON.stringify(data.request,null,2)+'\n');
-          git('add',journal,request);git('diff','--cached','--check');
-          const base=git('rev-parse','HEAD^{tree}'),expected=git('write-tree');
-          writeFileSync('diagnosis/local.json',JSON.stringify({head:git('rev-parse','HEAD'),base,expected,expectedData:data.expected_tree,entries:git('ls-files','--stage',journal,request)},null,2));
-          console.log(readFileSync('diagnosis/local.json','utf8'));
-          writeFileSync('diagnosis/request.json',readFileSync(request));writeFileSync('diagnosis/journal.md',readFileSync(journal));
-          if(expected!==data.expected_tree||base!=='1faa2d34f3e6fac4488cd9e995e787e0b24c2bd4')throw Error('Local tree mismatch');
-          const entries=[];
-          for(const path of [journal,request]){
-            const bytes=readFileSync(path),sha=git('hash-object',path);
-            const b=await api('/git/blobs',{content:bytes.toString('base64'),encoding:'base64'});
-            console.log('BLOB '+path+' expected='+sha+' returned='+b.sha);
-            writeFileSync('diagnosis/'+(path===journal?'journal':'request')+'-blob.json',JSON.stringify(b,null,2));
-            if(b.sha!==sha)throw Error('Blob mismatch');
-            const readback=await api('/git/blobs/'+b.sha);
-            const got=Buffer.from(readback.content,'base64');
-            if(!got.equals(bytes))throw Error('Blob readback mismatch');
-            entries.push({path,mode:'100644',type:'blob',sha:b.sha});
+          import {smoke} from './scripts/release/production-readonly-smoke.mjs';
+          const root=process.cwd(),out='/tmp/dic-closeout-evidence';
+          const git=(cwd,...a)=>execFileSync('git',a,{cwd,encoding:'utf8',maxBuffer:10e6}).trim();
+          const bytes=(ref,path)=>execFileSync('git',['show',ref+':'+path],{maxBuffer:10e6});
+          const dev='61ab521703fc08f77db7366bf985dc3211861717',main='a3b3b5e408a7980c04c48490c114cfbef423ca49',prod='e124071d725c7d5719b95890051d41f1ac054757',source='341c4eec33ac29f802c25d688ab1608b26e786d2',deploy='6b0c55e3dba4b0a6fb83a2fb';
+          const api=async(path,body)=>{const r=await fetch('https://api.github.com/repos/'+process.env.GITHUB_REPOSITORY+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+process.env.GH_TOKEN,Accept:'application/vnd.github+json','Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});if(!r.ok)throw Error('GitHub HTTP '+r.status);return r.json();};
+          for(const [branch,sha] of [['main',main],['development/backend-foundation',dev],['release/production',prod]])if((await api('/git/ref/heads/'+branch)).object.sha!==sha)throw Error('Ref moved '+branch);
+          if(git(root,'rev-parse',dev+':docs/ai/PREFLIGHT.md')!=='c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f')throw Error('Preflight mismatch');
+          for(const id of [46285433454,46285499378]){const r=await api('/actions/runs/'+id);if(r.head_sha!==main||r.status!=='completed'||r.conclusion!=='success')throw Error('Controller acceptance incomplete');}
+          const claimed=JSON.parse(bytes(prod,'docs/RELEASE_CONSUMPTION.json')).consumed.filter(x=>x.id==='DIC-20261129-READY1AUTOFILL-01');
+          if(claimed.length!==1||claimed[0].tested_source_sha!==source)throw Error('Single consumption mismatch');
+          const delta=git(root,'diff','--name-only',source,prod).split('\n');
+          if(delta.some(x=>x!=='docs/RELEASE_CONSUMPTION.json'))throw Error('Unexpected published candidate substitution '+delta.join(','));
+          const routes=await smoke();writeFileSync(out+'/public-smoke.json',JSON.stringify(routes,null,2));
+          const assets=[];
+          for(const origin of ['https://app.dialincollective.com','https://'+deploy+'--the-dial-in-collective.netlify.app']){
+            for(const [route,path] of [['/','site/cloud.html'],['/lib/engine.js','site/lib/engine.js'],['/cloud/main.js','site/cloud/main.js'],['/admin.html','site/admin.html']]){
+              const r=await fetch(origin+route,{method:'GET',redirect:'error',signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('Public asset HTTP '+r.status+' '+route);
+              const got=Buffer.from(await r.arrayBuffer()),expected=bytes(prod,path);if(!got.equals(expected))throw Error('Published byte mismatch '+route);
+              assets.push({origin,route,bytes:got.length,sha256:createHash('sha256').update(got).digest('hex')});
+            }
           }
-          const tree=await api('/git/trees',{base_tree:base,tree:entries});
-          writeFileSync('diagnosis/remote-tree.json',JSON.stringify(tree,null,2));
-          console.log('REMOTE_TREE '+tree.sha+' EXPECTED '+expected);
-          if(tree.sha!==expected)throw Error('Remote tree mismatch; evidence preserved');
-          console.log('VERIFIED_REQUEST_OBJECTS_ONLY '+expected+' NO_REF_WRITE');
+          writeFileSync(out+'/asset-byte-proof.json',JSON.stringify({source,release:prod,deploy,assets,read_only:true,no_private_data:true},null,2));
+          execFileSync('git',['worktree','add','--detach','/tmp/dic-main-closeout',main],{cwd:root});
+          const settings=[{name:'dev',cwd:root,patch:'/tmp/dic-dev.patch',base:'1a5dbeb0d9be4b037629abead3a848ca35aefb33',tree:'b44aa2200a2d7d470cba17a8f1d03b947ca246f8',paths:['docs/APPROVAL_COVERAGE_MATRIX.json','docs/CURRENT_STATUS.md','docs/RELEASE_QUEUE.json','docs/workstreams/ops-shot-autofill-20261128.md']},{name:'main',cwd:'/tmp/dic-main-closeout',patch:'/tmp/dic-main.patch',base:'f8b27f9b8281afb65c95d30152d0c55c3a6ce3d9',tree:'007bfa4ba5b70e69ac49d799a8b6d1b3d203b33a',paths:['.github/workflows/nightly-backup.yml','docs/workstreams/ops-issue28-3987-backup-pin-20261129.md']}];
+          const receipt=[];
+          for(const s of settings){
+            if(git(s.cwd,'rev-parse','HEAD^{tree}')!==s.base)throw Error('Base tree mismatch');
+            git(s.cwd,'apply','--check',s.patch);git(s.cwd,'apply','--index',s.patch);git(s.cwd,'diff','--cached','--check');
+            if(git(s.cwd,'write-tree')!==s.tree||git(s.cwd,'diff','--cached','--name-only').split('\n').join('|')!==s.paths.join('|'))throw Error('Reconciliation scope mismatch');
+            const checks=s.name==='dev'?[['scripts/audit/approval-coverage.mjs'],['scripts/release/release-queue.mjs','--enforce-intake']]:[['--test','tests/backup-security.test.mjs','tests/backup-snapshot-policy.test.mjs','tests/scheduled-backup-guard.test.mjs','tests/weekly-source-snapshot.test.mjs']];
+            for(let i=0;i<checks.length;i++){const result=execFileSync('node',checks[i],{cwd:s.cwd,encoding:'utf8',maxBuffer:10e6});writeFileSync(out+'/'+s.name+'-check-'+i+'.log',result);}
+            const entries=[];
+            for(const path of s.paths){const content=readFileSync(s.cwd+'/'+path),sha=git(s.cwd,'hash-object',path);const b=await api('/git/blobs',{content:content.toString('base64'),encoding:'base64'});if(b.sha!==sha)throw Error('Blob mismatch');entries.push({path,mode:'100644',type:'blob',sha});}
+            const t=await api('/git/trees',{base_tree:s.base,tree:entries});if(t.sha!==s.tree)throw Error('Tree mismatch '+s.name);receipt.push({name:s.name,parent:s.name==='dev'?dev:main,tree:t.sha,entries});
+          }
+          writeFileSync(out+'/closeout-objects.json',JSON.stringify(receipt,null,2));
+          console.log('VERIFIED public smoke3, exact published assets8, single consumption, source parity, docs/backup checks; bounded Git objects only, NO REF WRITE');
           JS
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: dic-3987-request-object-diagnostics
-          path: diagnosis/
-          retention-days: 1
+          name: dic-3987-production-closeout
+          path: /tmp/dic-closeout-evidence/
+          retention-days: 7
           if-no-files-found: error
