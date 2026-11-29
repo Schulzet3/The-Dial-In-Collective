@@ -19041,9 +19041,9 @@
       "id": "DIC-Q-3992-manifest-json-content-type",
       "issue": 3992,
       "title": "Serve the install manifest with its JSON Content-Type",
-      "state": "TESTING",
+      "state": "READY",
       "owner_source": "November 29 owner Finish everything please; verified closeout defect #3992. Development/testing/readiness only; new Publish required.",
-      "merged_source_sha": null,
+      "merged_source_sha": "d463457c44036ce44f9b037f868e98c957dad163",
       "scope_paths": [
         "netlify.toml"
       ],
@@ -19052,14 +19052,22 @@
       ],
       "tests": [
         "8 focused/existing strict smoke assertions PASS/0 FAIL/0 SKIP on Node22.16",
-        "Python tomllib exact JSON header and unchanged release guard PASS"
+        "Python tomllib exact JSON header and unchanged release guard PASS",
+        "Five exact PR-head0493858b jobs SUCCESS; identical merged treed463457c/ad21f1d7 verified. Four applicable merged push jobs SUCCESS; SQL push NOT_APPLICABLE.",
+        "Provisional unmerged selection for canonical source isolation only; requires independent five-job frozen certification before live READY."
       ],
-      "ci_runs": [],
-      "blockers": [
-        "Exact applicable source CI, nonforce integration and five-job frozen candidate certification pending."
+      "ci_runs": [
+        46298224452,
+        46298224462,
+        46298224475,
+        46298224493,
+        46298475132,
+        46298475138,
+        46298475142
       ],
-      "updated_at": "2026-11-29T18:54:37.410982Z",
-      "notes": "One exact-path static header only; manifest/application/smoke/guard bytes unchanged. No grant/provider/data/backup/publication action."
+      "blockers": [],
+      "updated_at": "2026-11-29T19:09:57.173630Z",
+      "notes": "Exact netlify.toml and focused test from merged PR3993; one JSON MIME header, no runtime/data/provider/grant/backup change. This unmerged provisional record is not live READY until frozen combined source passes all five required checks and the source-bound certificate passes approval. NEW owner Publish required."
     }
   ],
   "history": [
@@ -23283,8 +23291,13 @@
       "production_deployed": false,
       "at": "2026-11-29T18:54:37.410982Z",
       "evidence": "Strict smoke reproduced real binary MIME on both public hosts; exact static header repair in source only. No new Publish."
+    },
+    {
+      "at": "2026-11-29T19:09:57.173630Z",
+      "event": "issue3992-provisional-ready-source-selection",
+      "note": "Nonpublishing unmerged selection: only3992 header, merged-source evidence exact, frozen five-job certification still required before integration. No publication authority or change to six unfinished items."
     }
   ],
   "publication_policy": "SINGLE_EXPLICIT_OWNER_APPROVED_RELEASE_ONLY",
-  "updated_at": "2026-11-29T18:54:37.410982Z"
+  "updated_at": "2026-11-29T19:09:57.173630Z"
 }
