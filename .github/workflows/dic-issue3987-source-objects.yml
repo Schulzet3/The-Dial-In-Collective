@@ -1,0 +1,70 @@
+name: DIC issue3987 unreachable source objects
+on:
+  push:
+    branches: ['ops/3987-source-objects-20261129']
+permissions:
+  contents: write
+jobs:
+  source-objects:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '22'
+      - name: Verify exact refs and prepare unreachable objects only
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DIC_UPLOAD_UNREACHABLE_BLOBS: 'YES'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/${GITHUB_REPOSITORY}/git/ref/heads/development/backend-foundation --jq .object.sha)" = c85c35ec51dce4753b49582f205d5bc7e56c459b
+          test "$(gh api repos/${GITHUB_REPOSITORY}/git/ref/heads/main --jq .object.sha)" = fe4fd4cb2308b462a34979b827e65b0a7e7b8566
+          test "$(gh api repos/${GITHUB_REPOSITORY}/git/ref/heads/release/production --jq .object.sha)" = ef1843a9bce9be4a50ccf9780f436f406d0d0dd9
+          node scripts/release/prepare-3987-promotion.mjs
+          git worktree add --detach /tmp/dic-3987-ops fe4fd4cb2308b462a34979b827e65b0a7e7b8566
+          git -C /tmp/dic-3987-ops apply --check "$GITHUB_WORKSPACE/docs/workstreams/ops-3987-fixture-repair.patch"
+          git -C /tmp/dic-3987-ops apply "$GITHUB_WORKSPACE/docs/workstreams/ops-3987-fixture-repair.patch"
+          node --check /tmp/dic-3987-ops/scripts/release/ready-only-candidate.mjs
+          node --check /tmp/dic-3987-ops/tests/ready-only-candidate.test.mjs
+          node --input-type=module <<'JS'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {execFileSync} from 'node:child_process';
+          import {createHash} from 'node:crypto';
+          const expected={
+           'scripts/release/ready-only-candidate.mjs':'30d18d2ac4bbbf4f239fccd892a2ecd18ce6bfb0',
+           'tests/ready-only-candidate.test.mjs':'c8317b0c1f2885c1c4de2392098dc065e7970479',
+           'docs/OPS_RELEASE_CONTROLLER_WORK_JOURNAL_2026-10-21.md':'d3aa09015acfc64f0d5400563da017f0cc242c46'};
+          const post=(kind,value)=>{
+           if(!['blobs','trees'].includes(kind))throw Error('Only unreachable source objects allowed');
+           return JSON.parse(execFileSync('gh',['api','--method','POST','repos/Schulzet3/The-Dial-In-Collective/git/'+kind,'--input','-'],{input:JSON.stringify(value),encoding:'utf8',maxBuffer:4e6}));
+          };
+          const tree=[];
+          for(const [path,expectedSha] of Object.entries(expected)){
+           const bytes=readFileSync('/tmp/dic-3987-ops/'+path);
+           const sha=createHash('sha1').update(Buffer.from('blob '+bytes.length+'\0')).update(bytes).digest('hex');
+           if(sha!==expectedSha)throw Error('Local reviewed object mismatch '+path);
+           if(post('blobs',{content:bytes.toString('utf8'),encoding:'utf-8'}).sha!==sha)throw Error('Remote blob mismatch');
+           tree.push({path,mode:'100644',type:'blob',sha});
+          }
+          const ops=post('trees',{base_tree:'61ca2a9ad1ab0d1d5f392717fff1a4488672c137',tree});
+          if(ops.sha!=='1faa2d34f3e6fac4488cd9e995e787e0b24c2bd4')throw Error('Ops tree mismatch');
+          const promotion=JSON.parse(readFileSync('promotion-output/receipt.json'));
+          const promoted=post('trees',{base_tree:'47ef0b35c953c884199d52bd5237048bf6f2d00f',tree:promotion.entries.map(({path,mode,type,sha})=>({path,mode,type,sha}))});
+          if(promoted.sha!=='836a9a21656a89ca6df4c25c92c4f5e3cd2f7687')throw Error('Promotion tree mismatch');
+          const receipt={status:'UNREACHABLE_GIT_OBJECTS_ONLY',ops_tree_sha:ops.sha,ops_entries:tree,promotion_tree_sha:promoted.sha,promotion_entries:promotion.entries};
+          writeFileSync('promotion-output/object-trees.json',JSON.stringify(receipt,null,2)+'\n');
+          console.log(JSON.stringify(receipt));
+          JS
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: dic-3987-source-object-receipts
+          path: promotion-output/
+          retention-days: 1
+          if-no-files-found: error

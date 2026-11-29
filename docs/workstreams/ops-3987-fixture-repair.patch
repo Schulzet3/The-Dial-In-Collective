@@ -1,0 +1,89 @@
+diff --git a/docs/OPS_RELEASE_CONTROLLER_WORK_JOURNAL_2026-10-21.md b/docs/OPS_RELEASE_CONTROLLER_WORK_JOURNAL_2026-10-21.md
+index c728b5c3d..d3aa09015 100644
+--- a/docs/OPS_RELEASE_CONTROLLER_WORK_JOURNAL_2026-10-21.md
++++ b/docs/OPS_RELEASE_CONTROLLER_WORK_JOURNAL_2026-10-21.md
+@@ -1292,3 +1292,10 @@ DIC_PREFLIGHT_VERIFIED development_sha=593dee41d328112bcc67791a477e3b1500e030c1
+ DIC_PREFLIGHT_VERIFIED development_sha=3de096042d1c3b027825d312c7181a3bfb27cd51 preflight_blob_sha=c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f
+ - Live main parent c3a3f1358660d1c11167a97014adbbcb3bb7f900; release/production ef1843a9bce9be4a50ccf9780f436f406d0d0dd9 independently matches current published READY Netlify deploy 6b088d5cbf6b8d27ae1f88b0, production context, app.dialincollective.com, published 19:50 UTC. Required package.json, netlify.toml and supabase/migrations exist at exact published SHA. Owner Nov22 standing nonpublishing pin-sync approval; replace only the immutable backup-app-source checkout ref. Preserve schedules, recovery, ciphertext, keys, courier and retention. No backup request, dispatch, provider mutation or Publish. Require exact PR controller CI and merged main controller jobs before completion; next natural scheduled backup independently checked.
+ - Nov26 scheduled backup 45871979205 artifact 15142184581, 40584384 bytes, SHA-256 6adeb49b9eaa23ef0f4a4e3c98ef2b8b6b6738f809b8833597d6ac64beee6979, native courier 45872108389 real transfer PASS; exact direct private Drive file 1y8CIniwFHJSvVFoCjsnSuXyGsyYPcspA, unchanged size and owner-only parent. Existing archive predates new release; no extra export. Sunday 45052643716 and Tuesday 45506286882 isolated recovery jobs success. Independent Drive SHA-256 not recomputed.
++
++
++## November29 #3987 already-published SQL fixture continuity repair [skip netlify]
++
++DIC_PREFLIGHT_VERIFIED development_sha=c85c35ec51dce4753b49582f205d5bc7e56c459b preflight_blob_sha=c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f
++
++Owner directs completing persistent shot defaults and one eligible queue publication. Existing main candidate assembly reproduced HOLD because its historical literal SQL fixture guard interpreted an already-deployed unchanged fixture as unfinished after READY63 advanced the published baseline. The narrow fix retains fixtures ONLY when published/current test and every owning migration have exact immutable Git-object parity, all owners have DEPLOYED receipts for that exact published source, no selected/restore overlap exists, and selected merges did not change the fixture. All prior unfinished/partial/changed/missing-source rejection branches remain. Added adversarial tests for stale receipt, missing owner, TESTING owner, missing/changed migration, changed fixture, restore overlap and selected-source edit. Focused existing ready-only-candidate suite68PASS0FAIL0SKIP; local real-source candidate now produces a source-bound receipt with ONLY new engine runtime and new dedicated test, restoring all excluded runtime/tests/workflows to actual published objects. Five exact candidate checks, main hosted acceptance and publication remain pending; no grant/request/provider/ref effect from this source repair. Next: native nonforce ops PR integration after exact main CI, frozen candidate certification and existing sole publisher. No repeated application build, SQL execution or provider writes.
+diff --git a/scripts/release/ready-only-candidate.mjs b/scripts/release/ready-only-candidate.mjs
+index 254353ce4..30d18d2ac 100644
+--- a/scripts/release/ready-only-candidate.mjs
++++ b/scripts/release/ready-only-candidate.mjs
+@@ -461,6 +461,29 @@ export function discoverReviewedRestoredSqlTests({queue,restoredPaths,publishedS
+  // parent change, current object and historical reviewed bytes independently.
+  // This is not a test waiver or a new admission path for a queue row.
+  const selectedFixture=spec=>{
++  // A completed release advances the baseline. Identical published fixtures
++  // and their identical delivered migrations are not unfinished work merely
++  // because they still match an older hard-coded "unpublished" blob.
++  const migrations=spec.chain?spec.chain.map(step=>step.migration):[spec.migration];
++  const publishedTest=sourceObjectAt(publishedSourceSha,spec.path);
++  const unchangedPublished=!!publishedTest&&
++   publishedTest===sourceObjectAt(developmentSourceSha,spec.path)&&
++   migrations.every(path=>{
++    const published=sourceObjectAt(publishedSourceSha,path);
++    const owners=(queue?.items||[]).filter(i=>i.scope_paths?.includes(path));
++    return !!published&&published===sourceObjectAt(developmentSourceSha,path)&&
++     !restoredPaths.includes(path)&&owners.length>0&&owners.every(i=>
++      i.state==='DEPLOYED'&&i.delivered_source_sha===publishedSourceSha)&&
++     !selectedReadyItems.some(i=>i.scope_paths?.includes(path));
++   });
++  if(unchangedPublished){
++   for(const item of selectedReadyItems)
++    if(!SHA.test(item.merged_source_sha||'')||
++       sourceObjectAt(item.merged_source_sha,spec.path)!==
++       sourceObjectAt(item.merged_source_sha+'^',spec.path))
++     throw Error('Selected READY merge modified a delivered SQL fixture: '+spec.path);
++   return true;
++  }
+   // A shared fixture can have several independently selected migration owners.
+   // Admit the whole exact reviewed chain or none; a partial selection cannot
+   // safely retain the final fixture or restore away a selected regression.
+diff --git a/tests/ready-only-candidate.test.mjs b/tests/ready-only-candidate.test.mjs
+index a987de10b..c8317b0c1 100644
+--- a/tests/ready-only-candidate.test.mjs
++++ b/tests/ready-only-candidate.test.mjs
+@@ -1669,3 +1669,35 @@ test('#3889 V11 preserves historical metadata and never authorizes workflow subs
+   manifest:{...inputs.manifest,restored_unpublished_workflow_paths:[]}}),
+   /restore every changed GitHub Actions workflow/);
+ });
++
++
++test('#3987 delivered SQL fixtures remain eligible after exact published baseline advances',()=>{
++ const specs=[REVIEWED_SOURCE_PATH_CASE_SQL_TEST,...REVIEWED_UNREADY_SQL_SUITE];
++ const objects=new Map(),rows=[];
++ for(const spec of specs){
++  objects.set(spec.path,'100644:'+spec.unpublishedBlob);
++  for(const migration of spec.chain?spec.chain.map(s=>s.migration):[spec.migration]){
++   objects.set(migration,'100644:'+D);
++   rows.push({id:'delivered-'+rows.length,state:'DEPLOYED',issue:509,
++    delivered_source_sha:B,scope_paths:[migration]});
++  }
++ }
++ const at=(ref,path)=>objects.get(path)||null;
++ const args={queue:{items:rows},restoredPaths:[],publishedSourceSha:B,
++  developmentSourceSha:C,sourceObjectAt:at,selectedReadyItems:[]};
++ assert.deepEqual(discoverReviewedRestoredSqlTests(args),[]);
++ const first=REVIEWED_SOURCE_PATH_CASE_SQL_TEST;
++ for(const bad of [
++  {...args,queue:{items:rows.map((r,i)=>i===0?{...r,state:'TESTING'}:r)}},
++  {...args,queue:{items:rows.map((r,i)=>i===0?{...r,delivered_source_sha:C}:r)}},
++  {...args,queue:{items:[]}},
++  {...args,restoredPaths:[first.migration]},
++  {...args,sourceObjectAt:(ref,path)=>ref===B&&path===first.migration?null:at(ref,path)},
++  {...args,sourceObjectAt:(ref,path)=>ref===B&&path===first.path?'100644:'+D:at(ref,path)},
++  {...args,sourceObjectAt:(ref,path)=>ref===C&&path===first.migration?'100644:'+A:at(ref,path)}
++ ])assert.throws(()=>discoverReviewedRestoredSqlTests(bad));
++ assert.throws(()=>discoverReviewedRestoredSqlTests({...args,
++  selectedReadyItems:[{id:'new',merged_source_sha:A,scope_paths:['site/lib/engine.js']}],
++  sourceObjectAt:(ref,path)=>ref===A+'^'&&path===first.path?null:at(ref,path)}),
++  /modified a delivered SQL fixture/);
++});
