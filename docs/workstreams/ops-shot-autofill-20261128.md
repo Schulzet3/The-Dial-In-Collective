@@ -56,3 +56,12 @@ Scope: tests/issue455-prefill-temperature-measured-history.test.mjs; tests/issue
 Red:23 tests,19 PASS/4 FAIL/0 SKIP. Repaired focused tests plus autofill/temperature-context regressions and approval coverage are recorded after execution below. Hosted integration must pass before nonforce merge; pending is not PASS. Next: exact applicable CI, verify merged unchanged runtime and frozen certificate, then one two-file main request and sole publisher under current owner authority.
 
 Actual local corrected result: 85 tests PASS, 0 FAIL, 0 SKIP; approval coverage PASS; git diff --check PASS. No full suite/build repeated locally. Hosted exact integration remains pending until read back.
+
+
+## November 29 - actual delivery reconciliation and distinct postflight defect [skip netlify]
+
+DIC_PREFLIGHT_VERIFIED development_sha=61ab521703fc08f77db7366bf985dc3211861717 preflight_blob_sha=c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f
+
+November 29 native Netlify READY/current 6b0c55e3dba4b0a6fb83a2fb exact release e124071d725c7d5719b95890051d41f1ac054757 from frozen 341c4eec33ac29f802c25d688ab1608b26e786d2. Sole consumed grant DIC-20261129-READY1AUTOFILL-01; controller46285433454 and acceptance46285433432/46285499378 SUCCESS. Exact five candidate and four applicable development checks SUCCESS; development SQL NOT_APPLICABLE. Read-only capture46297433740/artifact15324428716 SHA25601b4d7c849cba0620a2dcd8986969572029351e18fedc805b1361dfec1785bf5 verifies released JS/manifest bytes on both hosts. Full public smoke FAILS manifest Content-Type application/octet-stream, separately tracked #3992; not a PASS or another release authorization. No signed-in/device production acceptance claimed.
+
+Existing main58351 backup pin and native push46285823297 verified; no duplicate work. Earlier closeout helper assumptions about an unchanged main ref, development SQL, and one/two controller metadata files were corrected using actual downloaded artifacts and existing publisher source. Exact four-file controller journal/authorization/claim/consumption parity PASS. The actual manifest MIME failure is NOT waived. Preserve historical receipts and six unfinished rows. Record delivered autofill accurately, but keep overall postflight incomplete under3992 until its independently certified fix receives NEW Publish and strict smoke passes. Current safe work: narrow static header/test plus accurate docs/queue intake; no runtime/data/provider/grant/release write.

@@ -17,3 +17,9 @@
 # Build coordinates are SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY only.
 # Historical callback, SMTP and invitation checks are dated receipts, not live guarantees.
 # Keep confirmed email, beta admission, RLS and admin checks; see docs/CURRENT_STATUS.md.
+
+# The install manifest must be served as JSON, never a generic binary download.
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json; charset=utf-8"
