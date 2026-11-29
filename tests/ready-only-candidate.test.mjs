@@ -1669,3 +1669,35 @@ test('#3889 V11 preserves historical metadata and never authorizes workflow subs
   manifest:{...inputs.manifest,restored_unpublished_workflow_paths:[]}}),
   /restore every changed GitHub Actions workflow/);
 });
+
+
+test('#3987 delivered SQL fixtures remain eligible after exact published baseline advances',()=>{
+ const specs=[REVIEWED_SOURCE_PATH_CASE_SQL_TEST,...REVIEWED_UNREADY_SQL_SUITE];
+ const objects=new Map(),rows=[];
+ for(const spec of specs){
+  objects.set(spec.path,'100644:'+spec.unpublishedBlob);
+  for(const migration of spec.chain?spec.chain.map(s=>s.migration):[spec.migration]){
+   objects.set(migration,'100644:'+D);
+   rows.push({id:'delivered-'+rows.length,state:'DEPLOYED',issue:509,
+    delivered_source_sha:B,scope_paths:[migration]});
+  }
+ }
+ const at=(ref,path)=>objects.get(path)||null;
+ const args={queue:{items:rows},restoredPaths:[],publishedSourceSha:B,
+  developmentSourceSha:C,sourceObjectAt:at,selectedReadyItems:[]};
+ assert.deepEqual(discoverReviewedRestoredSqlTests(args),[]);
+ const first=REVIEWED_SOURCE_PATH_CASE_SQL_TEST;
+ for(const bad of [
+  {...args,queue:{items:rows.map((r,i)=>i===0?{...r,state:'TESTING'}:r)}},
+  {...args,queue:{items:rows.map((r,i)=>i===0?{...r,delivered_source_sha:C}:r)}},
+  {...args,queue:{items:[]}},
+  {...args,restoredPaths:[first.migration]},
+  {...args,sourceObjectAt:(ref,path)=>ref===B&&path===first.migration?null:at(ref,path)},
+  {...args,sourceObjectAt:(ref,path)=>ref===B&&path===first.path?'100644:'+D:at(ref,path)},
+  {...args,sourceObjectAt:(ref,path)=>ref===C&&path===first.migration?'100644:'+A:at(ref,path)}
+ ])assert.throws(()=>discoverReviewedRestoredSqlTests(bad));
+ assert.throws(()=>discoverReviewedRestoredSqlTests({...args,
+  selectedReadyItems:[{id:'new',merged_source_sha:A,scope_paths:['site/lib/engine.js']}],
+  sourceObjectAt:(ref,path)=>ref===A+'^'&&path===first.path?null:at(ref,path)}),
+  /modified a delivered SQL fixture/);
+});
