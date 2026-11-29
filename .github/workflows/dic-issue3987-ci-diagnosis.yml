@@ -3,89 +3,56 @@ on:
   push:
     branches: ['ops/3987-ci-diagnosis-20261129']
 permissions:
-  contents: write
-  actions: read
+  contents: read
 jobs:
   diagnosis:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 4
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: 61ab521703fc08f77db7366bf985dc3211861717
-          fetch-depth: 0
+          fetch-depth: 1
           persist-credentials: false
       - uses: actions/setup-node@v7.1.0
         with:
           node-version: '22'
-      - name: Verify publication and prepare documentation-only closeout
+      - name: Capture exact credential-free public response evidence
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p /tmp/dic-closeout-evidence
-          git show "$GITHUB_SHA:docs/workstreams/issue3987-dev-closeout.patch" > /tmp/dic-dev.patch
-          test "$(sha256sum /tmp/dic-dev.patch | cut -d' ' -f1)" = 0a7221c93b3877b9d7309f693a75cd4b178d99b1377c920238aeec4bf4534451
+          mkdir -p /tmp/dic-public-evidence
           node --input-type=module <<'JS'
-          import {readFileSync,writeFileSync} from 'node:fs';
-          import {execFileSync} from 'node:child_process';
+          import {writeFileSync} from 'node:fs';
           import {createHash} from 'node:crypto';
-          import {smoke} from './scripts/release/production-readonly-smoke.mjs';
-          const out='/tmp/dic-closeout-evidence';
-          const git=(...a)=>execFileSync('git',a,{encoding:'utf8',maxBuffer:10e6}).trim();
-          const bytes=(ref,path)=>execFileSync('git',['show',ref+':'+path],{maxBuffer:10e6});
-          const dev='61ab521703fc08f77db7366bf985dc3211861717',main='58351c639616f2a612ff1937b95f0638a0805243',request='a3b3b5e408a7980c04c48490c114cfbef423ca49',prod='e124071d725c7d5719b95890051d41f1ac054757',source='341c4eec33ac29f802c25d688ab1608b26e786d2',deploy='6b0c55e3dba4b0a6fb83a2fb';
-          const api=async(path,body)=>{const r=await fetch('https://api.github.com/repos/'+process.env.GITHUB_REPOSITORY+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+process.env.GH_TOKEN,Accept:'application/vnd.github+json','Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});if(!r.ok)throw Error('GitHub HTTP '+r.status+' '+path);return r.json();};
-          for(const [branch,sha] of [['main',main],['development/backend-foundation',dev],['release/production',prod]])if((await api('/git/ref/heads/'+branch)).object.sha!==sha)throw Error('Ref moved '+branch);
-          if(git('rev-parse',dev+':docs/ai/PREFLIGHT.md')!=='c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f')throw Error('Preflight mismatch');
-          const runs=[];
-          for(const id of [46285433454,46285433432,46285499378]){const r=await api('/actions/runs/'+id);if(r.head_sha!==request||r.status!=='completed'||r.conclusion!=='success')throw Error('Controller acceptance incomplete '+id);runs.push({id,name:r.name,head_sha:r.head_sha,status:r.status,conclusion:r.conclusion});}
-          const mainRuns=(await api('/actions/runs?head_sha='+main+'&event=push&per_page=100')).workflow_runs;
-          const controllerRuns=mainRuns.filter(r=>/controller/i.test(r.name));
-          if(!controllerRuns.length||controllerRuns.some(r=>r.status!=='completed'||r.conclusion!=='success'))throw Error('Main backup-pin controller CI incomplete');
-          for(const r of mainRuns)runs.push({id:r.id,name:r.name,head_sha:r.head_sha,status:r.status,conclusion:r.conclusion});
-          writeFileSync(out+'/run-readback.json',JSON.stringify(runs,null,2));
-          const backup=bytes(main,'.github/workflows/nightly-backup.yml').toString();
-          if(!backup.includes('ref: '+prod+'\n          path: backup-app-source'))throw Error('Backup pin mismatch');
-          const before=bytes(request,'.github/workflows/nightly-backup.yml').toString();
-          if(backup.replace(prod,'ef1843a9bce9be4a50ccf9780f436f406d0d0dd9')!==before)throw Error('Unexpected backup workflow change');
-          const claimed=JSON.parse(bytes(prod,'docs/RELEASE_CONSUMPTION.json')).consumed.filter(x=>x.id==='DIC-20261129-READY1AUTOFILL-01');
-          if(claimed.length!==1||claimed[0].tested_source_sha!==source)throw Error('Single consumption mismatch');
-          if(git('diff','--name-only',source,prod)!=='docs/RELEASE_CONSUMPTION.json')throw Error('Unexpected candidate substitution');
-          const routes=await smoke();writeFileSync(out+'/public-smoke.json',JSON.stringify(routes,null,2));
-          const assets=[];
-          for(const origin of ['https://app.dialincollective.com','https://'+deploy+'--the-dial-in-collective.netlify.app']){
-           for(const [route,path] of [['/','site/cloud.html'],['/lib/engine.js','site/lib/engine.js'],['/cloud/main.js','site/cloud/main.js'],['/admin.html','site/admin.html']]){
-            const r=await fetch(origin+route,{method:'GET',redirect:'error',signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('Public asset HTTP '+r.status+' '+route);
-            const got=Buffer.from(await r.arrayBuffer()),expected=bytes(prod,path);if(!got.equals(expected))throw Error('Published byte mismatch '+route);
-            assets.push({origin,route,bytes:got.length,sha256:createHash('sha256').update(got).digest('hex')});
-           }
+          const out='/tmp/dic-public-evidence';
+          const api=async path=>{const r=await fetch('https://api.github.com/repos/'+process.env.GITHUB_REPOSITORY+path,{headers:{Authorization:'Bearer '+process.env.GH_TOKEN,Accept:'application/vnd.github+json'}});if(!r.ok)throw Error('GitHub '+r.status);return r.json();};
+          const dev='61ab521703fc08f77db7366bf985dc3211861717',prod='e124071d725c7d5719b95890051d41f1ac054757';
+          if((await api('/git/ref/heads/development/backend-foundation')).object.sha!==dev)throw Error('Development moved');
+          if((await api('/contents/docs/ai/PREFLIGHT.md?ref='+dev)).sha!=='c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f')throw Error('Preflight changed');
+          if((await api('/git/ref/heads/release/production')).object.sha!==prod)throw Error('Production moved');
+          const summary=[];
+          for(const [label,origin] of [['primary','https://app.dialincollective.com'],['immutable','https://6b0c55e3dba4b0a6fb83a2fb--the-dial-in-collective.netlify.app']]){
+            for(const route of ['/','/index.html','/admin.html','/cloud/main.js','/lib/engine.js']){
+              try{
+                const r=await fetch(origin+route,{redirect:'manual',signal:AbortSignal.timeout(15000)}),b=Buffer.from(await r.arrayBuffer()),text=b.toString();
+                const name=label+'-'+(route==='/'?'root':route.slice(1).replaceAll('/','_'));
+                writeFileSync(out+'/'+name,b);
+                summary.push({label,route,status:r.status,type:r.headers.get('content-type'),location:r.headers.get('location'),server:r.headers.get('server'),request_id:r.headers.get('x-nf-request-id'),bytes:b.length,sha256:createHash('sha256').update(b).digest('hex'),title:text.match(/<title[^>]*>([^<]*)<\/title>/i)?.[1]||null,scripts:[...text.matchAll(/<script[^>]+src=["']([^"']+)/gi)].map(m=>m[1]),has_main:text.includes('cloud/main.js')});
+              }catch(e){summary.push({label,route,error:e.message});}
+            }
           }
-          writeFileSync(out+'/asset-byte-proof.json',JSON.stringify({source,release:prod,deploy,assets,read_only:true,no_private_data:true},null,2));
-          const base='1a5dbeb0d9be4b037629abead3a848ca35aefb33',expectedTree='b44aa2200a2d7d470cba17a8f1d03b947ca246f8';
-          const paths=['docs/APPROVAL_COVERAGE_MATRIX.json','docs/CURRENT_STATUS.md','docs/RELEASE_QUEUE.json','docs/workstreams/ops-shot-autofill-20261128.md'];
-          if(git('rev-parse','HEAD^{tree}')!==base)throw Error('Development base tree mismatch');
-          git('apply','--check','/tmp/dic-dev.patch');git('apply','--index','/tmp/dic-dev.patch');git('diff','--cached','--check');
-          if(git('write-tree')!==expectedTree||git('diff','--cached','--name-only').split('\n').join('|')!==paths.join('|'))throw Error('Reconciliation scope mismatch');
-          const oldQueue=JSON.parse(bytes(dev,'docs/RELEASE_QUEUE.json')),newQueue=JSON.parse(readFileSync('docs/RELEASE_QUEUE.json'));
-          for(const row of oldQueue.items.filter(x=>x.id!=='DIC-Q-3987-sticky-shot-defaults'))if(JSON.stringify(row)!==JSON.stringify(newQueue.items.find(x=>x.id===row.id)))throw Error('Unrelated queue row changed '+row.id);
-          const counts={};for(const x of newQueue.items)counts[x.state]=(counts[x.state]||0)+1;
-          if(counts.DEPLOYED!==468||counts.IN_PROGRESS!==6||counts.READY)throw Error('Queue count mismatch');
-          for(const [i,check] of [['coverage',['scripts/audit/approval-coverage.mjs']],['queue',['scripts/release/release-queue.mjs','--enforce-intake']]])writeFileSync(out+'/'+i+'.log',execFileSync('node',check,{encoding:'utf8',maxBuffer:10e6}));
-          const journal='docs/workstreams/ops-shot-autofill-20261128.md';
-          const appendix='\n\n## November 29 - resumed closeout verification [skip netlify]\n\nDIC_PREFLIGHT_VERIFIED development_sha='+dev+' preflight_blob_sha=c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f\n\nOwner: Finish everything please. Current bounded helper run '+process.env.GITHUB_RUN_ID+' verifies credential-free public smoke3, exact primary/permalink asset bytes8, single consumed release and candidate parity, unchanged six unfinished exclusions, queue468 DEPLOYED/0 READY/6 IN_PROGRESS, coverage and intake. Earlier closeout stopped before smoke because concurrent main backup-pin commit '+main+' superseded request '+request+'; current main pin and native push controller CI now independently verified. No backup pin rewritten, no extra backup or publication, no runtime/test/workflow change in this development reconciliation. Production signed-in/device checks remain NOT_PERFORMED. Next: nonforce docs integration, exact approval CI and issue3987 closure; helper itself writes only content-addressed Git blobs/trees, never refs or providers.\n';
-          writeFileSync(journal,Buffer.concat([readFileSync(journal),Buffer.from(appendix)]));git('add',journal);git('diff','--cached','--check');
-          const treeExpected=git('write-tree'),entries=[];
-          for(const path of paths){const b=readFileSync(path),sha=git('hash-object',path),r=await api('/git/blobs',{content:b.toString('base64'),encoding:'base64'});if(r.sha!==sha)throw Error('Blob mismatch');entries.push({path,mode:'100644',type:'blob',sha});}
-          const tree=await api('/git/trees',{base_tree:base,tree:entries});if(tree.sha!==treeExpected)throw Error('Remote tree mismatch');
-          writeFileSync(out+'/closeout-objects.json',JSON.stringify({parent:dev,tree:tree.sha,entries,counts,main,prod,source,run:process.env.GITHUB_RUN_ID,public_smoke:'PASS',assets:8},null,2));
-          console.log('VERIFIED public smoke3, exact assets8, one-use source parity, existing backup pin and main CI, queue468/0/6, coverage/intake; tree='+tree.sha+' NO_REF_WRITE');
+          writeFileSync(out+'/public-response-summary.json',JSON.stringify(summary,null,2));
+          const paths=['docs/ai/PREFLIGHT.md','docs/CURRENT_STATUS.md','docs/APPROVAL_COVERAGE_MATRIX.json','docs/RELEASE_QUEUE.json','docs/workstreams/ops-shot-autofill-20261128.md','docs/workstreams/README.md'];
+          for(const path of paths){const f=await api('/contents/'+path+'?ref='+dev);if(f.encoding==='base64'&&f.content)writeFileSync(out+'/source-'+path.replaceAll('/','_'),Buffer.from(f.content,'base64'));}
+          console.log(JSON.stringify(summary,null,2));
+          console.log('READ-ONLY CAPTURE COMPLETE; response evidence is NOT a smoke PASS');
           JS
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: dic-3987-production-closeout
-          path: /tmp/dic-closeout-evidence/
+          name: dic-3987-public-response-diagnosis
+          path: /tmp/dic-public-evidence/
           retention-days: 7
           if-no-files-found: error
