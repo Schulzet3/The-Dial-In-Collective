@@ -32,6 +32,15 @@ jobs:
           test "$(git ls-remote origin refs/heads/development/backend-foundation | cut -f1)" = "$BASE"
           test "$(git rev-parse "$BASE:docs/ai/PREFLIGHT.md")" = c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f
           cp scripts/audit/issue3987-apply-shot-defaults.mjs /tmp/issue3987-apply.mjs
+          # Preserve porcelain's leading status column; trim() had removed it.
+          node --input-type=module <<'NODE'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import assert from 'node:assert/strict';
+          const p='/tmp/issue3987-apply.mjs',s=readFileSync(p,'utf8');
+          const old="git('status','--porcelain')";
+          assert.equal(s.split(old).length,2);
+          writeFileSync(p,s.replace(old,"execFileSync('git',['status','--porcelain'],{encoding:'utf8'}).trimEnd()"));
+          NODE
           git switch -c "work/issue3987-shot-defaults-${GITHUB_RUN_ID}" "$BASE"
           node /tmp/issue3987-apply.mjs
           node --check site/lib/engine.js
