@@ -12,47 +12,27 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: 58351c639616f2a612ff1937b95f0638a0805243
+          ref: 1ef73fd1986a4dd2ff5dea6e6b4cbcbc83a91b85
           fetch-depth: 0
           show-progress: false
           persist-credentials: false
       - uses: actions/setup-node@v7.1.0
         with:
           node-version: '22'
-      - name: Verify source integration and prepare bounded main repair objects
+      - name: Bounded nonpublishing readiness objects and verification
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p /tmp/dic-3992-main
-          git show "$GITHUB_SHA:docs/workstreams/issue3992-main.patch" > /tmp/dic-3992-main/source.patch
-          test "$(sha256sum /tmp/dic-3992-main/source.patch | cut -d' ' -f1)" = 8fca70e5fdfe3787051e2377621e5ba728f2884c314c65b7f217dad2b4d782b0
-          node --input-type=module <<'JS'
-          import {readFileSync,writeFileSync} from 'node:fs';import {execFileSync} from 'node:child_process';
-          const dev='d463457c44036ce44f9b037f868e98c957dad163',main='58351c639616f2a612ff1937b95f0638a0805243',prod='e124071d725c7d5719b95890051d41f1ac054757',out='/tmp/dic-3992-main';
-          const git=(...a)=>execFileSync('git',a,{encoding:'utf8',maxBuffer:15e6}).trim();
-          const api=async(path,body)=>{const r=await fetch('https://api.github.com/repos/'+process.env.GITHUB_REPOSITORY+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+process.env.GH_TOKEN,Accept:'application/vnd.github+json','Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});if(!r.ok)throw Error('GitHub '+r.status+' '+path);return r.json();};
-          for(const [branch,sha] of [['development/backend-foundation',dev],['main',main],['release/production',prod]])if((await api('/git/ref/heads/'+branch)).object.sha!==sha)throw Error('Ref moved '+branch);
-          if(git('rev-parse',dev+':docs/ai/PREFLIGHT.md')!=='c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f')throw Error('Preflight mismatch');
-          if(git('rev-parse',dev+'^{tree}')!=='ad21f1d783ca27fcd228b8ab6f1371d16d71a76f')throw Error('Merged app differs from tested source');
-          const runs=(await api('/actions/runs?head_sha='+dev+'&event=push&per_page=100')).workflow_runs,checks=[];
-          for(const r of runs){const jobs=(await api('/actions/runs/'+r.id+'/jobs?per_page=100')).jobs;checks.push({id:r.id,head_sha:r.head_sha,event:r.event,name:r.name,status:r.status,conclusion:r.conclusion,jobs:jobs.map(j=>({id:j.id,name:j.name,status:j.status,conclusion:j.conclusion}))});}
-          for(const name of ['approval','validate','cloud-tests','mobile-browser-qa'])if(!checks.some(r=>r.head_sha===dev&&r.event==='push'&&r.jobs.some(j=>j.name===name&&j.status==='completed'&&j.conclusion==='success')))throw Error('Merged-source job missing '+name);
-          writeFileSync(out+'/merged-source-ci.json',JSON.stringify(checks,null,2));
-          git('apply','--check',out+'/source.patch');git('apply','--index',out+'/source.patch');git('diff','--cached','--check');
-          const paths=['docs/ACTIVE_WORK_2026-10-20_APPROVAL_TO_RELEASE_INTEGRITY.md','docs/OPS_RELEASE_CONTROLLER_WORK_JOURNAL_2026-10-21.md','scripts/release/ready-only-candidate.mjs','scripts/release/stage-ready-only-candidate.mjs','tests/ready-only-candidate.test.mjs'];
-          const tree=git('write-tree');if(tree!=='cd0a2072b9f4667e58baafdce0d74ad999489b4e'||git('diff','--cached','--name-only')!==paths.join('\n'))throw Error('Unexpected main repair tree/scope');
-          const entries=[];for(const path of paths){const content=readFileSync(path),sha=git('hash-object',path),b=await api('/git/blobs',{content:content.toString('base64'),encoding:'base64'});if(b.sha!==sha)throw Error('Blob mismatch');entries.push({path,mode:'100644',type:'blob',sha});}
-          const remote=await api('/git/trees',{base_tree:'220a3b400d0a4a31d78551d5139537005fad5efe',tree:entries});if(remote.sha!==tree)throw Error('Remote tree mismatch');
-          git('branch','dic-app-3992',dev);git('bundle','create',out+'/app.bundle','refs/heads/dic-app-3992','^61ab521703fc08f77db7366bf985dc3211861717');
-          writeFileSync(out+'/objects.json',JSON.stringify({parent:main,tree,entries,development:dev,ref_write:false,provider_write:false,publication:false},null,2));
-          console.log('Verified main repair objects '+tree+' and exact merged app CI; no ref/provider/publication writes');
-          JS
+          git show "$GITHUB_SHA:docs/workstreams/issue3992-ready-worker.mjs" > .dic-3992-ready.mjs
+          test "$(git hash-object .dic-3992-ready.mjs)" = ffdfad5a97e5f320fbef76212882643b61a4a743
+          node --check .dic-3992-ready.mjs
+          node .dic-3992-ready.mjs
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: dic-3992-main-source-objects
-          path: /tmp/dic-3992-main/
+          name: dic-3992-readiness
+          path: /tmp/dic-3992-ready/
           retention-days: 7
           if-no-files-found: error
