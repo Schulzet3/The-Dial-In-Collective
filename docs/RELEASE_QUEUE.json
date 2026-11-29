@@ -2,9 +2,9 @@
   "schema_version": 1,
   "authority": "OPS-AUTONOMOUS-BUILD-TEST-QUEUE-20261022",
   "published_base": {
-    "tested_source_sha": "d8639edb2b4ee240afe6cd507086588c2493f2a5",
-    "release_sha": "ef1843a9bce9be4a50ccf9780f436f406d0d0dd9",
-    "netlify_deploy_id": "6b088d5cbf6b8d27ae1f88b0"
+    "tested_source_sha": "341c4eec33ac29f802c25d688ab1608b26e786d2",
+    "release_sha": "e124071d725c7d5719b95890051d41f1ac054757",
+    "netlify_deploy_id": "6b0c55e3dba4b0a6fb83a2fb"
   },
   "items": [
     {
@@ -19005,7 +19005,7 @@
       "id": "DIC-Q-3987-sticky-shot-defaults",
       "issue": 3987,
       "title": "Remember last actual temperature across coffees and compatible dialed-in grind",
-      "state": "READY",
+      "state": "DEPLOYED",
       "owner_source": "Direct owner November 28, 2026 request; issue #3987.",
       "merged_source_sha": "c85c35ec51dce4753b49582f205d5bc7e56c459b",
       "scope_paths": [
@@ -19017,16 +19017,49 @@
       "tests": [
         "Real-engine focused regression: # tests 55; # pass 55; # fail 0; # cancelled 0; # skipped 0; # todo 0; # duration_ms 119.497046",
         "Approval coverage PASS; git diff --check PASS",
-        "Exact merged-source approval, validate, cloud-tests and mobile-browser-qa SUCCESS. New frozen candidate must separately pass all five required jobs before this provisional queue branch can merge."
+        "Exact merged-source approval, validate, cloud-tests and mobile-browser-qa SUCCESS. New frozen candidate must separately pass all five required jobs before this provisional queue branch can merge.",
+        "85 corrected integration regressions PASS/0 FAIL/0 SKIP; actual release/source parity verified; full public smoke FAIL manifest MIME #3992, separately recorded."
       ],
       "ci_runs": [
-        46229277748,
-        46229277727,
-        46229277739
+        46280840679,
+        46280840610,
+        46280840685,
+        46280840644,
+        46285433454,
+        46285433432,
+        46285499378
       ],
       "blockers": [],
-      "updated_at": "2026-11-29T15:45:00Z",
-      "notes": "PROVISIONAL queue-only promotion on a nonproduction PR under #3347. Not live READY until the frozen source certificate and all five exact candidate jobs independently verify. Source merge c85c35ec and 55 focused real-engine checks retained; no SQL/Auth/provider/member writes or publication in this commit."
+      "updated_at": "2026-11-29T18:54:37.410982Z",
+      "notes": "November 29 native Netlify READY/current 6b0c55e3dba4b0a6fb83a2fb exact release e124071d725c7d5719b95890051d41f1ac054757 from frozen 341c4eec33ac29f802c25d688ab1608b26e786d2. Sole consumed grant DIC-20261129-READY1AUTOFILL-01; controller46285433454 and acceptance46285433432/46285499378 SUCCESS. Exact five candidate and four applicable development checks SUCCESS; development SQL NOT_APPLICABLE. Read-only capture46297433740/artifact15324428716 SHA25601b4d7c849cba0620a2dcd8986969572029351e18fedc805b1361dfec1785bf5 verifies released JS/manifest bytes on both hosts. Full public smoke FAILS manifest Content-Type application/octet-stream, separately tracked #3992; not a PASS or another release authorization. No signed-in/device production acceptance claimed.",
+      "delivered_release_sha": "e124071d725c7d5719b95890051d41f1ac054757",
+      "delivered_netlify_deploy_id": "6b0c55e3dba4b0a6fb83a2fb",
+      "delivered_release_id": "DIC-20261129-READY1AUTOFILL-01",
+      "delivered_tested_source_sha": "341c4eec33ac29f802c25d688ab1608b26e786d2"
+    },
+    {
+      "id": "DIC-Q-3992-manifest-json-content-type",
+      "issue": 3992,
+      "title": "Serve the install manifest with its JSON Content-Type",
+      "state": "TESTING",
+      "owner_source": "November 29 owner Finish everything please; verified closeout defect #3992. Development/testing/readiness only; new Publish required.",
+      "merged_source_sha": null,
+      "scope_paths": [
+        "netlify.toml"
+      ],
+      "test_scope_paths": [
+        "tests/pwa-manifest-mime.test.mjs"
+      ],
+      "tests": [
+        "8 focused/existing strict smoke assertions PASS/0 FAIL/0 SKIP on Node22.16",
+        "Python tomllib exact JSON header and unchanged release guard PASS"
+      ],
+      "ci_runs": [],
+      "blockers": [
+        "Exact applicable source CI, nonforce integration and five-job frozen candidate certification pending."
+      ],
+      "updated_at": "2026-11-29T18:54:37.410982Z",
+      "notes": "One exact-path static header only; manifest/application/smoke/guard bytes unchanged. No grant/provider/data/backup/publication action."
     }
   ],
   "history": [
@@ -23229,8 +23262,29 @@
       "delivered_netlify_deploy_id": "6b088d5cbf6b8d27ae1f88b0",
       "at": "2026-11-29T15:45:00Z",
       "evidence": "November 29 direct Netlify readback: deploy 6b088d5cbf6b8d27ae1f88b0 READY/current, exact release ef1843a9bce9be4a50ccf9780f436f406d0d0dd9, published November26 19:50:07.412Z; immutable release claim and consumed one-use ID DIC-20261126-READY63-01 bind all63 and tested d8639edb. Five functions remain active. #417 comment7201939206 records exact25 SQL/2 Edge prerequisites and protected-data checks; not repeated. Reconciliation only, no replay or new production effect."
+    },
+    {
+      "date": "2026-11-29",
+      "issue": 3987,
+      "item_id": "DIC-Q-3987-sticky-shot-defaults",
+      "state": "DEPLOYED",
+      "source_sha": "341c4eec33ac29f802c25d688ab1608b26e786d2",
+      "production_deployed": true,
+      "delivered_release_sha": "e124071d725c7d5719b95890051d41f1ac054757",
+      "delivered_netlify_deploy_id": "6b0c55e3dba4b0a6fb83a2fb",
+      "at": "2026-11-29T18:54:37.410982Z",
+      "evidence": "November 29 native Netlify READY/current 6b0c55e3dba4b0a6fb83a2fb exact release e124071d725c7d5719b95890051d41f1ac054757 from frozen 341c4eec33ac29f802c25d688ab1608b26e786d2. Sole consumed grant DIC-20261129-READY1AUTOFILL-01; controller46285433454 and acceptance46285433432/46285499378 SUCCESS. Exact five candidate and four applicable development checks SUCCESS; development SQL NOT_APPLICABLE. Read-only capture46297433740/artifact15324428716 SHA25601b4d7c849cba0620a2dcd8986969572029351e18fedc805b1361dfec1785bf5 verifies released JS/manifest bytes on both hosts. Full public smoke FAILS manifest Content-Type application/octet-stream, separately tracked #3992; not a PASS or another release authorization. No signed-in/device production acceptance claimed."
+    },
+    {
+      "date": "2026-11-29",
+      "issue": 3992,
+      "item_id": "DIC-Q-3992-manifest-json-content-type",
+      "state": "TESTING",
+      "production_deployed": false,
+      "at": "2026-11-29T18:54:37.410982Z",
+      "evidence": "Strict smoke reproduced real binary MIME on both public hosts; exact static header repair in source only. No new Publish."
     }
   ],
   "publication_policy": "SINGLE_EXPLICIT_OWNER_APPROVED_RELEASE_ONLY",
-  "updated_at": "2026-11-29T15:45:00Z"
+  "updated_at": "2026-11-29T18:54:37.410982Z"
 }
