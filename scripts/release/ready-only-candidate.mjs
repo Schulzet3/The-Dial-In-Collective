@@ -461,6 +461,29 @@ export function discoverReviewedRestoredSqlTests({queue,restoredPaths,publishedS
  // parent change, current object and historical reviewed bytes independently.
  // This is not a test waiver or a new admission path for a queue row.
  const selectedFixture=spec=>{
+  // A completed release advances the baseline. Identical published fixtures
+  // and their identical delivered migrations are not unfinished work merely
+  // because they still match an older hard-coded "unpublished" blob.
+  const migrations=spec.chain?spec.chain.map(step=>step.migration):[spec.migration];
+  const publishedTest=sourceObjectAt(publishedSourceSha,spec.path);
+  const unchangedPublished=!!publishedTest&&
+   publishedTest===sourceObjectAt(developmentSourceSha,spec.path)&&
+   migrations.every(path=>{
+    const published=sourceObjectAt(publishedSourceSha,path);
+    const owners=(queue?.items||[]).filter(i=>i.scope_paths?.includes(path));
+    return !!published&&published===sourceObjectAt(developmentSourceSha,path)&&
+     !restoredPaths.includes(path)&&owners.length>0&&owners.every(i=>
+      i.state==='DEPLOYED'&&i.delivered_source_sha===publishedSourceSha)&&
+     !selectedReadyItems.some(i=>i.scope_paths?.includes(path));
+   });
+  if(unchangedPublished){
+   for(const item of selectedReadyItems)
+    if(!SHA.test(item.merged_source_sha||'')||
+       sourceObjectAt(item.merged_source_sha,spec.path)!==
+       sourceObjectAt(item.merged_source_sha+'^',spec.path))
+     throw Error('Selected READY merge modified a delivered SQL fixture: '+spec.path);
+   return true;
+  }
   // A shared fixture can have several independently selected migration owners.
   // Admit the whole exact reviewed chain or none; a partial selection cannot
   // safely retain the final fixture or restore away a selected regression.
