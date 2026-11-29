@@ -49,13 +49,15 @@ test('#455 R098 invalid archived dose, yield, or time never provides temperature
  }
 });
 
-test('#455 R098 exact actual measured same-style temperature wins over other style',()=>{
+test('#3987 latest actual measured temperature supersedes older same-style preference',()=>{
  const {s,c,v,basket}=fixture();
  s.shots=[
   shot(c,v,basket,'older-turbo','2026-11-04T12:00:00Z',91),
   shot(c,v,basket,'recent-traditional','2026-11-06T12:00:00Z',96,{style:'Traditional'})
  ];
- assert.equal(prefill(s,c.id,{style:'Turbo',basketId:basket.id}).tempC,91);
+ const p=prefill(s,c.id,{style:'Turbo',basketId:basket.id});
+ assert.equal(p.tempC,96);
+ assert.equal(p.tempSource,'Last used on Traditional');
 });
 
 test('#455 R098 measured other-style fallback remains labeled when exact style absent',()=>{
