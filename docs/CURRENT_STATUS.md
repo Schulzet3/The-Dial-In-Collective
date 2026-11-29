@@ -1,3 +1,7 @@
+## November 28, 2026 - #3987 persistent shot defaults: TESTING
+
+Owner-approved actual temperature recall across coffees and compatible same-coffee dialed-in grind are being implemented from 3de096042d1c3b027825d312c7181a3bfb27cd51. Paired Master/Ledger decision and queue intake included. See [task journal](workstreams/ops-shot-autofill-20261128.md). Integration, exact candidate CI and publication NOT yet verified. Previous release receipts remain historical and must not be replayed.
+
 ## #3889 — exact-source certification of all original 63 [skip netlify]
 
 DIC_PREFLIGHT_VERIFIED development_sha=d3ba05ae4ee84de25766d2a3046c1d216e3913b5 preflight_blob_sha=c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f

@@ -18614,6 +18614,29 @@
       "delivered_release_sha": "5b256f1fc0717d3635f7148b934a1f91f8991685",
       "delivered_netlify_deploy_id": "6b03ecb6209659fc760da00e",
       "delivered_at_utc": "2026-11-23T07:35:33.230Z"
+    },
+    {
+      "id": "DIC-Q-3987-sticky-shot-defaults",
+      "issue": 3987,
+      "title": "Remember last actual temperature across coffees and compatible dialed-in grind",
+      "state": "TESTING",
+      "owner_source": "Direct owner November 28, 2026 request; issue #3987.",
+      "merged_source_sha": null,
+      "scope_paths": [
+        "site/lib/engine.js"
+      ],
+      "test_scope_paths": [
+        "tests/shot-sticky-autofill.test.mjs"
+      ],
+      "tests": [
+        "Real-engine focused regression: # tests 55; # pass 55; # fail 0; # cancelled 0; # skipped 0; # todo 0; # duration_ms 119.497046",
+        "Approval coverage PASS; git diff --check PASS"
+      ],
+      "ci_runs": [],
+      "blockers": [
+        "Exact integrated-source CI and frozen isolated candidate certification pending."
+      ],
+      "updated_at": "2026-11-29T05:24:09.373Z"
     }
   ],
   "history": [
@@ -22062,5 +22085,6 @@
       "evidence": "Exactly one owner-approved #3851 feature, frozen candidate2d22d448 all five native SUCCESS; 522-path isolation receipt45129596076. R3 grant consumed exactly once; main commit3588c95c controller45132118097 SUCCESS. Nonforce release5b256f1f and Netlify deploy6b03ecb6 READY/current matching commit_ref 2026-11-23T07:35:33.230Z. Two changed app runtime paths only, no DB/Edge/workflow, five functions and zero secret matches; extra unshipped QA/audit metadata in tested Git source. No real device stopwatch."
     }
   ],
-  "publication_policy": "SINGLE_EXPLICIT_OWNER_APPROVED_RELEASE_ONLY"
+  "publication_policy": "SINGLE_EXPLICIT_OWNER_APPROVED_RELEASE_ONLY",
+  "updated_at": "2026-11-29T05:24:09.373Z"
 }

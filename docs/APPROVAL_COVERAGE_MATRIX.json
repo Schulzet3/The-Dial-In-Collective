@@ -51,6 +51,7 @@
     "current_owner_one_visible_recipe_internal_families_20261020",
     "current_owner_outlier_research_20261018",
     "current_owner_permanent_admin_and_beta_invitation_access_20261018",
+    "current_owner_persistent_shot_temperature_and_dialed_grind_20261128",
     "current_owner_preparation_community_release_20261018",
     "current_owner_proactive_project_instructions_suggestions_20261022",
     "current_owner_protected_continuity_single_use_release_20261020",
@@ -1042,6 +1043,32 @@
       ],
       "deployed_release_id": "DIC-20261110-READY4-28",
       "deployed_receipt": "docs/releases/2026-11-10_READY4_DEPLOYED_VERIFIED.md"
+    },
+    {
+      "id": "persistent_shot_defaults_20261128",
+      "decision_key": "current_owner_persistent_shot_temperature_and_dialed_grind_20261128",
+      "issue": 3987,
+      "scope": "New-shot actual temperature across coffees within the active setup; compatible same-coffee dialed-in actual grinder recall. No Auth, SQL, existing history or recommendation-origin changes.",
+      "implementation": "TESTING_SOURCE_PREPARATION",
+      "device_acceptance": "NOT_PERFORMED; physical-device acceptance is optional. Hosted exact-source CI and source isolation remain required.",
+      "assertions": [
+        {
+          "path": "site/lib/engine.js",
+          "contains": "const temp=allMeasured.find(x=>validRecordedTemperature(x.tempC));"
+        },
+        {
+          "path": "site/lib/engine.js",
+          "contains": "const grind=favorite||familySuccess[0]||successful[0]||grinds[0];"
+        },
+        {
+          "path": "tests/shot-sticky-autofill.test.mjs",
+          "contains": "successful grind survives a later unsuccessful experiment"
+        },
+        {
+          "path": "tests/shot-sticky-autofill.test.mjs",
+          "contains": "temperature follows last actual into a brand-new coffee"
+        }
+      ]
     }
   ],
   "active_gap_flags": [
