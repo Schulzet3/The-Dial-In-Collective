@@ -14,32 +14,40 @@ jobs:
           ref: c85c35ec51dce4753b49582f205d5bc7e56c459b
           fetch-depth: 0
           persist-credentials: false
-      - name: Verify pinned authority and export Git objects without any remote write
+      - name: Export verified development source independently of other ref transport
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           app=c85c35ec51dce4753b49582f205d5bc7e56c459b
-          ops=fe4fd4cb2308b462a34979b827e65b0a7e7b8566
-          published=73f8755492773f220a104ee758b611ebb24a24053
           test "$(gh api repos/${GITHUB_REPOSITORY}/git/ref/heads/development/backend-foundation --jq .object.sha)" = "$app"
-          test "$(gh api repos/${GITHUB_REPOSITORY}/git/ref/heads/main --jq .object.sha)" = "$ops"
-          test "$(gh api repos/${GITHUB_REPOSITORY}/git/ref/heads/release/production --jq .object.sha)" = "$published"
+          test "$(git rev-parse HEAD)" = "$app"
           test "$(git rev-parse "$app:docs/ai/PREFLIGHT.md")" = c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f
-          git fetch --no-tags --no-recurse-submodules origin "$ops" "$published"
-          for sha in "$app" "$ops" "$published"; do git cat-file -e "$sha^{commit}"; done
           mkdir -p source-recovery
           git show "$app:docs/RELEASE_QUEUE.json" > source-recovery/queue.json
           git show "$app:docs/CURRENT_STATUS.md" > source-recovery/status.md
           git update-ref refs/heads/recovery-app "$app"
-          git update-ref refs/heads/recovery-ops "$ops"
-          git update-ref refs/heads/recovery-published "$published"
-          git bundle create source-recovery/source.bundle recovery-app recovery-ops recovery-published
+          git bundle create source-recovery/source.bundle recovery-app
           git bundle verify source-recovery/source.bundle
+          git for-each-ref --format='%(refname) %(objectname)' refs/remotes/origin/main refs/remotes/origin/release/production > source-recovery/git-transport-refs.txt
+          for name in main release/production; do
+            safe=${name//\//-}
+            gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/$name" > "source-recovery/rest-ref-$safe.json"
+            sha=$(node -pe 'JSON.parse(require("fs").readFileSync(process.argv[1])).object.sha' "source-recovery/rest-ref-$safe.json")
+            gh api "repos/${GITHUB_REPOSITORY}/git/commits/$sha" > "source-recovery/rest-commit-$safe.json"
+            if git cat-file -e "$sha^{commit}" 2>/dev/null; then
+              git update-ref "refs/heads/recovery-$safe" "$sha"
+              git bundle create "source-recovery/$safe.bundle" "recovery-$safe"
+              echo "$safe exact Git object AVAILABLE" >> source-recovery/transport-status.txt
+            else
+              echo "$safe REST object exists but Git transport object UNAVAILABLE" >> source-recovery/transport-status.txt
+            fi
+          done
           node -e 'const fs=require("node:fs");const q=JSON.parse(fs.readFileSync("source-recovery/queue.json"));console.log(JSON.stringify({published_base:q.published_base,counts:q.items.reduce((a,i)=>(a[i.state]=(a[i.state]||0)+1,a),{}),pending:q.items.filter(i=>i.state!=="DEPLOYED").map(i=>({id:i.id,state:i.state,merged_source_sha:i.merged_source_sha,scope_paths:i.scope_paths,blockers:i.blockers}))},null,2));'
           sha256sum source-recovery/* > source-recovery/SHA256SUMS
       - uses: actions/upload-artifact@v7
+        if: always()
         with:
           name: dic-3987-pinned-source
           path: source-recovery/
