@@ -1,0 +1,59 @@
+name: DIC issue3987 exact CI diagnosis
+on:
+  push:
+    branches: ['ops/3987-ci-diagnosis-20261129']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  diagnosis:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: 1b9d53404af4e739044ab971279734e53e6481e0
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '22'
+      - name: Preserve exact failing evidence and pinned source without writes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/${GITHUB_REPOSITORY}/git/ref/heads/development/backend-foundation --jq .object.sha)" = c85c35ec51dce4753b49582f205d5bc7e56c459b
+          test "$(git rev-parse HEAD)" = 1b9d53404af4e739044ab971279734e53e6481e0
+          test "$(git rev-parse HEAD:docs/ai/PREFLIGHT.md)" = c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f
+          mkdir diagnosis
+          for job in 141403363872 141403363717; do
+            gh api "repos/${GITHUB_REPOSITORY}/actions/jobs/$job" > "diagnosis/job-$job.json"
+            gh api "repos/${GITHUB_REPOSITORY}/actions/jobs/$job/logs" > "diagnosis/log-$job.txt"
+          done
+          git diff --name-status c85c35ec51dce4753b49582f205d5bc7e56c459b HEAD > diagnosis/changed-paths.txt
+          git ls-tree -r HEAD > diagnosis/source-tree.txt
+          cp package.json diagnosis/package.json
+          git rev-parse HEAD HEAD^{tree} HEAD:site/lib/engine.js > diagnosis/source-ids.txt
+          node --test tests/shot-sticky-autofill.test.mjs tests/shot-temperature-preservation.test.mjs tests/issue455-r270-temperature-context-provenance.test.mjs > diagnosis/focused.log 2>&1
+          node --input-type=module <<'JS'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          const results=[];
+          for(const job of [141403363872,141403363717]){
+           const lines=readFileSync('diagnosis/log-'+job+'.txt','utf8').split('\n');
+           const failures=[];
+           for(let i=0;i<lines.length;i++)if(/not ok|Error:|ERR_|# fail|# tests|Classify|node_mode|DIC full suite/.test(lines[i]))failures.push(...lines.slice(Math.max(0,i-1),Math.min(lines.length,i+8)));
+           writeFileSync('diagnosis/summary-'+job+'.txt',[...new Set(failures)].join('\n'));
+           results.push({job,lines:lines.length,failures:lines.filter(x=>/not ok/.test(x)).length,first:failures.slice(0,35)});
+          }
+          console.log(JSON.stringify(results,null,2));
+          JS
+          sha256sum diagnosis/* > diagnosis/SHA256SUMS
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: dic-3987-exact-ci-diagnosis
+          path: diagnosis/
+          retention-days: 1
+          if-no-files-found: error
