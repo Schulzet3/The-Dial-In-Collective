@@ -3,56 +3,39 @@ on:
   push:
     branches: ['ops/3987-ci-diagnosis-20261129']
 permissions:
-  contents: read
+  contents: write
+  actions: read
 jobs:
   diagnosis:
     runs-on: ubuntu-24.04
-    timeout-minutes: 4
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 1
+          ref: 61ab521703fc08f77db7366bf985dc3211861717
+          fetch-depth: 0
+          show-progress: false
           persist-credentials: false
       - uses: actions/setup-node@v7.1.0
         with:
           node-version: '22'
-      - name: Capture exact credential-free public response evidence
+      - name: Verify exact publication and prepare bounded documentation objects
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p /tmp/dic-public-evidence
-          node --input-type=module <<'JS'
-          import {writeFileSync} from 'node:fs';
-          import {createHash} from 'node:crypto';
-          const out='/tmp/dic-public-evidence';
-          const api=async path=>{const r=await fetch('https://api.github.com/repos/'+process.env.GITHUB_REPOSITORY+path,{headers:{Authorization:'Bearer '+process.env.GH_TOKEN,Accept:'application/vnd.github+json'}});if(!r.ok)throw Error('GitHub '+r.status);return r.json();};
-          const dev='61ab521703fc08f77db7366bf985dc3211861717',prod='e124071d725c7d5719b95890051d41f1ac054757';
-          if((await api('/git/ref/heads/development/backend-foundation')).object.sha!==dev)throw Error('Development moved');
-          if((await api('/contents/docs/ai/PREFLIGHT.md?ref='+dev)).sha!=='c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f')throw Error('Preflight changed');
-          if((await api('/git/ref/heads/release/production')).object.sha!==prod)throw Error('Production moved');
-          const summary=[];
-          for(const [label,origin] of [['primary','https://app.dialincollective.com'],['immutable','https://6b0c55e3dba4b0a6fb83a2fb--the-dial-in-collective.netlify.app']]){
-            for(const route of ['/','/index.html','/admin.html','/cloud/main.js','/lib/engine.js']){
-              try{
-                const r=await fetch(origin+route,{redirect:'manual',signal:AbortSignal.timeout(15000)}),b=Buffer.from(await r.arrayBuffer()),text=b.toString();
-                const name=label+'-'+(route==='/'?'root':route.slice(1).replaceAll('/','_'));
-                writeFileSync(out+'/'+name,b);
-                summary.push({label,route,status:r.status,type:r.headers.get('content-type'),location:r.headers.get('location'),server:r.headers.get('server'),request_id:r.headers.get('x-nf-request-id'),bytes:b.length,sha256:createHash('sha256').update(b).digest('hex'),title:text.match(/<title[^>]*>([^<]*)<\/title>/i)?.[1]||null,scripts:[...text.matchAll(/<script[^>]+src=["']([^"']+)/gi)].map(m=>m[1]),has_main:text.includes('cloud/main.js')});
-              }catch(e){summary.push({label,route,error:e.message});}
-            }
-          }
-          writeFileSync(out+'/public-response-summary.json',JSON.stringify(summary,null,2));
-          const paths=['docs/ai/PREFLIGHT.md','docs/CURRENT_STATUS.md','docs/APPROVAL_COVERAGE_MATRIX.json','docs/RELEASE_QUEUE.json','docs/workstreams/ops-shot-autofill-20261128.md','docs/workstreams/README.md'];
-          for(const path of paths){const f=await api('/contents/'+path+'?ref='+dev);if(f.encoding==='base64'&&f.content)writeFileSync(out+'/source-'+path.replaceAll('/','_'),Buffer.from(f.content,'base64'));}
-          console.log(JSON.stringify(summary,null,2));
-          console.log('READ-ONLY CAPTURE COMPLETE; response evidence is NOT a smoke PASS');
-          JS
+          mkdir -p /tmp/dic-closeout-evidence
+          git show "$GITHUB_SHA:docs/workstreams/issue3987-dev-closeout.patch" > /tmp/dic-dev.patch
+          test "$(sha256sum /tmp/dic-dev.patch | cut -d' ' -f1)" = 0a7221c93b3877b9d7309f693a75cd4b178d99b1377c920238aeec4bf4534451
+          git show "$GITHUB_SHA:docs/workstreams/issue3987-final-closeout-worker.mjs" > .dic-closeout.mjs
+          test "$(git hash-object .dic-closeout.mjs)" = 0fb8cb0b584bf7cfb3336fca2e820dd966a3511f
+          node --check .dic-closeout.mjs
+          node .dic-closeout.mjs
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: dic-3987-public-response-diagnosis
-          path: /tmp/dic-public-evidence/
+          name: dic-3987-final-production-closeout
+          path: /tmp/dic-closeout-evidence/
           retention-days: 7
           if-no-files-found: error
