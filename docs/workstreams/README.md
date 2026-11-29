@@ -86,3 +86,4 @@ After the mandatory [PREFLIGHT](../ai/PREFLIGHT.md), the central [active work ch
 - [Issue #2389 universal URL / legacy directory DEPLOYED / COMPLETED (November 13)](issue-2389.md) — owner READY15 release verified; old directory/aliases retired with 4+4 historical records archived, legacy preview Edge tombstone HTTP 410 retained. Individual URL/source accuracy remains OPEN under #33. See [#2389 verified publication evidence](https://github.com/Schulzet3/The-Dial-In-Collective/issues/2389); do not revive the allowlist, delete history, or remove the callable tombstone.
 
 - [Issue #3987 persistent shot temperature and dialed-in grind](ops-shot-autofill-20261128.md) - owner-approved actual-value defaults; TESTING until exact source CI and frozen certification.
+- [Issue #3987 final controller-parity closeout](ops-issue3987-final-closeout-20261129.md) - isolated helper correction and exact metadata verification; no new publication.
