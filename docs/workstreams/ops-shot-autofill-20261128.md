@@ -21,3 +21,13 @@ Node v22.23.5 against the real checked-out engine (no extracted-module override)
 ```
 
 Approval coverage PASS; git diff whitespace PASS. No build repeated here. Hosted required CI, nonforce integration, source/queue reconciliation and five-job frozen candidate certification remain pending. This branch cannot publish. Next: native connector PR, repair any exact-source failures, integrate, certify, then existing one-use main controller under owner Publish.
+
+## November 29, 2026 - recover exact source for existing chat-led publication
+
+DIC_PREFLIGHT_VERIFIED development_sha=c85c35ec51dce4753b49582f205d5bc7e56c459b preflight_blob_sha=c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f
+
+- Owner reiterates completion and one eligible queue publication. Recover PR #3988 rather than duplicate its merged code. Exact development c85c35ec51dce4753b49582f205d5bc7e56c459b has successful approval, validate, cloud-tests and mobile-browser-qa jobs; the separate exact-selected public-source audit failed because the official #241 source was unavailable. Five-job frozen release certification is not yet proved.
+- Isolated helper path `.github/workflows/dic-issue3987-source-recovery.yml` runs ONLY on `ops/3987-source-recovery-20261129`, with contents:read, no persisted checkout credentials, exact pinned development/main/published refs and verified preflight blob. It bundles only existing Git objects plus repository queue/status into a one-day Actions artifact. Local-only recovery refs are not pushed. No secrets, provider data, grant, release request, main/development/release ref update, Netlify build or publication. Do not merge this helper into application or production.
+- Reason: repository queue/status exceed the connected Contents API inline limit; the local terminal cannot resolve GitHub. Native GitHub artifact download is verified working. Existing native connector blob/tree/commit/ref writes remain available; prior chat claims that GitHub writes require another environment were incorrect.
+- Verification before source commit: YAML parse, exact single-branch trigger, contents-read-only, no git push/deploy commands, pinned refs, no persistent credentials PASS. Application build/tests not repeated for this nonshipped isolated recovery helper; existing feature evidence retained. Hosted source-recovery execution and artifact Git hash/ref readback pending, not PASS.
+- Next: download and verify pinned source artifact, reconcile already-published READY63 without replay, certify the genuinely unpublished compatible source, then use the existing sole owner-authorized main publisher and provider readback. Keep issue #3987 open until verified deployment.

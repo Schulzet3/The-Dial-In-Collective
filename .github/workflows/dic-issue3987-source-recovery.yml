@@ -1,0 +1,45 @@
+name: DIC issue3987 pinned source recovery
+on:
+  push:
+    branches: ['ops/3987-source-recovery-20261129']
+permissions:
+  contents: read
+jobs:
+  source-recovery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: c85c35ec51dce4753b49582f205d5bc7e56c459b
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify pinned authority and export Git objects without any remote write
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          app=c85c35ec51dce4753b49582f205d5bc7e56c459b
+          ops=fe4fd4cb2308b462a34979b827e65b0a7e7b8566
+          published=73f8755492773f220a104ee758b611ebb24a24053
+          test "$(gh api repos/${GITHUB_REPOSITORY}/git/ref/heads/development/backend-foundation --jq .object.sha)" = "$app"
+          test "$(gh api repos/${GITHUB_REPOSITORY}/git/ref/heads/main --jq .object.sha)" = "$ops"
+          test "$(gh api repos/${GITHUB_REPOSITORY}/git/ref/heads/release/production --jq .object.sha)" = "$published"
+          test "$(git rev-parse "$app:docs/ai/PREFLIGHT.md")" = c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f
+          mkdir -p source-recovery
+          git show "$app:docs/RELEASE_QUEUE.json" > source-recovery/queue.json
+          git show "$app:docs/CURRENT_STATUS.md" > source-recovery/status.md
+          git update-ref refs/heads/recovery-app "$app"
+          git update-ref refs/heads/recovery-ops "$ops"
+          git update-ref refs/heads/recovery-published "$published"
+          git bundle create source-recovery/source.bundle recovery-app recovery-ops recovery-published
+          git bundle verify source-recovery/source.bundle
+          node -e 'const fs=require("node:fs");const q=JSON.parse(fs.readFileSync("source-recovery/queue.json"));console.log(JSON.stringify({published_base:q.published_base,counts:q.items.reduce((a,i)=>(a[i.state]=(a[i.state]||0)+1,a),{}),pending:q.items.filter(i=>i.state!=="DEPLOYED").map(i=>({id:i.id,state:i.state,merged_source_sha:i.merged_source_sha,scope_paths:i.scope_paths,blockers:i.blockers}))},null,2));'
+          sha256sum source-recovery/* > source-recovery/SHA256SUMS
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dic-3987-pinned-source
+          path: source-recovery/
+          retention-days: 1
+          if-no-files-found: error
