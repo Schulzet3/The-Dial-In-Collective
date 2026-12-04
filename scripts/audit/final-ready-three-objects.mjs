@@ -4,13 +4,13 @@ import {mkdirSync,writeFileSync,mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import assert from 'node:assert/strict';
-const repo='Schulzet3/The-Dial-In-Collective',dev='723f4144f96a5b3a2986a74a08302cc99073fd09',main='d499a81ab545182860ba24ced825663ebed802a1',pub='341c4eec33ac29f802c25d688ab1608b26e786d2',prod='e124071d725c7d5719b95890051d41f1ac054757',pre='c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f',source='fb597fd5477312009daf9c6748fa39f5833a58a8';
+const repo='Schulzet3/The-Dial-In-Collective',dev='e3b4f9614a70093a667a4f9a832ce4f6352f8ba3',main='d499a81ab545182860ba24ced825663ebed802a1',pub='341c4eec33ac29f802c25d688ab1608b26e786d2',prod='e124071d725c7d5719b95890051d41f1ac054757',pre='c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f',source='7d47e4b274998c323e35f4c8e068ddfdf686bdf7';
 const git=(args,opts={})=>execFileSync('git',args,{encoding:'utf8',maxBuffer:20e6,...opts});
 const gh=(args,opts={})=>execFileSync('gh',['api',...args],{encoding:'utf8',maxBuffer:20e6,...opts});
 const live=ref=>gh(['repos/'+repo+'/git/ref/heads/'+ref,'--jq','.object.sha']).trim();
-const verifyLive=()=>{assert.equal(live('development/backend-foundation'),dev);assert.equal(live('main'),main);assert.equal(live('release/production'),prod);assert.equal(live('work/final-three-ready-promotion-20261204'),source);};
+const verifyLive=()=>{assert.equal(live('development/backend-foundation'),dev);assert.equal(live('main'),main);assert.equal(live('release/production'),prod);assert.equal(live('work/final-three-ready-promotion-20261204-r2'),source);};
 verifyLive();assert.equal(git(['rev-parse',source+':docs/ai/PREFLIGHT.md']).trim(),pre);
-assert.equal(git(['rev-parse',source+'^{tree}']).trim(),'026a1c0da376874bae9c1e0a2e42d41f06734642');
+assert.equal(git(['rev-parse',source+'^{tree}']).trim(),'5e589828592f05cf26de2bd9a9335a0ca4d725f0');
 assert.equal(git(['rev-parse',source+'^1']).trim(),dev);assert.equal(git(['rev-parse',source+'^2']).trim(),pub);
 const read=(ref,path)=>git(['show',ref+':'+path]);
 const q=JSON.parse(read(source,'docs/RELEASE_QUEUE.json')),original=JSON.parse(read(dev,'docs/RELEASE_QUEUE.json'));
@@ -32,7 +32,7 @@ try{
   assert.equal(receipt.delta_entries.find(x=>x.path===path)?.sha,sha);
   assert.equal(post('blobs',{content,encoding:'utf-8'}).sha,sha);
  }
- const cand=post('trees',{base_tree:'026a1c0da376874bae9c1e0a2e42d41f06734642',tree:receipt.delta_entries.map(x=>({path:x.path,mode:x.mode||'100644',type:'blob',sha:x.sha}))});
+ const cand=post('trees',{base_tree:'5e589828592f05cf26de2bd9a9335a0ca4d725f0',tree:receipt.delta_entries.map(x=>({path:x.path,mode:x.mode||'100644',type:'blob',sha:x.sha}))});
  assert.equal(cand.sha,receipt.expected_tree_sha);verifyLive();
  mkdirSync('candidate-output',{recursive:true});writeFileSync('candidate-output/receipt.json',JSON.stringify(receipt,null,2)+'\n');
  console.log(JSON.stringify({status:'UNREACHABLE_CANDIDATE_TREE_VERIFIED',tree_sha:cand.sha,provisional_source:source,candidate_branch:receipt.candidate_branch,entries:receipt.delta_entries.length,manifest:receipt.manifest}));

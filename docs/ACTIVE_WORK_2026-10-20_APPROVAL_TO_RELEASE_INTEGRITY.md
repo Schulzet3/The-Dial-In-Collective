@@ -274,3 +274,8 @@ DIC_PREFLIGHT_VERIFIED development_sha=723f4144f96a5b3a2986a74a08302cc99073fd09 
 
 ## December 4 - final three frozen candidate exact public-source acceptance [skip netlify]
 Exact assembly receipt run 47435792629 job 145400471984 SUCCESS; tree e800f472, connector-created frozen 6e4b79e13b74dde406a58e020f9cebaaf1184c78, three selected runtime paths; three unready runtime restored, 272 workflows restored, 149 excluded tests. Five official native jobs underway. Additional R141 public original119 guarded read-only acceptance uses exact frozen checkout, not a second app build or any provider writes. No publication.
+
+DIC_PREFLIGHT_VERIFIED development_sha=e3b4f9614a70093a667a4f9a832ce4f6352f8ba3 preflight_blob_sha=c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f
+
+## December 4 — independent final-three R2 source object reconstruction [skip netlify]
+Rebind the previously reviewed #3347 receipt-only script at 9bad8583dcb31d3993aba78fcf44e7cdb9b62d89 to exact new provisional 7d47e4b274998c323e35f4c8e068ddfdf686bdf7, tree 5e589828592f05cf26de2bd9a9335a0ca4d725f0, current live development after #3997 exact merged SUCCESS and unchanged published baseline. Restore the exact previously reviewed source-objects workflow (no new permissions beyond its prior object-only contents write). No ref staging, grant, production, provider or publication effects; script only uploads Git blobs/tree and receipt. Preserve prior failed candidate and first R141 acceptance in history. New exact source acceptance and five native CI jobs only after independently verified new tree.
