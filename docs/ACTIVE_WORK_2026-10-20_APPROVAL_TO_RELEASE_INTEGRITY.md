@@ -264,3 +264,8 @@ DIC_PREFLIGHT_VERIFIED development_sha=723f4144f96a5b3a2986a74a08302cc99073fd09 
 
 ## December 4 - isolated source-only final three candidate preparation [skip netlify]
 Owner cleanup/readiness only. One-use helper branch; unreachable Git blobs, trees and provisional commit only. No branch mutation within helper, no grant, no provider/data/production action. Actual candidate connector ref and five native checks required; no merge of helper into main or development. Provisional source and candidate exact tree receipt, preserve #33 exclusions.
+
+DIC_PREFLIGHT_VERIFIED development_sha=723f4144f96a5b3a2986a74a08302cc99073fd09 preflight_blob_sha=c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f
+
+## December 4 - exact provisional source SHA recovery [skip netlify]
+Run 47435597133 correctly rejected unequal local and remote Git commit SHA. No live ref mutation; identical provisional tree 026a1c0d and queue c0bac0f9 verified in remote source fb597fd5, nonpublishing connector branch created only after readback. Reuse actual Git object with exact first/second parent verification, original main assembler and unreachable candidate tree only. No duplicate app build or production action.
