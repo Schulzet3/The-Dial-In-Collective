@@ -1,3 +1,9 @@
+## December 4 - final queue cleanup and source reconciliation (nonpublishing)
+
+Main #3995 merged d499a81ab545182860ba24ced825663ebed802a1; controller 47434524618 and read-only precert 47434524364 SUCCESS. Removed obsolete implicit prospective selection of already deployed ID. #3992 reopened, merged header/test and applicable CI verified; awaiting exact frozen certification. Production unchanged.
+
+Queue: 468 DEPLOYED / 3 TESTING / 1 IN_PROGRESS / 0 READY. Three research/duplicate rows preserved in history and all residual criteria transferred to original603 parent #33. R141 island-region, #368 narrow existing-publisher guard and #3992 TESTING. Original603 remains OPEN, no invented facts or research certification. Five exact candidate jobs required. [Scoped journal](workstreams/release-ready-batch.md).
+
 ## November 29 - autofill delivered; backup pin verified; manifest header repair TESTING
 
 Both #3987 actual-value autofill changes are DEPLOYED at release `e124071d725c7d5719b95890051d41f1ac054757`, Netlify `6b0c55e3dba4b0a6fb83a2fb` READY/current, published 16:42:26.400Z. Frozen `341c4eec` has five exact SUCCESS jobs; four applicable development jobs passed (SQL NOT_APPLICABLE). The existing controller's four metadata changes reproduce exactly; one grant was consumed once. Primary and immutable JavaScript/manifest bytes match released source. Physical-device and signed-in production tests NOT_PERFORMED.
