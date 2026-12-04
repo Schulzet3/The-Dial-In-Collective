@@ -1,0 +1,29 @@
+name: DIC final queue cleanup unreachable source objects
+on:
+  push:
+    branches: ['ops/queue-cleanup-source-objects-20261204']
+permissions:
+  contents: write
+jobs:
+  source-objects:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '22'
+      - name: Create only unreachable exact verified cleanup objects
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/audit/queue-cleanup-20261204-objects.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: dic-final-queue-cleanup-source-receipt
+          path: candidate-output/
+          retention-days: 1
+          if-no-files-found: error
