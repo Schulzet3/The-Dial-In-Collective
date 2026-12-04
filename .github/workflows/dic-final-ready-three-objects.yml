@@ -1,29 +1,40 @@
-name: DIC final three frozen nonpublishing source objects
+name: DIC final three exact candidate R141 public source acceptance
 on:
   push:
     branches: ['ops/final-ready-three-source-objects-20261204']
 permissions:
-  contents: write
+  contents: read
 jobs:
-  source-objects:
+  exact-selected:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7.0.1
         with:
-          fetch-depth: 0
+          ref: '6e4b79e13b74dde406a58e020f9cebaaf1184c78'
           persist-credentials: false
       - uses: actions/setup-node@v7.1.0
         with:
           node-version: '22'
-      - name: Reproduce exact provisional and frozen source objects only
+      - name: Guarded public official original119 on exact frozen candidate
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node scripts/audit/final-ready-three-objects.mjs
+          DIC_ISSUE33_FOCUSED_PUBLIC_NUMBERS: '119'
+          DIC_ISSUE33_FOCUSED_PUBLIC_DIR: /tmp/dic33-r141
+        run: |
+          test "$(git rev-parse HEAD)" = 6e4b79e13b74dde406a58e020f9cebaaf1184c78
+          GITHUB_SHA=6e4b79e13b74dde406a58e020f9cebaaf1184c78 node scripts/audit/issue33-original603-focused-source-review.mjs
+      - name: Strict raw SHA and actual parser afterproof
+        if: always()
+        env:
+          DIC_ISSUE33_FOCUSED_PUBLIC_DIR: /tmp/dic33-r141
+          DIC_ISSUE33_R141_VERIFY: '1'
+        run: |
+          test "$(git rev-parse HEAD)" = 6e4b79e13b74dde406a58e020f9cebaaf1184c78
+          GITHUB_SHA=6e4b79e13b74dde406a58e020f9cebaaf1184c78 node scripts/audit/issue33-r141-119-check.mjs
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: dic-final-three-frozen-source-receipt
-          path: candidate-output/
-          retention-days: 1
+          name: dic-final-three-exact-candidate-original119
+          path: /tmp/dic33-r141/
+          retention-days: 2
           if-no-files-found: warn

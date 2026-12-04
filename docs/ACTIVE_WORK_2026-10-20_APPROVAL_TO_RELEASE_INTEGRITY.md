@@ -269,3 +269,8 @@ DIC_PREFLIGHT_VERIFIED development_sha=723f4144f96a5b3a2986a74a08302cc99073fd09 
 
 ## December 4 - exact provisional source SHA recovery [skip netlify]
 Run 47435597133 correctly rejected unequal local and remote Git commit SHA. No live ref mutation; identical provisional tree 026a1c0d and queue c0bac0f9 verified in remote source fb597fd5, nonpublishing connector branch created only after readback. Reuse actual Git object with exact first/second parent verification, original main assembler and unreachable candidate tree only. No duplicate app build or production action.
+
+DIC_PREFLIGHT_VERIFIED development_sha=723f4144f96a5b3a2986a74a08302cc99073fd09 preflight_blob_sha=c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f
+
+## December 4 - final three frozen candidate exact public-source acceptance [skip netlify]
+Exact assembly receipt run 47435792629 job 145400471984 SUCCESS; tree e800f472, connector-created frozen 6e4b79e13b74dde406a58e020f9cebaaf1184c78, three selected runtime paths; three unready runtime restored, 272 workflows restored, 149 excluded tests. Five official native jobs underway. Additional R141 public original119 guarded read-only acceptance uses exact frozen checkout, not a second app build or any provider writes. No publication.
