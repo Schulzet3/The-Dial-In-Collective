@@ -303,7 +303,12 @@ test('#3889 two-phase workflow preview does not pre-promote development READY or
  const workflow=readFileSync(new URL('../.github/workflows/dic-ready-precertification.yml',import.meta.url),'utf8');
  const script=readFileSync(new URL('../scripts/release/precertify-ready-source.mjs',import.meta.url),'utf8');
  assert.match(workflow,/NO_READY_ITEMS/);
- assert.match(workflow,/--prospective=DIC-Q-509-stale-project-shot-comment-20261122/);
+ assert.doesNotMatch(workflow,/--prospective=DIC-Q-/,'no historical implicit selection');
+ assert.match(workflow,/--receipt "\$prospective_arg"/,'explicit pinned prospective input retained');
+ const decision=workflow.split('          if [ -n "$prospective_arg" ]; then\n')[1]?.split("          printf '%s\\n'")[0];
+ assert.ok(decision,'actual receipt selection shell required');
+ assert.equal((decision.match(/node scripts\/release\/precertify-ready-source\.mjs/g)||[]).length,2,'one receipt command per explicit/default route');
+ assert.doesNotMatch(decision,/NO_READY_ITEMS|grep|--prospective=/,'zero READY must not invoke another candidate');
  assert.match(script,/prospectiveReadyItemId/);
  assert.match(script,/candidateTreeReceipt/);
  assert.match(workflow,/permissions:\s*\n  contents: read\s*\n  actions: read\s*\n  checks: read/);
