@@ -194,10 +194,7 @@ jobs:
             receipt_stdout="$(node scripts/release/precertify-ready-source.mjs "$SOURCE_SHA" --receipt "$prospective_arg")"
           else
             receipt_stdout="$(node scripts/release/precertify-ready-source.mjs "$SOURCE_SHA" --receipt)"
-            if printf '%s\n' "$receipt_stdout" | grep -Fq '"status":"NO_READY_ITEMS"'; then
-              # #3889 preview: candidate ONLY, not a live queue transition.
-              receipt_stdout="$(node scripts/release/precertify-ready-source.mjs "$SOURCE_SHA" --receipt --prospective=DIC-Q-509-stale-project-shot-comment-20261122)"
-            fi
+            # No READY is a valid read-only receipt. A prospective selection requires a fresh pinned input on its own main push.
           fi
           printf '%s\n' "$receipt_stdout" |
             sed -n 's/^\[DIC READY pre-certification\] //p' > qa_artifacts/ready-source/receipt.json
