@@ -1,14 +1,16 @@
 {
   "schema_version": 1,
   "kind": "DIC-READY-ONLY-SOURCE-1",
-  "candidate_branch": "release-candidates/ready3347-5a004dd08e1348d89c2b",
-  "development_source_sha": "093629b72f763d93aa881a4a7b1007cc0ba7c4d4",
-  "published_source_sha": "d8639edb2b4ee240afe6cd507086588c2493f2a5",
+  "candidate_branch": "release-candidates/ready3347-a490bac5ef37f2d0f76b",
+  "development_source_sha": "7d47e4b274998c323e35f4c8e068ddfdf686bdf7",
+  "published_source_sha": "341c4eec33ac29f802c25d688ab1608b26e786d2",
   "selected_ready_item_ids": [
-    "DIC-Q-3987-sticky-shot-defaults"
+    "DIC-Q-33-r141-119-radiate-literal-island-blend-origin",
+    "DIC-Q-368-immutable-claim-git-cd-suppression",
+    "DIC-Q-3992-manifest-json-content-type"
   ],
   "risk_classification": {
-    "tier": "medium",
+    "tier": "high",
     "checks": [
       "approval",
       "validate",
@@ -17,13 +19,9 @@
       "sql"
     ],
     "builds": 1,
-    "not_applicable": [
-      "sql"
-    ]
+    "not_applicable": []
   },
   "restored_to_published_paths": [
-    "scripts/netlify/should-ignore-build.mjs",
-    "src/server/coffee-blend-evidence.mjs",
     "src/server/coffee-direct-product-prose.mjs",
     "src/server/coffee-page-metadata.mjs",
     "src/server/coffee-source-facts.mjs"
@@ -306,7 +304,6 @@
   ],
   "excluded_unpublished_workflow_test_paths": [],
   "excluded_unready_test_paths": [
-    "tests/coffee-issue33-r141-119.test.mjs",
     "tests/coffee-issue33-r177-253.test.mjs",
     "tests/coffee-issue33-r178-254.test.mjs",
     "tests/coffee-issue33-r180-255-community-roles.test.mjs",

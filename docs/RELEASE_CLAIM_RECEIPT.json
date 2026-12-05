@@ -1,19 +1,37 @@
 {
   "schema_version": 1,
-  "release_id": "DIC-20261129-READY1AUTOFILL-01",
-  "tested_source_sha": "341c4eec33ac29f802c25d688ab1608b26e786d2",
-  "previous_release_head_sha": "ef1843a9bce9be4a50ccf9780f436f406d0d0dd9",
-  "claimed_at_utc": "2026-11-29T16:42:05.951Z",
+  "release_id": "DIC-20261205-READY3-R2",
+  "tested_source_sha": "4e75d40f9e3a1e0472ee6fdae6fd607cbf507126",
+  "previous_release_head_sha": "e124071d725c7d5719b95890051d41f1ac054757",
+  "claimed_at_utc": "2026-12-05T02:44:05.658Z",
   "status": "GIT_CONNECTED_BUILD_PENDING_NETLIFY_PROVIDER_READBACK",
   "granted_single_publication": true,
   "approved_ready_queue_items": [
     {
-      "id": "DIC-Q-3987-sticky-shot-defaults",
-      "issue": 3987,
-      "title": "Remember last actual temperature across coffees and compatible dialed-in grind",
-      "merged_source_sha": "c85c35ec51dce4753b49582f205d5bc7e56c459b",
+      "id": "DIC-Q-368-immutable-claim-git-cd-suppression",
+      "issue": 368,
+      "title": "Independent Git-connected rebuild suppression for immutable release claims",
+      "merged_source_sha": "2c58c10ff16e81ebd38699eac3cf74881602b9f7",
       "scope_paths": [
-        "site/lib/engine.js"
+        "scripts/netlify/should-ignore-build.mjs"
+      ]
+    },
+    {
+      "id": "DIC-Q-33-r141-119-radiate-literal-island-blend-origin",
+      "issue": 33,
+      "title": "Preserve literal selected named island region in a multi-component coffee blend instead of losing all current origins",
+      "merged_source_sha": "91dbc9c324352ea419ccaa07bf46a7c63b53e98b",
+      "scope_paths": [
+        "src/server/coffee-blend-evidence.mjs"
+      ]
+    },
+    {
+      "id": "DIC-Q-3992-manifest-json-content-type",
+      "issue": 3992,
+      "title": "Serve the install manifest with its JSON Content-Type",
+      "merged_source_sha": "d463457c44036ce44f9b037f868e98c957dad163",
+      "scope_paths": [
+        "netlify.toml"
       ]
     }
   ]

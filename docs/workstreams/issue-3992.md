@@ -1,0 +1,21 @@
+# Issue #3992 - manifest JSON Content-Type
+
+DIC_PREFLIGHT_VERIFIED development_sha=61ab521703fc08f77db7366bf985dc3211861717 preflight_blob_sha=c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f
+
+Authority: owner November29 "Finish everything please" authorizes completion of safe repair/testing/integration/readiness, not a second publication after the consumed3987 grant. Mandatory live preflight, current AGENTS, Master/Ledger, coverage, queue,3987/3992 and actual main/production/provider readbacks reviewed. No Locked product behavior changes.
+
+Actual evidence: read-only capture46297433740/artifact15324428716, ZIP122191 bytes SHA25601b4d7c849cba0620a2dcd8986969572029351e18fedc805b1361dfec1785bf5. BOTH production and immutable deploy return manifest HTTP200, correct573-byte JSON SHA256c5aeae229eebad969c49e22bb8d4d97697dbd9090be9ef8a0fe4a77c1b930dfb, Content-Type application/octet-stream. Strict smoke46297116736 failed this route. Root/admin succeed; JavaScript and manifest source bytes match. No app runtime fault inferred.
+
+Cause: static deployment configuration has no manifest JSON header, leaving this extension served as a binary download. Fix ONLY netlify.toml exact /manifest.webmanifest Content-Type application/manifest+json; charset=utf-8. Manifest body/build/app/strict smoke unchanged. Focused regression covers exact configuration, identity/launch settings, acceptance of correct MIME and rejection of binary MIME/HTML fallback even with correct JSON bytes. No wildcard/header-security weakening. Preserve release ignore guard, Auth/private/offline data/history, functions and backup schedules.
+
+Acceptance: TOML parses with one exact-path JSON header; four focused plus four existing smoke assertions pass; actual applicable exact-source CI/nonforce integration; frozen candidate has five exact SUCCESS checks before READY. Production correction and strict smoke remain blocked until NEW owner Publish. Current implementation is TESTING, not READY or DEPLOYED. No new provider/grant/request/backup/deployment.
+
+Same change reconciles actual3987 delivery and existing backup pin without claiming full smoke PASS. Source paths: netlify.toml; tests/pwa-manifest-mime.test.mjs. Records: coverage, status, queue, indexed3992 and3987 journals. All other queue rows/history prefix preserved. No duplicate full suite or local build. Next: hosted exact CI, repair actual failures, nonforce integration and source-bound candidate certification.
+
+Local actual Node22.16 result:8 tests PASS/0 FAIL/0 SKIP; Python tomllib exact-path/header/unchanged guard validation PASS. A local documentation preparation KeyError on older coverage records missing issue was corrected with optional-key lookup before any remote source write. Coverage and queue schema validated after repair; hosted intake requires the exact current published Git objects.
+
+
+## December 4 - final queue cleanup and source reconciliation [skip netlify]
+DIC_PREFLIGHT_VERIFIED development_sha=d463457c44036ce44f9b037f868e98c957dad163 preflight_blob_sha=c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f
+- Owner cleanup and final queue readiness only, no Publish. Archived full three research/duplicate records into queue.history and transferred all distinct outstanding criteria to #33 original603 parent: DIC-Q-33-residual-source-accuracy; DIC-Q-33-r117-unrendered-metadata-shell; DIC-Q-33-r201-original299-post-ready-anonymous-grower. #33 OPEN; all three unfinished runtime paths remain excluded. R201 code hunk already present in published metadata; no independent R201 deployment claimed.
+- R141 exact existing runtime/test and original five scoped source runs verified; #368 narrow skip defense compatible with current Git-connected publisher (not obsolete API publisher), failed historical merge approval preserved; #3992 merged header/test and actual applicable push receipts verified. Main #3995 exact merged controller 47434524618 and precert 47434524364 SUCCESS. Queue 468 DEPLOYED, 3 TESTING, 1 IN_PROGRESS, 0 READY. Next actual exact candidate isolation/five checks, not premature READY. No provider, production, data, grant or backup change.

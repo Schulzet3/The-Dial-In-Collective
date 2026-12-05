@@ -826,11 +826,58 @@ export function reviewedCiOptimizationQaReceiptQueue(queue,{added}={}){
  row.ci_runs=ciExpectedRuns();
  return output;
 }
+// Ordinary READY-only candidates may use the previously certified operational
+// configuration ONLY if the delivered #3667 receipt, selected IDs, manifest,
+// parent, and all relevant Git objects independently match. This does not
+// change what actual candidate workflows execute or skip any assertion.
+export function verifyDeliveredCiWorkflowRestoration({manifest:m,queue:q,branch,parents,path,sourceObjectAt,workingBlob}){
+ const r=CI_OPERATIONAL_REVIEW;
+ assert.ok(Object.hasOwn(r.source_objects,path)&&path.startsWith('.github/workflows/'),'reviewed workflow only');
+ assert.equal(m.schema_version,1);assert.equal(m.kind,'DIC-READY-ONLY-SOURCE-1');
+ assert.equal(m.publication_authorized,false);
+ assert.equal(m.prospective_ready_preview,undefined);assert.equal(m.prospective_ready_batch_preview,undefined);
+ assert.match(m.development_source_sha,SHA);assert.match(m.published_source_sha,SHA);
+ assert.match(m.candidate_branch,/^release-candidates\/ready3347-[a-f0-9]+$/);
+ assert.equal(branch,'refs/heads/'+m.candidate_branch);
+ assert.deepEqual(parents,[m.development_source_sha]);
+ assert.equal(q.published_base?.tested_source_sha,m.published_source_sha);
+ assert.ok(Array.isArray(m.selected_ready_item_ids)&&m.selected_ready_item_ids.length>0);
+ assert.deepEqual([...m.selected_ready_item_ids].sort(),q.items.filter(x=>x.state==='READY').map(x=>x.id).sort());
+ assert.equal(new Set(m.selected_ready_item_ids).size,m.selected_ready_item_ids.length);
+ assert.ok(!m.selected_ready_item_ids.includes(r.id));
+ assert.ok(q.items.filter(x=>x.state==='READY').every(x=>Array.isArray(x.scope_paths)&&!x.scope_paths.includes(path)));
+ const delivered=q.items.filter(x=>x.id===r.id);
+ assert.equal(delivered.length,1);
+ assert.equal(delivered[0].state,'DEPLOYED');assert.equal(delivered[0].production_deployed,true);
+ assert.equal(delivered[0].merged_source_sha,r.merge);
+ assert.equal(delivered[0].delivered_source_sha,'d8639edb2b4ee240afe6cd507086588c2493f2a5');
+ assert.equal(delivered[0].delivered_release_id,'DIC-20261126-READY63-01');
+ assert.ok(m.restored_unpublished_workflow_paths.includes(path),'workflow restoration must be recorded');
+ assert.equal(sourceObjectAt(m.published_source_sha,path),r.published_objects[path]);
+ assert.equal(sourceObjectAt('HEAD',path),r.published_objects[path]);
+ assert.equal(workingBlob,r.published_objects[path].split(':')[1]);
+ assert.equal(sourceObjectAt(m.development_source_sha,path),r.source_objects[path]);
+ assert.equal(sourceObjectAt(r.source,path),r.source_objects[path]);
+}
 export function reviewedCiOperationalWorkflowText(path){
  const r=CI_OPERATIONAL_REVIEW;
  if(!Object.hasOwn(r.source_objects,path)||!path.startsWith('.github/workflows/'))return null;
  const m=prospectiveCandidate();
- if(!m||!m.selected_ready_item_ids?.includes(r.id))return null;
+ if(!m){
+  let frozen;
+  try{frozen=JSON.parse(readFileSync(new URL('../../docs/RELEASE_CANDIDATE.json',import.meta.url),'utf8'));}
+  catch(e){if(e?.code==='ENOENT')return null;throw e;}
+  // The later ordinary candidate restores production workflows, but the
+  // operational assertions still run against the reviewed operational bytes.
+  // Never use this for an unreviewed workflow or to exempt a test/job.
+  if(frozen?.kind!=='DIC-READY-ONLY-SOURCE-1')return null;
+  const q=JSON.parse(readFileSync(new URL('../../docs/RELEASE_QUEUE.json',import.meta.url),'utf8'));
+  const head=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8',timeout:15000}).trim();
+  verifyDeliveredCiWorkflowRestoration({manifest:frozen,queue:q,branch:process.env.GITHUB_REF||'',
+   parents:gitParents(head),path,sourceObjectAt:gitObject,workingBlob:currentBlob(path)});
+  return gitText(r.source,path);
+ }
+ if(!m.selected_ready_item_ids?.includes(r.id))return null;
  assert.ok(generalSelectedPaths?.includes(path),'CI optimization operational source lacks complete independent proof');
  assert.equal(currentBlob(path),r.published_objects[path].split(':')[1],
   'CI optimization candidate workflow must remain publisher-compatible');

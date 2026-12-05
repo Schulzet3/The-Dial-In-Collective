@@ -1,3 +1,17 @@
+## December 4 - final queue cleanup and source reconciliation (nonpublishing)
+
+Main #3995 merged d499a81ab545182860ba24ced825663ebed802a1; controller 47434524618 and read-only precert 47434524364 SUCCESS. Removed obsolete implicit prospective selection of already deployed ID. #3992 reopened, merged header/test and applicable CI verified; awaiting exact frozen certification. Production unchanged.
+
+Queue: 468 DEPLOYED / 3 TESTING / 1 IN_PROGRESS / 0 READY. Three research/duplicate rows preserved in history and all residual criteria transferred to original603 parent #33. R141 island-region, #368 narrow existing-publisher guard and #3992 TESTING. Original603 remains OPEN, no invented facts or research certification. Five exact candidate jobs required. [Scoped journal](workstreams/release-ready-batch.md).
+
+## November 29 - autofill delivered; backup pin verified; manifest header repair TESTING
+
+Both #3987 actual-value autofill changes are DEPLOYED at release `e124071d725c7d5719b95890051d41f1ac054757`, Netlify `6b0c55e3dba4b0a6fb83a2fb` READY/current, published 16:42:26.400Z. Frozen `341c4eec` has five exact SUCCESS jobs; four applicable development jobs passed (SQL NOT_APPLICABLE). The existing controller's four metadata changes reproduce exactly; one grant was consumed once. Primary and immutable JavaScript/manifest bytes match released source. Physical-device and signed-in production tests NOT_PERFORMED.
+
+Full public smoke is **FAIL**, not complete: the correct manifest JSON is served as `application/octet-stream` on both hosts. [Issue #3992](https://github.com/Schulzet3/The-Dial-In-Collective/issues/3992) fixes only its exact-path Content-Type in `netlify.toml`; no runtime/data or manifest body changes. Source is TESTING until applicable CI and frozen certification. Another publication requires NEW owner Publish; the consumed #3987 grant must not be replayed.
+
+Backup pin already completed by concurrent main `58351c639616f2a612ff1937b95f0638a0805243`; exact push controller46285823297 SUCCESS. No duplicate pin, backup, restore, provider write or app build here. Queue:468 DEPLOYED/0 READY/1 TESTING/6 independent IN_PROGRESS, all six unchanged. [Closeout journal](workstreams/ops-shot-autofill-20261128.md); [header repair journal](workstreams/issue-3992.md).
+
 ## November 29 - verified historical READY63 delivery; #3987 provisional certification
 
 November 29 direct Netlify readback: deploy 6b088d5cbf6b8d27ae1f88b0 READY/current, exact release ef1843a9bce9be4a50ccf9780f436f406d0d0dd9, published November26 19:50:07.412Z; immutable release claim and consumed one-use ID DIC-20261126-READY63-01 bind all63 and tested d8639edb. Five functions remain active. #417 comment7201939206 records exact25 SQL/2 Edge prerequisites and protected-data checks; not repeated. Reconciliation only, no replay or new production effect.

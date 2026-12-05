@@ -35,11 +35,14 @@ test('R083 Log Shot falls back to no recorded temperature when no eligible histo
  assert.equal(next(s).notes,'');
 });
 
-test('R083 valid inclusive logged temperature endpoints and same-style priority survive',()=>{
+test('#3987 inclusive temperature endpoints remain valid before a newer cross-style actual',()=>{
  for(const tempC of [70,100]){
-  const s=state();s.shots.push(shot('endpoint',older,{tempC}),shot('new-other',newer,{style:'Traditional',tempC:90}));
+  const s=state();s.shots.push(shot('endpoint',older,{tempC}));
+  assert.equal(next(s).tempC,tempC,'inclusive measured endpoint remains usable');
+  s.shots.push(shot('new-other',newer,{style:'Traditional',tempC:90}));
   const original=structuredClone(s);
-  assert.equal(next(s).tempC,tempC);
+  assert.equal(next(s).tempC,90,'latest actual wins regardless of style');
+  assert.equal(next(s).tempSource,'Last used on Traditional');
   assert.deepEqual(s,original);
  }
 });
