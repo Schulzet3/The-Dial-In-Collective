@@ -1,3 +1,7 @@
+## December 4 — final three frozen source certified; nonpublishing integration verification pending
+
+Exact candidate `4e75d40f9e3a1e0472ee6fdae6fd607cbf507126` has five native SUCCESS jobs and selected R141 official-source afterproof; certificate and exact frozen queue reconciled in this docs-only ancestry commit. Queue 468 DEPLOYED / 3 READY / 1 IN_PROGRESS / 0 TESTING, subject to integrated approval readback. #33 unresolved source research remains open; #3992 production MIME smoke awaits a NEW owner Publish. No production or provider change. [Scoped journal](workstreams/release-ready-batch.md).
+
 ## December 4 - final queue cleanup and source reconciliation (nonpublishing)
 
 Main #3995 merged d499a81ab545182860ba24ced825663ebed802a1; controller 47434524618 and read-only precert 47434524364 SUCCESS. Removed obsolete implicit prospective selection of already deployed ID. #3992 reopened, merged header/test and applicable CI verified; awaiting exact frozen certification. Production unchanged.
