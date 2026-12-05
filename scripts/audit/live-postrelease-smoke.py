@@ -36,6 +36,12 @@ def exercise(browser, origin, width, height):
         page.on("response", response_seen)
 
     try:
+        manifest = context.request.get(origin + "/manifest.webmanifest", max_redirects=0, timeout=12000)
+        mime = manifest.headers.get("content-type", "")
+        assert manifest.status == 200 and re.fullmatch(r"application/(?:manifest\+json|json)(?:\s*;.*)?", mime, re.IGNORECASE), f"Manifest HTTP/MIME: {manifest.status} {mime}"
+        data = manifest.json()
+        assert data["name"] == "The Dial In Collective" and data["id"] == "/" and data["start_url"] == "/" and data["scope"] == "/" and data["display"] == "standalone", "Incorrect manifest identity"
+        print(f"PASS {origin} manifest HTTP {manifest.status} Content-Type {mime}")
         member = context.new_page()
         watch(member)
         home = member.goto(origin + "/", wait_until="domcontentloaded", timeout=30000)

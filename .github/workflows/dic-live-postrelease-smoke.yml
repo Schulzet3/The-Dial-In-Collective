@@ -8,6 +8,7 @@ on:
     paths:
       - '.github/workflows/dic-live-postrelease-smoke.yml'
       - 'scripts/audit/live-postrelease-smoke.py'
+      - 'docs/POSTRELEASE_READBACK.json'
   workflow_dispatch:
     inputs:
       netlify_deploy_id:
@@ -30,6 +31,22 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
+      - name: Bind push smoke to independently verified current release receipt
+        id: release_receipt
+        if: github.event_name == 'push'
+        run: |
+          python - <<'PY'
+          import json, os, re, subprocess
+          from pathlib import Path
+          receipt = json.loads(Path("docs/POSTRELEASE_READBACK.json").read_text())
+          assert receipt["schema_version"] == 1 and receipt["provider_verified"] is True
+          assert re.fullmatch(r"[a-f0-9]{40}", receipt["release_sha"])
+          assert re.fullmatch(r"[a-f0-9]{24}", receipt["netlify_deploy_id"])
+          remote = subprocess.check_output(["git", "ls-remote", "origin", "refs/heads/release/production"], text=True).split()
+          assert remote == [receipt["release_sha"], "refs/heads/release/production"], "Release moved: refuse stale smoke receipt"
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write("deploy_id=" + receipt["netlify_deploy_id"] + "\n")
+          PY
       - name: Syntax-check nonmutating hosted test
         run: python -m py_compile scripts/audit/live-postrelease-smoke.py
       - name: Prepare temporary isolated browser
@@ -38,5 +55,5 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Verify live primary and explicitly supplied immutable deploy on mobile and desktop
         env:
-          DIC_POSTRELEASE_DEPLOY_ID: ${{ inputs.netlify_deploy_id }}
+          DIC_POSTRELEASE_DEPLOY_ID: ${{ inputs.netlify_deploy_id || steps.release_receipt.outputs.deploy_id }}
         run: python scripts/audit/live-postrelease-smoke.py

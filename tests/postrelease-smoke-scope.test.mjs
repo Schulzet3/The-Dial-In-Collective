@@ -11,5 +11,10 @@ test('postrelease smoke cannot silently certify a historical pinned Netlify depl
  assert.match(source,/for origin in origins:/);
  assert.match(source,/UNVERIFIED: immutable deploy not tested/);
  assert.match(workflow,/workflow_dispatch:\n    inputs:\n      netlify_deploy_id:/);
- assert.match(workflow,/DIC_POSTRELEASE_DEPLOY_ID: \$\{\{ inputs\.netlify_deploy_id \}\}/);
+ assert.match(workflow,/DIC_POSTRELEASE_DEPLOY_ID: \$\{\{ inputs\.netlify_deploy_id \|\| steps\.release_receipt\.outputs\.deploy_id \}\}/);
+ assert.match(workflow,/docs\/POSTRELEASE_READBACK\.json/);
+ assert.match(workflow,/git", "ls-remote", "origin", "refs\/heads\/release\/production/);
+ assert.match(source,/manifest\.status == 200/);
+ assert.match(source,/manifest\\\+json\|json/);
+ assert.match(source,/max_redirects=0/);
 });
