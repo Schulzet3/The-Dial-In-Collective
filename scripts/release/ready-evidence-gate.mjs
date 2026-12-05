@@ -8,6 +8,7 @@ import {fileURLToPath} from 'node:url';
 import {assessReadyEvidence,preflightReadyBatch,PRODUCTION_CHECKS} from './release-reliability.mjs';
 import {deployableChangedPaths,queueSchemaErrors} from './release-queue.mjs';
 import {proveGeneralFrozenQa,verifiedSelectedCandidatePath,verifiedSelectedCompositeSources,verifiedSelectedHistoricalCheckNames} from './verified-prospective-qa.mjs';
+import {reviewedHistoricalFailure,verifyCorrectedHistoricalEvidence} from './reviewed-ready-history.mjs';
 const SHA=/^[a-f0-9]{40}$/;
 const REPO='Schulzet3/The-Dial-In-Collective';
 const RUN_URL=/^https:\/\/github\.com\/Schulzet3\/The-Dial-In-Collective\/actions\/runs\/([1-9][0-9]*)\/job\/([1-9][0-9]*)$/;
@@ -143,13 +144,19 @@ export async function verifyReadyItems({queue,items,loadRun,loadChecks,sourceObj
    // not just the filenames appearing in natural-language queue notes.
    const provenancePaths=sorted(changed.filter(p=>/^(tests\/|site\/|src\/server\/|netlify\/|supabase\/|scripts\/|\.github\/)/.test(p)||
      /^(build_cloud\.mjs|netlify\.toml|package(?:-lock)?\.json)$/.test(p)));
-   const runs=await Promise.all(item.ci_runs.map(async id=>{
+   const historicalFailures=[];
+   const observedRuns=await Promise.all(item.ci_runs.map(async id=>{
     const x=await run(id);
+    if(x?.id===id&&reviewedHistoricalFailure({item,run:x,publishedSourceSha,frozenCandidateRunIds})){
+     historicalFailures.push(x);return null;
+    }
     if(x?.id!==id||!SHA.test(x.head_sha||'')||x.status!=='completed'||
        x.conclusion!=='success'||!['push','pull_request'].includes(x.event))
      throw Error('cited GitHub Actions run '+id+' is missing, failed, skipped or not source-bound');
     return x;
    }));
+   const runs=observedRuns.filter(Boolean);
+   verifyCorrectedHistoricalEvidence(item,runs,historicalFailures);
    for(const step of composites){
     if(step.run_ids.some(id=>!runs.some(x=>x.id===id&&x.head_sha===step.merge_sha&&x.event==='push')))
      throw Error('Composite historical run source mismatch: '+step.merge_sha);
@@ -198,7 +205,8 @@ export async function verifyReadyItems({queue,items,loadRun,loadChecks,sourceObj
     }
     const audit=assessReadyEvidence(item,{mergedSha:item.merged_source_sha,
       ciSourceSha:sha,checks:recorded,changedPaths:actualPaths,
-      sourceObjectAt,testPaths:provenancePaths,selectedQaProof});
+      sourceObjectAt,testPaths:provenancePaths,selectedQaProof,
+      reviewedRestorationBase:frozenCandidateRunIds.length?publishedSourceSha:null});
     if(audit.ready){chosen={sha,recorded,risk:audit.risk};break;}
     failures=audit.failures;
    }
@@ -220,7 +228,7 @@ export async function verifyReadyItems({queue,items,loadRun,loadChecks,sourceObj
    testPathsByItem[item.id]=provenancePaths;
    verified.push({id:item.id,merged_sha:item.merged_source_sha,
     ci_source_sha:chosen.sha,risk_tier:chosen.risk.tier,checks:PRODUCTION_CHECKS,
-    source_drift_paths:sourceDriftPaths});
+    source_drift_paths:sourceDriftPaths,historical_failed_run_ids:historicalFailures.map(x=>x.id).sort((a,b)=>a-b)});
   }catch(e){errors.push(prefix+String(e.message||e));}
  }
  if(candidateChangedPaths!==undefined&&errors.length===0){
@@ -235,7 +243,7 @@ export async function verifyReadyItems({queue,items,loadRun,loadChecks,sourceObj
   if(errors.length===0){
    const batch=preflightReadyBatch(queue,items,{publishedSourceSha,candidateSha,
     changedPaths:candidateChangedPaths,checksByItem,ciSourceByItem,sourceObjectAt,
-    testPathsByItem,selectedQaProof,allowedPinnedPaths:[...new Set([...allowedPinnedPaths,...coOwned])]});
+    testPathsByItem,selectedQaProof,reviewedRestorationBase:frozenCandidateRunIds.length?publishedSourceSha:null,allowedPinnedPaths:[...new Set([...allowedPinnedPaths,...coOwned])]});
    errors.push(...batch.errors);
   }
  }
