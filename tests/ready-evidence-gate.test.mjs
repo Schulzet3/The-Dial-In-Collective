@@ -203,3 +203,35 @@ test('#3889 nonpublishing certified-source verifier denies missing or invalid im
  for(const developmentSha of [undefined,'main','not-a-sha'])
   await assert.rejects(verifyCertifiedReadyEvidence({developmentSha}),/Exact live development SHA required/);
 });
+
+
+test('reviewed historical failures never count as successful CI; only exact corrected source evidence permits reconciliation',async()=>{
+ const {reviewedHistoricalFailure,verifyCorrectedHistoricalEvidence}=await import('../scripts/release/reviewed-ready-history.mjs');
+ const publishedSourceSha='341c4eec33ac29f802c25d688ab1608b26e786d2';
+ const item={id:'DIC-Q-33-r141-119-radiate-literal-island-blend-origin',merged_source_sha:'91dbc9c324352ea419ccaa07bf46a7c63b53e98b',ci_runs:[43184830452,43185312664,43185445259,43186465917]};
+ const path='.github/workflows/issue33-r141-119.yml';
+ const failed=[{id:43184830452,head_sha:'471fccd5270ea4896bba83dd91388621aa7ddb00'},{id:43185312664,head_sha:'2696991989395aa17ea14f0879f485edbbeb6ef2'}].map(x=>({...x,path,event:'pull_request',status:'completed',conclusion:'failure'}));
+ const context={item,publishedSourceSha,frozenCandidateRunIds:[21,22,23,24]};
+ for(const run of failed)assert.equal(reviewedHistoricalFailure({...context,run}),true);
+ for(const run of [{...failed[0],id:99},{...failed[0],head_sha:A},{...failed[0],conclusion:'skipped'},{...failed[0],path:'other'},{...failed[0],status:'in_progress'}])assert.equal(reviewedHistoricalFailure({...context,run}),false);
+ assert.equal(reviewedHistoricalFailure({...context,run:failed[0],frozenCandidateRunIds:[]}),false);
+ assert.equal(reviewedHistoricalFailure({...context,run:failed[0],publishedSourceSha:B}),false);
+ assert.equal(reviewedHistoricalFailure({...context,run:failed[0],item:{...item,id:'other'}}),false);
+ const corrected=[{id:43185445259,head_sha:'0a5ae1f1cdd991218191a5e920aeffbcd688f49f',event:'pull_request',path},{id:43186465917,head_sha:item.merged_source_sha,event:'push',path}];
+ assert.doesNotThrow(()=>verifyCorrectedHistoricalEvidence(item,corrected,failed));
+ assert.throws(()=>verifyCorrectedHistoricalEvidence(item,corrected.slice(1),failed),/corrected/);
+ assert.throws(()=>verifyCorrectedHistoricalEvidence(item,corrected,failed.slice(0,1)),/corrected/);
+});
+test('exact reviewed published QA parity accepts only known historical test or workflow restoration',async()=>{
+ const {reviewedRestoredQaParity}=await import('../scripts/release/reviewed-ready-history.mjs');
+ const publishedSourceSha='341c4eec33ac29f802c25d688ab1608b26e786d2';
+ const guard={id:'DIC-Q-368-immutable-claim-git-cd-suppression',merged_source_sha:'2c58c10ff16e81ebd38699eac3cf74881602b9f7',scope_paths:['scripts/netlify/should-ignore-build.mjs']};
+ const path='tests/netlify-credit-guard.test.mjs',actual='100644:83ab6ad5ccb8735c9d3d8d8851847e8e07bf58de',merged='100644:1173247dddf021a92579fe2105e971392301ad00';
+ const args={item:guard,path,actual,merged,publishedSourceSha,sourceObjectAt:()=>actual};
+ assert.equal(reviewedRestoredQaParity(args),true);
+ for(const delta of [{publishedSourceSha:B},{actual:'100644:'+A},{merged:'100644:'+A},{sourceObjectAt:()=>null},{path:'tests/other.test.mjs'},{item:{...guard,scope_paths:[path]}},{item:{...guard,merged_source_sha:A}}])assert.equal(reviewedRestoredQaParity({...args,...delta}),false);
+ const audit={item:{id:'DIC-Q-33-r141-119-radiate-literal-island-blend-origin',merged_source_sha:'91dbc9c324352ea419ccaa07bf46a7c63b53e98b',scope_paths:['src/server/coffee-blend-evidence.mjs']},path:'.github/workflows/issue33-r141-119.yml',actual:null,merged:'100644:cbbcad0dfbca05c82176a24094838ca9292d15e6',publishedSourceSha,sourceObjectAt:()=>null};
+ assert.equal(reviewedRestoredQaParity(audit),true);
+ assert.equal(reviewedRestoredQaParity({...audit,sourceObjectAt:()=>actual}),false);
+ assert.equal(reviewedRestoredQaParity({...audit,actual}),false);
+});

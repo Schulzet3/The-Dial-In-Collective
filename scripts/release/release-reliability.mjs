@@ -2,6 +2,7 @@
 // published-to-candidate risk and canonical GitHub push-run observation.
 import {deployableChangedPaths,queueSchemaErrors} from './release-queue.mjs';
 import {verifiedSelectedCandidatePath} from './verified-prospective-qa.mjs';
+import {reviewedRestoredQaParity} from './reviewed-ready-history.mjs';
 const SHA=/^[a-f0-9]{40}$/;
 export const PRODUCTION_CHECKS=Object.freeze(['approval','validate','cloud-tests','mobile-browser-qa','sql']);
 const RUN_NAME='DIC chat-approved single-use production request';
@@ -25,7 +26,7 @@ function referencedTestPaths(item){
   (x.match(/tests\/[A-Za-z0-9_.\/-]+\.test\.mjs/g)||[]):[]));
 }
 export function assessReadyEvidence(item,{mergedSha,ciSourceSha,checks=[],changedPaths=[],
- dependenciesReady=true,sourceObjectAt,testPaths,selectedQaProof=null}={}){
+ dependenciesReady=true,sourceObjectAt,testPaths,selectedQaProof=null,reviewedRestorationBase=null}={}){
  const errors=[];
  if(item?.state!=='READY')errors.push('item not marked READY');
  if(!SHA.test(item?.merged_source_sha||'')||item.merged_source_sha!==mergedSha)
@@ -70,7 +71,8 @@ export function assessReadyEvidence(item,{mergedSha,ciSourceSha,checks=[],change
    // Deletion is exact parity ONLY for tested regression files. A missing
    // owned runtime blob (even missing on both sides) still denies release.
    const exactTestDeletion=a===null&&b===null&&/^(?:tests\/|supabase\/tests\/)/.test(path);
-   if(!(exactTestDeletion||(typeof a==='string'&&a.length>0&&a===b)))
+   if(!(exactTestDeletion||(typeof a==='string'&&a.length>0&&a===b)||
+    reviewedRestoredQaParity({item,path,actual:a,merged:b,publishedSourceSha:reviewedRestorationBase,sourceObjectAt})))
     errors.push('tested head differs from merged code/test blob: '+path);
   }
  }
@@ -103,7 +105,7 @@ export function validateReleaseTriggerReceipt({requestCommitSha,mainHeadSha,work
 }
 export function preflightReadyBatch(queue,items,{publishedSourceSha,candidateSha,
  changedPaths,checksByItem={},ciSourceByItem={},sourceObjectAt,dependenciesReadyByItem={},
- allowedPinnedPaths=[],testPathsByItem={},selectedQaProof=null}={}){
+ allowedPinnedPaths=[],testPathsByItem={},selectedQaProof=null,reviewedRestorationBase=null}={}){
  const errors=queueSchemaErrors(queue);
  if(!SHA.test(publishedSourceSha||'')||queue?.published_base?.tested_source_sha!==publishedSourceSha)
   errors.push('published source mismatch');
@@ -121,7 +123,7 @@ export function preflightReadyBatch(queue,items,{publishedSourceSha,candidateSha
   const checked=checksByItem[item.id]||[];
   const receipt=assessReadyEvidence(item,{mergedSha:item.merged_source_sha,
    ciSourceSha:ciSourceByItem[item.id],checks:checked,changedPaths:changed,
-   sourceObjectAt,testPaths:testPathsByItem[item.id],selectedQaProof,
+   sourceObjectAt,testPaths:testPathsByItem[item.id],selectedQaProof,reviewedRestorationBase,
     dependenciesReady:dependenciesReadyByItem[item.id]!==false});
   errors.push(...receipt.failures.map(x=>item.id+': '+x));
   for(const path of changed){
