@@ -10,25 +10,31 @@
     {
       "id": "DIC-Q-33-middle-state-unlabeled-notes",
       "issue": 33,
-      "pr": null,
+      "pr": 3999,
       "title": "Extract selected coffee's unlabeled tasting list before typed origin/process specifications",
-      "state": "TESTING",
-      "merged_source_sha": null,
+      "state": "READY",
+      "merged_source_sha": "c4b50dbc94f68a9371b1cdf104d4940175172463",
       "scope_paths": [
         "src/server/coffee-flavor-evidence.mjs"
       ],
       "owner_source": "Owner December 6, 2026 Middle State coffee URL extraction request; #33 development only; DIC_PREFLIGHT_VERIFIED development_sha=b56185ac4213b1dc1e9d566738fc998b7c5ef767 preflight_blob_sha=c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f",
       "tests": [
-        "11 source-derived positive fixture cases, wholesale/BR, explicit precedence and adversarial negatives added; NOT RUN at intake.",
-        "Official public rendered-page review only, not guarded raw HTML/complete variant coverage."
+        "PR #3999 exact c2d4256d: 4531/4531 coffee Node regressions, all 16 new fixture/adversarial cases, lint/build/package graph PASS; exact five native jobs SUCCESS, merged runtime/test blobs identical.",
+        "Guarded live catalog 47671259142 and opaque URL follow-up 47671366488 SUCCESS; 39/39 currently listed coffee/wholesale URLs parsed, 34 printed tasting-note profiles and five no fixed-note controls; exact user query Huver notes matched. Two new live lots verified visible print. Removed José Vasquez retail unavailable (not current); its current 5lb listing passed. No invented notes or changed original603."
       ],
-      "ci_runs": [],
-      "blockers": [
-        "Exact merged-source applicable CI and live guarded source verification pending.",
-        "Independent source-isolated #3347 five-check frozen candidate certification pending."
+      "ci_runs": [
+        47670865825,
+        47670865685,
+        47670865798,
+        47670865647
       ],
-      "notes": "Generic same-selected pre-spec sensory list, no per-coffee data or domain allowlist; preserve all locked decisions and original603. No publication.",
-      "production_deployed": false
+      "blockers": [],
+      "notes": "Generic selected pre-spec sensory list. Exact source/test blobs verified merged; only this item's runtime/test included in nonpublishing frozen candidate, all unrelated #33 runtime/tests/workflows restored to published bytes. Production unchanged; new owner Publish required.",
+      "production_deployed": false,
+      "test_scope_paths": [
+        "tests/coffee-issue33-middle-state-unlabeled-notes.test.mjs"
+      ],
+      "updated_at": "2026-12-06T16:10:26Z"
     },
     {
       "id": "DIC-Q-455-r462-optional-measured-temperature-step-any",
