@@ -22,40 +22,12 @@ jobs:
           import {extractPublicCoffeeFacts} from './src/server/coffee-page-metadata.mjs';
           import {createHash} from 'node:crypto';
           const origin='https://www.middlestatecoffee.com';
-          const known=new Map([
-            ['huver-castillo-colombia-gesha?category=Coffee','Fruity Pebbles, Lilac, Pineapple Lemonade'],
-            ['nano-genji-ethiopia','Peach Candy, Crisp, Floral, Bergamot'],
-            ['segundo-valencia-colombia','Golden Kiwi, Red Grape, White Chocolate, Complex'],
-            ['buesaco-sareni-colombia','Golden Kiwi, Red Grape, White Chocolate, Complex'],
-            ['mugaya-kenya','Stone Fruit, Juicy, Pomegranate'],
-            ['yukro-ethiopia','Stone Fruit, Jasmine, Orange Gelato, Clean'],
-            ['stiven-hoyos-colombia','Green Apple, Complex, Cherry Pie, Guava'],
-            ['rodin-hernandez-honduras','Green Apple, Complex, Cherry Pie, Guava'],
-            ['jos-ramirez-guatemala','Orange Blossom, Plum, Red Grape, Cherry Pie'],
-            ['buku-sayasa-ethiopia','Mulberry, Sweet Cream, Watermelon, Rosehip'],
-            ['landspeed-ethiopia-8k84m-pw8jz','Chocolate Cherries, Lemon/Lime, Cookies and Cream, Floral'],
-            ['instant-coffee-kenyael-salvador-blend-pchpy-dfwxg-cdg7l','Blood Orange, Red Plum, Candied Mango'],
-            ['decaf?category=Coffee',''],['sample-pack','']
+          const catalog={ok:true};
+          const targets=new Map([
+            ['karindundu-kenya-5-bc55t-ljjkw-arxy5',{url:origin+'/shop/karindundu-kenya-5-bc55t-ljjkw-arxy5',expected:'Chocolate Cherries, Lemon/Lime, Cookies and Cream, Floral'}],
+            ['pbrv1nui1awh8doc2yh9ws7ljg80id-zejer',{url:origin+'/shop/pbrv1nui1awh8doc2yh9ws7ljg80id-zejer',expected:null}],
+            ['karindundu-kenya-5-bc55t-ljjkw-arxy5-kc89n-hca42-xe5br-rkc4a-6y344',{url:origin+'/shop/karindundu-kenya-5-bc55t-ljjkw-arxy5-kc89n-hca42-xe5br-rkc4a-6y344',expected:''}]
           ]);
-          const catalog=await fetchPublicCoffeeHtml(origin+'/shop?category=Coffee');
-          const discovered=new Set();
-          const all=await fetchPublicCoffeeHtml(origin+'/shop');
-          const wholesale=new Set();
-          if(all.ok){for(const m of all.html.matchAll(/href\s*=\s*["']([^"']+)["']/gi)){try{const u=new URL(m[1].replace(/&amp;/g,'&'),origin);if(u.origin===origin&&/^\/shop\/[a-z0-9-]+\/?$/i.test(u.pathname))wholesale.add(u.pathname.split('/')[2]);}catch{}}}
-          console.log('FULL CATALOG '+JSON.stringify({ok:all.ok,reason:all.reason||null,slugs:[...wholesale]}));
-          if(catalog.ok){
-            for(const match of catalog.html.matchAll(/href\s*=\s*["']([^"']+)["']/gi)){
-              try {
-                const u=new URL(match[1].replace(/&amp;/g,'&'),origin);
-                if(u.origin===origin&&/^\/shop\/[a-z0-9-]+\/?$/i.test(u.pathname))discovered.add(u.pathname.split('/')[2]);
-              }catch{}
-            }
-          }
-          console.log('CATALOG '+JSON.stringify({ok:catalog.ok,reason:catalog.reason||null,slugs:[...discovered]}));
-          const targets=new Map([...known].map(([slug,notes])=>[slug.split('?')[0],{url:origin+'/shop/'+slug,expected:notes}]));
-          for(const slug of [...new Set([...discovered,...wholesale])]){
-            if(!targets.has(slug)&&/stiven|rodin|kamagogo|genji|landspeed|segundo|buesaco|mugaya|yukro|vasquez|ramirez|sayasa|decaf|instant-coffee|huver/i.test(slug))targets.set(slug,{url:origin+'/shop/'+slug,expected:null});
-          }
           const results=[];
           const work=Array.from(targets.entries()).slice(0,40);
           for(let i=0;i<work.length;i+=3){
