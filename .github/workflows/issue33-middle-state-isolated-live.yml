@@ -1,0 +1,75 @@
+name: DIC issue33 Middle State isolated live verification
+on:
+  push:
+    branches: [fix/issue33-middle-state-live-verification-20261206]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '22'
+      - name: Guarded public catalog and exact selected product extraction
+        run: |
+          node --input-type=module <<'NODE'
+          import {fetchPublicCoffeeHtml} from './src/server/coffee-url-guard.mjs';
+          import {extractPublicCoffeeFacts} from './src/server/coffee-page-metadata.mjs';
+          import {createHash} from 'node:crypto';
+          const origin='https://www.middlestatecoffee.com';
+          const known=new Map([
+            ['huver-castillo-colombia-gesha?category=Coffee','Fruity Pebbles, Lilac, Pineapple Lemonade'],
+            ['nano-genji-ethiopia','Peach Candy, Crisp, Floral, Bergamot'],
+            ['segundo-valencia-colombia','Golden Kiwi, Red Grape, White Chocolate, Complex'],
+            ['buesaco-sareni-colombia','Golden Kiwi, Red Grape, White Chocolate, Complex'],
+            ['mugaya-kenya','Stone Fruit, Juicy, Pomegranate'],
+            ['yukro-ethiopia','Stone Fruit, Jasmine, Orange Gelato, Clean'],
+            ['jose-vasquez-colombia','Mandarin, Lemon Taffy, Turbinado Sugar, clean'],
+            ['jos-ramirez-guatemala','Orange Blossom, Plum, Red Grape, Cherry Pie'],
+            ['buku-sayasa-ethiopia','Mulberry, Sweet Cream, Watermelon, Rosehip'],
+            ['landspeed-ethiopia-8k84m-pw8jz','Chocolate Cherries, Lemon/Lime, Cookies and Cream, Floral'],
+            ['instant-coffee-kenyael-salvador-blend-pchpy-dfwxg-cdg7l','Blood Orange, Red Plum, Candied Mango'],
+            ['decaf?category=Coffee',''],['sample-pack','']
+          ]);
+          const catalog=await fetchPublicCoffeeHtml(origin+'/shop?category=Coffee');
+          const discovered=new Set();
+          if(catalog.ok){
+            for(const match of catalog.html.matchAll(/href\s*=\s*["']([^"']+)["']/gi)){
+              try {
+                const u=new URL(match[1].replace(/&amp;/g,'&'),origin);
+                if(u.origin===origin&&/^\/shop\/[a-z0-9-]+\/?$/i.test(u.pathname))discovered.add(u.pathname.split('/')[2]);
+              }catch{}
+            }
+          }
+          console.log('CATALOG '+JSON.stringify({ok:catalog.ok,reason:catalog.reason||null,slugs:[...discovered]}));
+          const targets=new Map([...known].map(([slug,notes])=>[slug.split('?')[0],{url:origin+'/shop/'+slug,expected:notes}]));
+          for(const slug of discovered){
+            if(!targets.has(slug)&&/stiven|rodin|kamagogo|genji|landspeed|segundo|buesaco|mugaya|yukro|vasquez|ramirez|sayasa|decaf|instant-coffee|huver/i.test(slug))targets.set(slug,{url:origin+'/shop/'+slug,expected:null});
+          }
+          const results=[];
+          const work=Array.from(targets.entries()).slice(0,40);
+          for(let i=0;i<work.length;i+=3){
+            const batch=await Promise.all(work.slice(i,i+3).map(async ([slug,{url,expected}])=>{
+              try{
+                const f=await fetchPublicCoffeeHtml(url);
+                if(!f.ok)return {slug,url,expected,status:f.reason||'unavailable'};
+                const result=extractPublicCoffeeFacts(f.html,{source_url:f.source_url||url});
+                const notes=result.fields?.tasting_notes||'';
+                const normalize=x=>String(x).toLowerCase().replace(/\s+/g,' ').trim();
+                const found=expected===null?null:normalize(notes)===normalize(expected);
+                const sourceMarker=expected?f.html.toLowerCase().indexOf(expected.split(',')[0].toLowerCase()):-1;
+                const fragment=sourceMarker>=0?f.html.slice(Math.max(0,sourceMarker-100),sourceMarker+500).replace(/<script[\s\S]*$/i,'').slice(0,600):null;
+                return {slug,url,expected,status:result.ok?'parsed':result.reason||'not_parsed',name:result.fields?.name||null,notes,match:found,source_hash:createHash('sha256').update(f.html).digest('hex'),source_fragment:fragment};
+              }catch(e){return {slug,url,expected,status:'exception',error:e.name};}
+            }));
+            for(const item of batch){results.push(item);console.log('PRODUCT '+JSON.stringify(item));}
+          }
+          const failures=results.filter(x=>x.expected!==null&&(x.status!=='parsed'||x.match!==true));
+          console.log('SUMMARY '+JSON.stringify({total:results.length,verified:results.filter(x=>x.match===true).length,failures:failures.map(x=>x.slug),unreviewed:results.filter(x=>x.expected===null).map(x=>x.slug)}));
+          if(failures.length||!catalog.ok)process.exitCode=1;
+          NODE
