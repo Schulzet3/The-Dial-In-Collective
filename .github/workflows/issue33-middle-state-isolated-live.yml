@@ -29,7 +29,8 @@ jobs:
             ['buesaco-sareni-colombia','Golden Kiwi, Red Grape, White Chocolate, Complex'],
             ['mugaya-kenya','Stone Fruit, Juicy, Pomegranate'],
             ['yukro-ethiopia','Stone Fruit, Jasmine, Orange Gelato, Clean'],
-            ['jose-vasquez-colombia','Mandarin, Lemon Taffy, Turbinado Sugar, clean'],
+            ['stiven-hoyos-colombia','Green Apple, Complex, Cherry Pie, Guava'],
+            ['rodin-hernandez-honduras','Green Apple, Complex, Cherry Pie, Guava'],
             ['jos-ramirez-guatemala','Orange Blossom, Plum, Red Grape, Cherry Pie'],
             ['buku-sayasa-ethiopia','Mulberry, Sweet Cream, Watermelon, Rosehip'],
             ['landspeed-ethiopia-8k84m-pw8jz','Chocolate Cherries, Lemon/Lime, Cookies and Cream, Floral'],
@@ -38,6 +39,10 @@ jobs:
           ]);
           const catalog=await fetchPublicCoffeeHtml(origin+'/shop?category=Coffee');
           const discovered=new Set();
+          const all=await fetchPublicCoffeeHtml(origin+'/shop');
+          const wholesale=new Set();
+          if(all.ok){for(const m of all.html.matchAll(/href\s*=\s*["']([^"']+)["']/gi)){try{const u=new URL(m[1].replace(/&amp;/g,'&'),origin);if(u.origin===origin&&/^\/shop\/[a-z0-9-]+\/?$/i.test(u.pathname))wholesale.add(u.pathname.split('/')[2]);}catch{}}}
+          console.log('FULL CATALOG '+JSON.stringify({ok:all.ok,reason:all.reason||null,slugs:[...wholesale]}));
           if(catalog.ok){
             for(const match of catalog.html.matchAll(/href\s*=\s*["']([^"']+)["']/gi)){
               try {
@@ -48,7 +53,7 @@ jobs:
           }
           console.log('CATALOG '+JSON.stringify({ok:catalog.ok,reason:catalog.reason||null,slugs:[...discovered]}));
           const targets=new Map([...known].map(([slug,notes])=>[slug.split('?')[0],{url:origin+'/shop/'+slug,expected:notes}]));
-          for(const slug of discovered){
+          for(const slug of [...new Set([...discovered,...wholesale])]){
             if(!targets.has(slug)&&/stiven|rodin|kamagogo|genji|landspeed|segundo|buesaco|mugaya|yukro|vasquez|ramirez|sayasa|decaf|instant-coffee|huver/i.test(slug))targets.set(slug,{url:origin+'/shop/'+slug,expected:null});
           }
           const results=[];
@@ -62,14 +67,17 @@ jobs:
                 const notes=result.fields?.tasting_notes||'';
                 const normalize=x=>String(x).toLowerCase().replace(/\s+/g,' ').trim();
                 const found=expected===null?null:normalize(notes)===normalize(expected);
-                const sourceMarker=expected?f.html.toLowerCase().indexOf(expected.split(',')[0].toLowerCase()):-1;
-                const fragment=sourceMarker>=0?f.html.slice(Math.max(0,sourceMarker-100),sourceMarker+500).replace(/<script[\s\S]*$/i,'').slice(0,600):null;
-                return {slug,url,expected,status:result.ok?'parsed':result.reason||'not_parsed',name:result.fields?.name||null,notes,match:found,source_hash:createHash('sha256').update(f.html).digest('hex'),source_fragment:fragment};
+                const body=f.html.replace(/^[\s\S]*?<body\b[^>]*>/i,'').replace(/<(?:script|style)\b[^>]*>[\s\S]*?<\/(?:script|style)>/gi,'');
+                const sourceMarker=notes?body.toLowerCase().indexOf(notes.split(',')[0].toLowerCase()):-1;
+                const fragment=sourceMarker>=0?body.slice(Math.max(0,sourceMarker-80),sourceMarker+400).slice(0,480):null;
+                const visible=body.replace(/<[^>]*>/g,' ').replace(/&amp;/g,'&').replace(/&nbsp;/g,' ').replace(/\s+/g,' ');
+                const printed=notes?normalize(visible).includes(normalize(notes)):true;
+                return {slug,url,expected,status:result.ok?'parsed':result.reason||'not_parsed',name:result.fields?.name||null,notes,match:found,printed,source_hash:createHash('sha256').update(f.html).digest('hex'),source_fragment:fragment};
               }catch(e){return {slug,url,expected,status:'exception',error:e.name};}
             }));
             for(const item of batch){results.push(item);console.log('PRODUCT '+JSON.stringify(item));}
           }
-          const failures=results.filter(x=>x.expected!==null&&(x.status!=='parsed'||x.match!==true));
+          const failures=results.filter(x=>x.expected!==null&&(x.status!=='parsed'||x.match!==true||x.printed!==true));
           console.log('SUMMARY '+JSON.stringify({total:results.length,verified:results.filter(x=>x.match===true).length,failures:failures.map(x=>x.slug),unreviewed:results.filter(x=>x.expected===null).map(x=>x.slug)}));
           if(failures.length||!catalog.ok)process.exitCode=1;
           NODE
