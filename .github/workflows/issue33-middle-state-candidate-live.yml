@@ -1,0 +1,46 @@
+name: DIC Middle State exact isolated candidate live acceptance
+on:
+  push:
+    branches: [fix/issue33-middle-state-candidate-live-20261206]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '22'
+      - name: Verify all 39 source-anchored current catalog URLs with candidate runtime
+        run: |
+          node --input-type=module <<'NODE'
+          import {fetchPublicCoffeeHtml} from './src/server/coffee-url-guard.mjs';
+          import {extractPublicCoffeeFacts} from './src/server/coffee-page-metadata.mjs';
+          import {createHash} from 'node:crypto';
+          const targets=[{"url":"https://www.middlestatecoffee.com/shop/huver-castillo-colombia-gesha?category=Coffee","notes":"Fruity Pebbles, Lilac, Pineapple Lemonade","name":"HUVER CASTILLO / COLOMBIA GESHA"},{"url":"https://www.middlestatecoffee.com/shop/nano-genji-ethiopia","notes":"Peach Candy, Crisp, Floral, Bergamot","name":"Nano Genji / ETHIOPIA"},{"url":"https://www.middlestatecoffee.com/shop/segundo-valencia-colombia","notes":"Golden Kiwi, Red Grape, White Chocolate, Complex","name":"SEGUNDO VALENCIA / COLOMBIA"},{"url":"https://www.middlestatecoffee.com/shop/buesaco-sareni-colombia","notes":"Golden Kiwi, Red Grape, White Chocolate, Complex","name":"BUESACO SARENI / COLOMBIA"},{"url":"https://www.middlestatecoffee.com/shop/mugaya-kenya","notes":"Stone Fruit, Juicy, Pomegranate","name":"MUGAYA / KENYA"},{"url":"https://www.middlestatecoffee.com/shop/yukro-ethiopia","notes":"Stone Fruit, Jasmine, Orange Gelato, Clean","name":"YUKRO / ETHIOPIA"},{"url":"https://www.middlestatecoffee.com/shop/stiven-hoyos-colombia","notes":"Green Apple, Complex, Cherry Pie, Guava","name":"STIVEN HOYOS / COLOMBIA"},{"url":"https://www.middlestatecoffee.com/shop/rodin-hernandez-honduras","notes":"Green Apple, Complex, Cherry Pie, Guava","name":"RODIN HERNANDEZ / HONDURAS"},{"url":"https://www.middlestatecoffee.com/shop/jos-ramirez-guatemala","notes":"Orange Blossom, Plum, Red Grape, Cherry Pie","name":"JOSÉ RAMIREZ / GUATEMALA"},{"url":"https://www.middlestatecoffee.com/shop/buku-sayasa-ethiopia","notes":"Mulberry, Sweet Cream, Watermelon, Rosehip","name":"BUKU SAYASA / ETHIOPIA"},{"url":"https://www.middlestatecoffee.com/shop/landspeed-ethiopia-8k84m-pw8jz","notes":"Chocolate Cherries, Lemon/Lime, Cookies and Cream, Floral","name":"LANDSPEED"},{"url":"https://www.middlestatecoffee.com/shop/instant-coffee-kenyael-salvador-blend-pchpy-dfwxg-cdg7l","notes":"Blood Orange, Red Plum, Candied Mango","name":"Instant Coffee // FINCA ROSITA"},{"url":"https://www.middlestatecoffee.com/shop/decaf?category=Coffee","notes":"","name":"DECAF / COLOMBIA"},{"url":"https://www.middlestatecoffee.com/shop/sample-pack","notes":"","name":"Sample Pack"},{"url":"https://www.middlestatecoffee.com/shop/rodin-hernandez-honduras-k798x","notes":"Green Apple, Complex, Cherry Pie, Guava","name":"RODIN HERNANDEZ - HONDURAS - 5lb Bag"},{"url":"https://www.middlestatecoffee.com/shop/stiven-hoyos-colombia-f263t","notes":"Green Apple, Complex, Cherry Pie, Guava","name":"STIVEN HOYOS - COLOMBIA - 5lb Bag"},{"url":"https://www.middlestatecoffee.com/shop/nano-genji-ethiopia-lazfc","notes":"Peach Candy, Crisp, Floral, Bergamot","name":"Nano Genji / ETHIOPIA - 5LB Bag"},{"url":"https://www.middlestatecoffee.com/shop/segundo-valencia-colombia-rdg83","notes":"Golden Kiwi, Red Grape, White Chocolate, Complex","name":"SEGUNDO VALENCIA / COLOMBIA - 5LB Bag"},{"url":"https://www.middlestatecoffee.com/shop/buesaco-sareni-colombia-ry7nz","notes":"Golden Kiwi, Red Grape, White Chocolate, Complex","name":"BUESACO SARENI / COLOMBIA - 5Lb Bag"},{"url":"https://www.middlestatecoffee.com/shop/mugaya-kenya-ekg99","notes":"Stone Fruit, Juicy, Pomegranate","name":"MUGAYA / KENYA - 5LB BAG"},{"url":"https://www.middlestatecoffee.com/shop/yukro-ethiopia-zzghf","notes":"Stone Fruit, Jasmine, Orange Gelato, Clean","name":"YUKRO / ETHIOPIA - 5lb Bag"},{"url":"https://www.middlestatecoffee.com/shop/jose-vasquez-colombia-hgmzc","notes":"Mandarin, Lemon Taffy, Turbinado Sugar, clean","name":"JOSE VASQUEZ / COLOMBIA - 5LB BAG"},{"url":"https://www.middlestatecoffee.com/shop/jos-ramirez-guatemala-gbamj","notes":"Orange Blossom, Plum, Red Grape, Cherry Pie","name":"JOSÉ RAMIREZ / GUATEMALA - 5lb Bag"},{"url":"https://www.middlestatecoffee.com/shop/buku-sayasa-ethiopia-kksm8","notes":"Mulberry, Sweet Cream, Watermelon, Rosehip","name":"BUKU SAYASA / ETHIOPIA - 5lb Bag"},{"url":"https://www.middlestatecoffee.com/shop/landspeed-ethiopia-8k84m","notes":"Chocolate Cherries, Lemon/Lime, Cookies and Cream, Floral","name":"LANDSPEED - 280 Gram Retail Box"},{"url":"https://www.middlestatecoffee.com/shop/rodin-hernandez-honduras-whaxg","notes":"Green Apple, Complex, Cherry Pie, Guava","name":"RODIN HERNANDEZ - HONDURAS - 280gram Box"},{"url":"https://www.middlestatecoffee.com/shop/stiven-hoyos-colombia-fxs4z","notes":"Green Apple, Complex, Cherry Pie, Guava","name":"STIVEN HOYOS - COLOMBIA - 280gram Box"},{"url":"https://www.middlestatecoffee.com/shop/nano-genji-ethiopia-x834t","notes":"Peach Candy, Crisp, Floral, Bergamot","name":"Nano Genji / ETHIOPIA - 10oz Box"},{"url":"https://www.middlestatecoffee.com/shop/segundo-valencia-colombia-2j582","notes":"Golden Kiwi, Red Grape, White Chocolate, Complex","name":"SEGUNDO VALENCIA / COLOMBIA - 280Gram Box"},{"url":"https://www.middlestatecoffee.com/shop/buesaco-sareni-colombia-6z4nw","notes":"Golden Kiwi, Red Grape, White Chocolate, Complex","name":"BUESACO SARENI / COLOMBIA - 280Gram Box"},{"url":"https://www.middlestatecoffee.com/shop/mugaya-kenya-2cj8d","notes":"Stone Fruit, Juicy, Pomegranate","name":"MUGAYA / KENYA - 280 Gram Retail Box"},{"url":"https://www.middlestatecoffee.com/shop/yukro-ethiopia-9mke6","notes":"Stone Fruit, Jasmine, Orange Gelato, Clean","name":"YUKRO / ETHIOPIA - 280gram Retail Box"},{"url":"https://www.middlestatecoffee.com/shop/jos-ramirez-guatemala-m75rn","notes":"Orange Blossom, Plum, Red Grape, Cherry Pie","name":"JOSÉ RAMIREZ / GUATEMALA - 280gram Retail Box"},{"url":"https://www.middlestatecoffee.com/shop/buku-sayasa-ethiopia-clkzs","notes":"Mulberry, Sweet Cream, Watermelon, Rosehip","name":"BUKU SAYASA / ETHIOPIA - 280 Gram Retail Box"},{"url":"https://www.middlestatecoffee.com/shop/decaf-nrhfc-kxbtl","notes":"","name":"DECAF / COLOMBIA - 280 gram Retail Box"},{"url":"https://www.middlestatecoffee.com/shop/decaf-nrhfc","notes":"","name":"DECAF / COLOMBIA - 1lb Bag"},{"url":"https://www.middlestatecoffee.com/shop/karindundu-kenya-5-bc55t-ljjkw-arxy5","notes":"Chocolate Cherries, Lemon/Lime, Cookies and Cream, Floral","name":"LANDSPEED / 5lb Bag"},{"url":"https://www.middlestatecoffee.com/shop/pbrv1nui1awh8doc2yh9ws7ljg80id-zejer","notes":"Yuzu Candy, Rhubarb, Plum, Red Currant","name":"KAMAGOGO / KENYA - 5lb Bag"},{"url":"https://www.middlestatecoffee.com/shop/karindundu-kenya-5-bc55t-ljjkw-arxy5-kc89n-hca42-xe5br-rkc4a-6y344","notes":"","name":"DECAF / COLOMBIA - 5lb bag"}];
+          const normalize=x=>String(x||'').toLowerCase().replace(/\s+/g,' ').trim();
+          const all=[];
+          for(let i=0;i<targets.length;i+=3){
+            const results=await Promise.all(targets.slice(i,i+3).map(async expected=>{
+              try{
+                const f=await fetchPublicCoffeeHtml(expected.url);
+                if(!f.ok)return {url:expected.url,match:false,status:f.reason};
+                const result=extractPublicCoffeeFacts(f.html,{source_url:f.source_url||expected.url});
+                const name=result.fields?.name||'',notes=result.fields?.tasting_notes||'';
+                const body=f.html.replace(/^[\s\S]*?<body\b[^>]*>/i,'').replace(/<(?:script|style)\b[^>]*>[\s\S]*?<\/(?:script|style)>/gi,'');
+                const visible=body.replace(/<[^>]*>/g,' ').replace(/&amp;/g,'&').replace(/&nbsp;/g,' ').replace(/\s+/g,' ');
+                const printed=!notes||normalize(visible).includes(normalize(notes));
+                const match=result.ok&&normalize(name)===normalize(expected.name)&&normalize(notes)===normalize(expected.notes)&&printed;
+                return {url:expected.url,name,notes,printed,match,sha256:createHash('sha256').update(f.html).digest('hex')};
+              }catch(e){return {url:expected.url,match:false,error:e.name};}
+            }));
+            all.push(...results);
+            for(const x of results)console.log('PRODUCT '+JSON.stringify(x));
+          }
+          console.log('SUMMARY '+JSON.stringify({total:all.length,passed:all.filter(x=>x.match).length,failed:all.filter(x=>!x.match).map(x=>x.url)}));
+          if(all.length!==39||all.some(x=>!x.match))process.exitCode=1;
+          NODE
