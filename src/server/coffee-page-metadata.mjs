@@ -1,3 +1,4 @@
+import {selectedPurchaseHeaderNotes,selectedCoolingCupProfile,selectedTitleMerchant,selectedAllWashedBlend,selectedCurrentWaterRemoval,selectedShortLongProcessConflict,selectedCurrentNumberedCultivar,selectedNumberedReserveNotes,selectedDirectGrower} from './coffee-selected-storefront-profile.mjs';
 import {selectedShopifyMainRichTextCoffee} from './coffee-selected-shopify-variant-richtext.mjs';
 import {selectedLiteralBroadBlendRegions} from './coffee-selected-broad-blend-regions.mjs';
 import {selectedCurrentTwoRegionSingleCountryBlend} from './coffee-selected-two-region-blend.mjs';
@@ -506,6 +507,8 @@ function normalized(field,value,{allowFlavorProse=false,allowAnonymousProducer=f
   cleanTrailingProductLabels(raw):raw;
  if(field==='origin'){
   s=s.replace(/\s*[|;,]+\s*$/,'').trim();
+  // Exact French country spelling is a translation, not a different country.
+  s=s.split(/\s*,\s*/u).map(part=>/^(?:Éthiopie|Ethiopie)$/iu.test(part)?'Ethiopia':part).join(', ');
   // Some exact selected Origin captions append a green processing stage or
   // a decaffeination method to one literally printed producing country.
   // Keep that raw source caption in source_facts; neither method is a place.
@@ -2215,6 +2218,8 @@ export function extractPublicCoffeeFacts(html,{source_url}={}){
  // Owner-approved preference: a current-coffee labeled notes list outranks
  // incidental flavor prose, but a second coarse taxonomy/graphic is not an
  // equally strong source. Preserve established equivalent notes verbatim.
+ const purchaseHeaderNotes=selectedPurchaseHeaderNotes(product,{name:fields.name,source_url,clean});
+ if(purchaseHeaderNotes&&source_facts.length<384)source_facts.push({field:'tasting_notes',label:'Tasting Notes',value:purchaseHeaderNotes,source_url,source_type:'html',section:'Exact selected purchase header bullet profile'});
  const printedNotes=[];
  for(const fact of source_facts){
   if(fact.field!=='tasting_notes'||fact.conflicting&&fact.section==='Different coffee in the source'||
@@ -2600,7 +2605,8 @@ export function extractPublicCoffeeFacts(html,{source_url}={}){
   ...unmaskedSelectedDecaf,
   ...namedDecafStatements,
   ...selectedFormTitleWaterDecafEvidence(product,{name:fields.name,clean}),
-  ...selectedIconSpecs.methods
+  ...selectedIconSpecs.methods,
+  ...selectedCurrentWaterRemoval(product,{name:fields.name,clean})
  ])];
  // Generic Process labels can conflict in the layout reader while the EXACT
  // selected named decaf sentence and the selected EA Process spec AGREE.
@@ -3538,6 +3544,55 @@ if(fields.origin&&!conflicts.has('origin')){
      keyOf(pieces.slice(0,-1).join(' '))===keyOf(fields.name)&&
      (producerKey===roasterKey||producerKey.startsWith(roasterKey)&&roasterKey.length>=12)&&
      (!siteName||keyOf(siteName)===keyOf(merchant)))fields.roaster=merchant;
+ }
+ // Selected exact-title merchant is explicit evidence, with the host only
+ // corroborating identity. An unrelated vendor is not silently replaced.
+ const titleMerchant=selectedTitleMerchant({html,name:fields.name,source_url,siteName,current:fields.roaster||'',notes:fields.tasting_notes||'',clean});
+ if(titleMerchant)fields.roaster=titleMerchant;
+ // The direct printed hero list outranks incidental description prose, but
+ // does not erase an independent strong conflicting printed list.
+ if(purchaseHeaderNotes&&!conflicts.has('tasting_notes')&&
+    printedNotes.every(row=>equivalentCoffeeTastingNotes(row.value,purchaseHeaderNotes)||coffeeTastingNotesSubset(row.value,purchaseHeaderNotes))){
+  fields.tasting_notes=purchaseHeaderNotes;
+ }
+ if(!printedNotes.length&&!conflicts.has('tasting_notes')){
+  const cooling=selectedCoolingCupProfile(product,{name:fields.name,clean});
+  if(cooling&&(!fields.tasting_notes||fields.tasting_notes.split(/\s*(?:,|&|\band\b)\s*/iu).filter(Boolean).every(value=>keyOf(cooling.value).includes(keyOf(value))))){
+   fields.tasting_notes=cooling.value;
+   for(const fact of cooling.facts)if(source_facts.length<384)source_facts.push({...fact,field:'tasting_notes',source_url,source_type:'html',section:'Selected current cup temperature-stage description'});
+  }
+ }
+ if(!fields.process&&!conflicts.has('process')){
+  const washed=selectedAllWashedBlend(product,{name:fields.name,clean});
+  if(washed){fields.process='Washed';if(source_facts.length<384)source_facts.push({field:'process',label:'Selected whole-blend process statement',value:washed,source_url,source_type:'html',section:'Selected product description'});}
+ }
+ const sourceProcessConflict=selectedShortLongProcessConflict(product,{name:fields.name,clean});
+ if(sourceProcessConflict){
+  conflicts.add('process');delete fields.process;
+  for(const row of sourceProcessConflict){
+   const value=normalized('process',row.method);
+   rememberCoffeeReviewCandidate(fields,'process',value,row.label);
+   if(source_facts.length<384)source_facts.push({field:'process',label:row.label,value:row.quote,source_url,source_type:'html',section:'Conflicting selected green processing statements',conflicting:true});
+  }
+ }
+ if(!fields.tasting_notes&&!conflicts.has('tasting_notes')&&!printedNotes.length){
+  const reserve=selectedNumberedReserveNotes(product,{name:fields.name,clean});
+  if(reserve){fields.tasting_notes=reserve.value;if(source_facts.length<384)source_facts.push({field:'tasting_notes',label:'Selected numbered reserve cup profile',value:reserve.quote,source_url,source_type:'html',section:'Current selected lot description'});}
+ }
+ if(!conflicts.has('variety')){
+  const literal=selectedCurrentNumberedCultivar(product,{name:fields.name,clean});
+  if(literal&&(!fields.variety||compatibleGenericCoffeeVarieties(fields.variety,literal.value)===literal.value)){
+   fields.variety=literal.value;if(source_facts.length<384)source_facts.push({field:'variety',label:'Selected current numbered cultivar',value:literal.quote,source_url,source_type:'html',section:'Selected product description'});
+  }
+ }
+ if(fields.producer&&/^different family we formed a direct relationship with starting in \d{4}$/iu.test(fields.producer)){
+  rememberCoffeeReviewCandidate(fields,'producer',fields.producer,'Unnamed families contributing separate blend coffees');
+  if(source_facts.length<384)source_facts.push({field:'producer_context',label:'Unnamed blend contributors',value:fields.producer,source_url,source_type:'html',section:'Selected blend description; unnamed producer'});
+  delete fields.producer;
+ }
+ if(!fields.producer&&!conflicts.has('producer')){
+  const grower=selectedDirectGrower(product,{name:fields.name,clean});
+  if(grower){fields.producer=grower.value;if(source_facts.length<384)source_facts.push({field:'producer',label:'Current selected named growing role',value:grower.quote,source_url,source_type:'html',section:'Selected product description'});}
  }
  // Keep unexpected/absent facts blank instead of guessing.
  return {ok:true,source:'unverified_public_page',fields,available:Object.keys(fields),
