@@ -1,0 +1,25 @@
+name: DIC #4008 local migration scaffold only
+on:
+  push:
+    branches: [work/issue4008-migration-scaffold]
+    paths: ['.github/workflows/issue4008-migration-scaffold.yml']
+permissions:
+  contents: read
+jobs:
+  scaffold:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13
+        with:
+          version: '2.84.2'
+      - name: Generate migration locally without connecting to any provider
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$(mktemp -d)"
+          supabase --version
+          supabase migration --help
+          supabase migration new --help
+          supabase migration new dic_admin_member_history
+          find supabase/migrations -maxdepth 1 -type f -name '*_dic_admin_member_history.sql' -print
