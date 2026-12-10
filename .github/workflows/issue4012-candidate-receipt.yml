@@ -1,0 +1,37 @@
+name: Issue 4012 canonical nonpublishing single-item source receipt
+on:
+  push:
+    branches: [transfer/issue4012-certification]
+    paths: ['.github/workflows/issue4012-candidate-receipt.yml']
+permissions:
+  contents: read
+  actions: read
+  checks: read
+jobs:
+  receipt:
+    if: github.ref == 'refs/heads/transfer/issue4012-certification'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: e63b9622211b1051036773cd6c03a91c22f16b46
+          fetch-depth: 0
+          persist-credentials: true
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '22'
+      - name: Canonical read-only single-item frozen source receipt (no refs or publication)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 'e63b9622211b1051036773cd6c03a91c22f16b46'
+          git fetch --no-tags origin work/issue4012-certification development/backend-foundation release/production
+          test "$(git rev-parse refs/remotes/origin/work/issue4012-certification)" = '0068116310423059e7a6e9dce9a8a48fce59eaf1'
+          test "$(git rev-parse refs/remotes/origin/development/backend-foundation)" = '1b57e497e915c8656c83fe8301bc42cabe6d1d5c'
+          test "$(git rev-parse refs/remotes/origin/main)" = 'e63b9622211b1051036773cd6c03a91c22f16b46'
+          test "$(git rev-parse refs/remotes/origin/release/production)" = '3d3d29af9de74bb958a3231f54be3e97c64a6e99'
+          test "$(git rev-parse '0068116310423059e7a6e9dce9a8a48fce59eaf1:docs/ai/PREFLIGHT.md')" = '67e060f5f9542e4d786619ac700182ddc095e6d8'
+          test "$(git rev-parse '0068116310423059e7a6e9dce9a8a48fce59eaf1:docs/RELEASE_QUEUE.json')" = '79e88c0994e598b051e2db0a96655b6705c1107f'
+          node scripts/release/precertify-ready-source.mjs '0068116310423059e7a6e9dce9a8a48fce59eaf1' --receipt
