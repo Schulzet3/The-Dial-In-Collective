@@ -1,3 +1,7 @@
+## December 10 UTC — #4012 merged and native tests PASS (TESTING)
+
+Nonforce PR #4013 merge 63ac89be1e057eae0641030eab0358d4112f74c1, entire Git tree 472bfb0047d6956d3bd81354755451c8f01b1580 identical to tested PR head. Exact merged PUSH approval 48628420507/149445408835, validate 48628420229/149445404380, cloud 48628420366/149445404808 and mobile 48628420366/149445405365 SUCCESS; merged Chromium admin_invitation_qa.py and admin_records_qa.py PASS. Reuse exact identical-tree isolated SQL PASS; no duplicate SQL dispatch. No production member or physical-device tests. Repaired PR checks and security PASS. Frozen candidate and publisher parity still pending. [Journal](workstreams/issue-4012.md).
+
 ## December 10 UTC — #4012 direct signup approval (TESTING; nonpublishing)
 
 Owner requested removal of only signup approval popup. Code retains all other confirmations and the existing server admission checks. Exact source/tests prepared; CI, integration, frozen certification and parity pending. Prior READY2 release preserved. [Journal](workstreams/issue-4012.md).
