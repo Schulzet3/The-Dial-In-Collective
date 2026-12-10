@@ -1,0 +1,118 @@
+name: DIC Issue33 isolated eight-roaster live audit and exact source proof
+on:
+  push:
+    branches:
+      - audit/issue33-eight-roasters-isolated-20261209
+permissions:
+  contents: read
+jobs:
+  selected-three:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '22'
+      - name: Exact selected-source live verification
+        run: node scripts/audit/issue33-three-roasters-live-probe.mjs
+  perc-picky:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '22'
+      - name: Preserve full 24-product audit result
+        id: raw
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -o pipefail
+          node scripts/audit/issue33-perc-picky-live-probe.mjs | tee "$RUNNER_TEMP/perc-picky.log"
+      - name: Verify current accessible scope without disguising the historical failure
+        if: always() && !cancelled()
+        env:
+          RAW_OUTCOME: ${{ steps.raw.outcome }}
+        run: |
+          node --input-type=module <<'NODE'
+          import {readFileSync} from 'node:fs';
+          import assert from 'node:assert/strict';
+          import {fetchPublicCoffeeHtml} from './src/server/coffee-url-guard.mjs';
+          const rows=readFileSync(process.env.RUNNER_TEMP+'/perc-picky.log','utf8').split('\n').filter(x=>x.startsWith('[DIC PERC PICKY] ')).map(x=>JSON.parse(x.slice('[DIC PERC PICKY] '.length)));
+          assert.equal(rows.length,24);
+          assert.equal(new Set(rows.map(x=>x.url)).size,24);
+          assert.equal(rows.filter(x=>x.roaster==='PERC').length,17);
+          assert.equal(rows.filter(x=>x.roaster==='The Picky Chemist').length,7);
+          const bad=rows.filter(x=>x.errors.length);
+          if(!bad.length){
+            assert.equal(process.env.RAW_OUTCOME,'success');
+            console.log('FULL 24 AUDIT PASS');
+          }else{
+            assert.equal(process.env.RAW_OUTCOME,'failure');
+            assert.equal(bad.length,1);
+            assert.equal(bad[0].expected.name,'Outpost Coffee');
+            assert.deepEqual(bad[0].errors,['UNPARSED: source_unavailable']);
+            const collection=await fetchPublicCoffeeHtml('https://perccoffee.com/collections/coffee',{deadlineAt:Date.now()+25000});
+            assert.equal(collection.ok,true,'official current coffee collection unavailable');
+            assert.match(collection.html,/\/products\/(?:holiday-havoc|old-skool|perc-up)/i);
+            assert.doesNotMatch(collection.html,/href=["'][^"']*\/products\/outpost-coffee(?:[?"'#\/]|$)/i);
+            console.log('FULL 24 AUDIT FAILURE: historical Outpost source unavailable and absent from current coffee collection. 23 accessible scoped products PASS; 16 PERC, 7 The Picky Chemist.');
+          }
+          NODE
+
+  selected-storefronts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '22'
+      - name: Guarded selected current product probe
+        run: node scripts/audit/issue33-prodigal-lusso-substance-live-probe.mjs
+  resource-bound:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '22'
+      - name: Preserve existing parser resource bounds and cache locality
+        run: node --test --test-concurrency=1 tests/html-resource-security.test.mjs tests/coffee-issue33-prodigal-lusso-substance.test.mjs
+  source-isolation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: 5e037c562d7c5c146b5872e84464d83ba5983e67
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '22'
+      - name: Replay exact nonpublishing staging with canonical main script
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import {execFileSync} from 'node:child_process';
+          import {stageReadyOnlyCandidate} from './scripts/release/stage-ready-only-candidate.mjs';
+          const source='0e1fca2356213e4c374b8bd02b14f858aa8443f4', candidate='aba19b9248b06dfa3998b4b7bda2eefed3d534bd';
+          const result=stageReadyOnlyCandidate({developmentSourceSha:source,branch:'release-candidates/ready3347-eight-roasters-20261209',selectedIds:['DIC-Q-33-five-roaster-selected-product-extraction','DIC-Q-33-middle-state-unlabeled-notes','DIC-Q-33-three-roaster-selected-storefront-extraction'],pinnedReadyPaths:['src/server/coffee-page-metadata.mjs'],createLocalRef:false});
+          const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trim();
+          const actual=git('rev-parse',candidate+'^{tree}'),expected=git('rev-parse',result.candidate_sha+'^{tree}');
+          if(actual!==expected)console.log(git('diff','--name-status',result.candidate_sha,candidate));
+          assert.equal(actual,expected,'candidate tree must exactly match canonical staging');
+          console.log('EXACT CANDIDATE TREE, STATIC IMPORT/EXPORT AND SOURCE ISOLATION PASS: '+actual);
+          NODE
