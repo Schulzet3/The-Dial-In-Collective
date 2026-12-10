@@ -93,3 +93,23 @@ test('Other coffee named station card never removes this coffee named producer',
  assert.equal(actual.ok,true);
  assert.equal(actual.fields.producer,'Ricardo Velandia');
 });
+
+test('SEY Banko 2026 receiving station is not the actual growing producer',()=>{
+ const url='https://www.seycoffee.com/collections/coffee/products/2026-banko-gotiti-second-selection-ethiopia';
+ const title='Banko Gotiti SECOND SELECTION ETHIOPIAN LANDRACE - WASHED Ethiopia';
+ const story='<p>We selected coffee from Banko Gotiti washing station in Gedeb.</p>'+
+  '<h2>ABOUT BANKO GOTITI</h2><p>The washing station processes cherries from 2,000 smallholder farmers in the community.</p>'+
+  '<p>In the cup we find nectarine, soft florals, and clementine.</p>';
+ const actual=parse(title,'SEY',story,url);
+ assert.equal(actual.ok,true);
+ assert.equal(actual.fields.producer,undefined);
+ // If the page never proposed a Producer, there is no correction note to emit.
+ assert.match(actual.fields.tasting_notes||'',/nectarine.*soft florals.*clementine/i);
+});
+test('Non-SEY selected coffee with source station is not subject to SEY exception',()=>{
+ const url='https://flowerchildcoffee.com/products/las-perlitas-chiroso';
+ const actual=parse('Las Perlitas - Chiroso','Flower Child',
+  '<p>From the Worka Chelbessa washing station serving smallholder farmers.</p><p>Notes: Huckleberry, Sugar Cane, Poppy</p>',url);
+ assert.equal(actual.ok,true);
+ assert.match(actual.fields.tasting_notes||'',/Huckleberry.*Sugar Cane.*Poppy/i);
+});
