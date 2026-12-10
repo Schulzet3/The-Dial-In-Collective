@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {extractPublicCoffeeFacts} from '../src/server/coffee-page-metadata.mjs';
-import {selectedPurchaseHeaderNotes,selectedCoolingCupProfile,selectedTitleMerchant,selectedAllWashedBlend,selectedCurrentWaterRemoval} from '../src/server/coffee-selected-storefront-profile.mjs';
+import {selectedPurchaseHeaderNotes,selectedCoolingCupProfile,selectedTitleMerchant,selectedAllWashedBlend,selectedCurrentWaterRemoval,selectedShortLongProcessConflict,selectedCurrentNumberedCultivar,selectedNumberedReserveNotes,selectedDirectGrower} from '../src/server/coffee-selected-storefront-profile.mjs';
 const clean=(x,n=20000)=>String(x||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim().slice(0,n);
 const name='Hill Lot',source_url='https://example.test/products/hill-lot';
 const hero='<main><div><h1>Hill Lot</h1><a href="/products/hill-lot" class="product__title"><h2 class="h1">Hill Lot</h2></a><div>tangerine • dried cherry • melon</div><div class="wash">Honey Pink Bourbon</div><div class="origin">Colombia</div><h4 class="roasting__date">Upcoming Roast: December 14</h4></div></main>';
@@ -38,4 +38,31 @@ test('whole washed blend and decaf treatment require affirmative selected prose'
 test('full extractor uses exact visible bullet list and not foreign product content',()=>{
  const result=extractPublicCoffeeFacts('<html><head><meta property="og:site_name" content="Example Coffee"><meta property="og:title" content="Hill Lot"><meta property="og:type" content="product"></head><body>'+hero+'</body></html>',{source_url});
  assert.equal(result.ok,true);assert.equal(result.fields.tasting_notes,'tangerine, dried cherry, melon');
+});
+
+test('preserve genuine selected short/main process disagreement and reject equal claims',()=>{
+ const page='<main><h1>Hill Lot</h1><p>Whole beans from Hill Farm in Panama, washed geisha.</p><h2>Description</h2><p>Whole beans from Hill Farm in Panama. It is a honey processed geisha.</p></main>';
+ assert.deepEqual(selectedShortLongProcessConflict(page,{name,clean}).map(x=>x.method),['washed','honey']);
+ assert.equal(selectedShortLongProcessConflict(page.replace('honey processed','washed processed'),{name,clean}),null);
+ const preview=extractPublicCoffeeFacts(page,{source_url});
+ assert.equal(preview.ok,true);assert.equal(preview.fields.process,undefined);assert.ok(preview.conflicts.includes('process'));
+});
+test('specific current cultivar statement does not invent a variety',()=>{
+ const page='<main><h1>Hill Lot</h1><h2>Description</h2><p>Whole beans from Guji in Ethiopia. It is a 74140 variety natural processed.</p></main>';
+ assert.equal(selectedCurrentNumberedCultivar(page,{name,clean}).value,'74140');
+ assert.equal(selectedCurrentNumberedCultivar(page.replace('74140 variety','74140 bags'),{name,clean}),null);
+});
+test('direct growing role keeps selected name, not an exporter',()=>{
+ const page='<main><h1>Hill Lot</h1><h2>Description</h2><p>Luis Caicedo produced this coffee on his family farm Buenos Aires.</p></main>';
+ assert.equal(selectedDirectGrower(page,{name,clean}).value,'Luis Caicedo');
+ assert.equal(selectedDirectGrower(page.replace('produced this coffee on his family farm','exported this coffee from'),{name,clean}),null);
+});
+test('reserve profile cannot borrow a different numbered lot',()=>{
+ const page='<main><h1>Hill Reserve Washed 3</h1><h2>Description</h2><p>RW3 – Grand Reserve No 3 – combines intensity, sweetness, and structure. The cup opens with notes of bergamot, raspberry, red grape, peach, and honey, supported by layers of jammy fruit.</p></main>';
+ assert.match(selectedNumberedReserveNotes(page,{name:'Hill Reserve Washed 3',clean}).value,/bergamot/);
+ assert.equal(selectedNumberedReserveNotes(page.replace('No 3','No 4'),{name:'Hill Reserve Washed 3',clean}),null);
+});
+test('whole-blend selected list description can establish washed components',()=>{
+ const page='<main><h1>Classic Drip</h1><ul><li>Crafted with the timeless joy of a classic morning drip in mind, Classic Drip is a harmonious blend of washed Central American coffees, designed to offer a lively citrusy finish.</li></ul></main>';
+ assert.match(selectedAllWashedBlend(page,{name:'Classic Drip',clean}),/washed/);
 });

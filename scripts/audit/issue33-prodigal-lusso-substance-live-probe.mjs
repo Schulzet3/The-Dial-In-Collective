@@ -32,7 +32,8 @@ const targets=[
     ],
     "origin": "Colombia",
     "process": "Honey",
-    "variety": "Pink Bourbon"
+    "variety": "Pink Bourbon",
+    "producer": "Reinel Borbon"
   },
   {
     "roaster": "Prodigal",
@@ -44,7 +45,8 @@ const targets=[
       "melon"
     ],
     "origin": "Colombia",
-    "process": "Honey"
+    "process": "Honey",
+    "producer": "Jorge Rojas"
   },
   {
     "roaster": "Prodigal",
@@ -57,7 +59,8 @@ const targets=[
     ],
     "origin": "Colombia",
     "process": "Anaerobic",
-    "variety": "Pink Bourbon"
+    "variety": "Pink Bourbon",
+    "producer": "Tirso Castro"
   },
   {
     "roaster": "Prodigal",
@@ -69,7 +72,8 @@ const targets=[
       "apricot"
     ],
     "origin": "Colombia",
-    "process": "Washed"
+    "process": "Washed",
+    "producer": "Luis Caicedo"
   },
   {
     "roaster": "Prodigal",
@@ -172,7 +176,9 @@ const targets=[
       "milk chocolate",
       "caramel"
     ],
-    "roast_level": "Medium"
+    "roast_level": "Medium",
+    "producer_blank": true,
+    "qualified": "Separate estate/component credits are not a named whole-blend producer."
   },
   {
     "roaster": "Caffe Lusso",
@@ -277,9 +283,16 @@ const targets=[
     "roaster": "Substance Cafe",
     "url": "https://www.substancecafe.com/product/panama-finca-sophia-auction-lot-reserve-washed-3/",
     "name": "Panama Finca Sophia Auction Lot Reserve Washed 3",
-    "notes": [],
+    "notes": [
+      "bergamot",
+      "raspberry",
+      "red grape",
+      "peach",
+      "honey"
+    ],
     "origin": "Panama",
-    "qualified": "Direct source has conflicting honey/washed and fermentation details; inspect conflicts, not a guessed process."
+    "qualified": "Both current washed/honey statements must be flagged; fermentation and drying claims also require review.",
+    "process_conflict": true
   },
   {
     "roaster": "Substance Cafe",
@@ -310,7 +323,8 @@ const targets=[
     "origin": "Ethiopia",
     "process": "Natural",
     "producer": "Metad",
-    "qualified": "74140 vs heirloom descriptions require careful qualification."
+    "qualified": "Specific current 74140 claim, generic heirloom label preserved.",
+    "variety": "74140"
   },
   {
     "roaster": "Substance Cafe",
@@ -399,9 +413,12 @@ const targets=[
     "roaster": "Substance Cafe",
     "url": "https://www.substancecafe.com/product/panama-mi-finquita-chibor-lot-126/",
     "name": "Panama Mi Finquita Chibor Lot 126",
-    "notes": [],
+    "notes": [
+      "bergamot",
+      "jasmine"
+    ],
     "origin": "Panama",
-    "qualified": "Product identity from catalog; direct sensory content not independently reviewed."
+    "qualified": "Preserve stage descriptions; future rest changes not promoted."
   },
   {
     "roaster": "Substance Cafe",
@@ -423,23 +440,43 @@ const targets=[
     "roaster": "Substance Cafe",
     "url": "https://www.substancecafe.com/product/colombia-finca-la-betania-red-honey/",
     "name": "Colombia Finca La Betania Red Honey",
-    "notes": [],
+    "notes": [
+      "peach",
+      "apricot",
+      "red fruits",
+      "mango"
+    ],
     "origin": "Colombia",
-    "qualified": "Product identity from catalog; direct sensory content not independently reviewed."
+    "qualified": "Direct stage notes independently reviewed in first hosted capture.",
+    "process": "Honey",
+    "producer": "Linarco Rodríguez"
   },
   {
     "roaster": "Substance Cafe",
     "url": "https://www.substancecafe.com/product/panama-elida-estate-falda-washed-crd/",
     "name": "Panama Elida Estate Falda washed CRD",
-    "notes": [],
+    "notes": [
+      "jasmine",
+      "violette",
+      "peach",
+      "apricot"
+    ],
     "origin": "Panama",
-    "qualified": "Product identity from catalog; direct sensory content not independently reviewed."
+    "qualified": "Direct stage notes independently reviewed in first hosted capture.",
+    "process": "Washed"
   },
   {
     "roaster": "Substance Cafe",
     "url": "https://www.substancecafe.com/product/ethiopia-banko-gotiti/",
     "name": "Ethiopia Banko Gotiti",
-    "notes": [],
+    "notes": [
+      "peach",
+      "apricot",
+      "strawberry",
+      "violette",
+      "lavender",
+      "bergamot"
+    ],
     "origin": "Ethiopia",
     "process": "Washed",
     "qualified": "Verify literal sensory section; producer group and station roles distinct."
@@ -460,25 +497,52 @@ const targets=[
     "roaster": "Substance Cafe",
     "url": "https://www.substancecafe.com/product/panama-mi-finquita-chibor-lot-123/",
     "name": "Panama Mi Finquita Chibor Lot 123",
-    "notes": [],
+    "notes": [
+      "jasmine",
+      "violette",
+      "orange blossom",
+      "honeysuckle",
+      "orange",
+      "blueberry",
+      "chamomile",
+      "linden",
+      "earl grey"
+    ],
     "origin": "Panama",
-    "qualified": "Product identity from catalog; direct sensory content not independently reviewed."
+    "qualified": "Direct stage notes independently reviewed in first hosted capture.",
+    "process": "Washed"
   },
   {
     "roaster": "Substance Cafe",
     "url": "https://www.substancecafe.com/product/panama-hacienda-la-esmeralda-fundador/",
     "name": "Panama Hacienda La Esmeralda Fundador",
-    "notes": [],
+    "notes": [
+      "violette",
+      "strawberry",
+      "passionfruit",
+      "jasmine",
+      "rose",
+      "lychee",
+      "cherry",
+      "peach",
+      "cascara"
+    ],
     "origin": "Panama",
-    "process": "Washed",
     "producer": "Peterson family",
-    "qualified": "Inspect direct sensory section."
+    "qualified": "Current short Natural vs main Washed must be flagged.",
+    "process_conflict": true
   },
   {
     "roaster": "Substance Cafe",
     "url": "https://www.substancecafe.com/product/ethiopia-gesha-village-lot-137-2026/",
     "name": "Ethiopia Gesha Village Lot 137",
-    "notes": [],
+    "notes": [
+      "violette",
+      "strawberry",
+      "rose",
+      "lychee",
+      "cherry"
+    ],
     "origin": "Ethiopia",
     "process": "Natural",
     "producer": "Rachel Samuel",
@@ -515,6 +579,8 @@ async function probe(t){
    if(!aliases[t.roaster].test(norm(f.roaster)))errors.push('roaster mismatch');
    for(const n of t.notes)if(!norm(f.tasting_notes).includes(norm(n)))errors.push('missing printed note: '+n);
    for(const k of ['origin','process','variety','producer','decaffeination_method'])if(t[k]&&!norm(f[k]).includes(norm(t[k])))errors.push('printed '+k+' mismatch: '+t[k]);
+   if(t.process_conflict&&(f.process||!preview.conflicts?.includes('process')))errors.push('genuine current green process disagreement not withheld');
+   if(t.producer_blank&&f.producer)errors.push('unnamed blend contributor promoted as named producer');
    if(t.roast_level&&roast(f.roast_level)!==roast(t.roast_level))errors.push('printed roast mismatch: '+t.roast_level);
   }
  }catch(e){errors.push(String(e));}

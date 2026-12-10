@@ -89,7 +89,7 @@ export function selectedTitleMerchant({html,name,source_url,siteName='',current=
  if(!exactBlocks(html,name,clean).length)return '';
  const title=clean(html.match(/<title\b[^<>]{0,1800}>([\s\S]{1,500}?)<\/title>/iu)?.[1]||'',500);
  const pieces=title.split(/\s+[-–—|]\s+/u),merchant=pieces.at(-1);
- if(pieces.length<2||!titleMatches(pieces.slice(0,-1).join(' '),name)||!/\b(?:coffee|roasters?|roastery|roasting|caf[eé])\b/iu.test(merchant)||merchant.length>120)return '';
+ if(pieces.length<2||!titleMatches(pieces.slice(0,-1).join(' '),name)||!/\b(?:coffee|roasters?|roastery|roasting|caf[eé])(?:\b|$)/iu.test(merchant)||merchant.length>120)return '';
  try{
   const host=new URL(source_url).hostname.split('.').slice(0,-1).map(key);
   const full=key(merchant),stem=key(merchant.replace(/\s+(?:coffee|roasters?|roastery|roasting|caf[eé])$/iu,''));
@@ -110,7 +110,7 @@ export function selectedAllWashedBlend(html,{name,clean}={}){
  if(!/\b(?:blend|drip)\b/iu.test(name||''))return '';
  const found=new Set();
  for(const b of exactBlocks(html,name,clean)){
-  if(b.tag!=='p'||b.educational||b.text.length>800||NONCURRENT_COFFEE_PROSE.test(b.text))continue;
+  if(!['p','li'].includes(b.tag)||b.educational||b.text.length>800||NONCURRENT_COFFEE_PROSE.test(b.text))continue;
   const m=b.text.match(/(?:^|[.!?,]\s+)([^.!?,]{3,100}?)\s+is\s+a\s+(?:harmonious\s+)?blend of washed\s+(?:[\p{L}\p{M}-]+\s+){0,4}coffees\b/iu);
   if(m&&titleMatches(m[1].trim(),name))found.add(m[0].trim());
  }
@@ -125,4 +125,85 @@ export function selectedCurrentWaterRemoval(html,{name,clean}={}){
   if(m)found.add(m[1]);
  }
  return [...found].slice(0,4);
+}
+
+// Exact selected short and main description expressly identify opposed green
+// processing methods. Keep both claims for review, not a guessed winner.
+// Only direct "Whole beans from ... [method] [cultivar]" claims qualify;
+// education, blend components, and descriptions of different coffees do not.
+export function selectedShortLongProcessConflict(html,{name,clean}={}){
+ const blocks=exactBlocks(html,name,clean);
+ const short=new Map(),long=new Map();
+ const pattern=/^Whole beans from [^.!?]{2,190}?,\s*(?:a\s+)?(washed|natural|honey)(?:\s+processed)?\s+(?:geisha|gesha|bourbon|chiroso|heirloom|typica|caturra)\b/iu;
+ const main=/^Whole beans from [^.!?]{2,190}[.!?]\s*It is a\s+(washed|natural|honey)\s+processed\s+(?:geisha|gesha|bourbon|chiroso|heirloom|typica|caturra)\b/iu;
+ for(const b of blocks){
+  if(b.tag!=='p'||b.educational||b.text.length>650||NONCURRENT_COFFEE_PROSE.test(b.text))continue;
+  if(!b.section){
+   const m=b.text.match(pattern);
+   if(m)short.set(m[1].toLowerCase(),m[0]);
+  }else if(/^description$/iu.test(b.section)){
+   const m=b.text.match(main);
+   if(m)long.set(m[1].toLowerCase(),m[0]);
+  }
+ }
+ if(short.size!==1||long.size!==1)return null;
+ const [s]=short,[l]=long;
+ return s[0]!==l[0]?[{method:s[0],quote:s[1],label:'Selected short description'},{method:l[0],quote:l[1],label:'Selected main description'}]:null;
+}
+// A numeric cultivar is a more specific literal current claim than a broad
+// heirloom category, not an inference of cultivar ancestry or a new origin.
+export function selectedCurrentNumberedCultivar(html,{name,clean}={}){
+ const found=new Map();
+ for(const b of exactBlocks(html,name,clean)){
+  if(b.tag!=='p'||b.educational||!/^description$/iu.test(b.section)||b.text.length>900||NONCURRENT_COFFEE_PROSE.test(b.text))continue;
+  const m=b.text.match(/^Whole beans from [^.!?]{2,190}[.!?]\s*It is a\s+(\d{4,6})\s+variety\s+(?:natural|washed|honey)\s+processed\b/iu);
+  if(m)found.set(m[1],m[0]);
+ }
+ return found.size===1?{value:[...found.keys()][0],quote:[...found.values()][0]}:null;
+}
+// A roaster can quote a named reserve lot's cup profile; bind the number to
+// the exact selected H1. A different quoted lot or generic educational
+// description cannot supply the tasting list.
+export function selectedNumberedReserveNotes(html,{name,clean}={}){
+ const title=String(name||'').match(/\breserve\b[^.!?]{0,40}\b(\d{1,3})$/iu);
+ if(!title)return null;
+ const found=new Map();
+ for(const b of exactBlocks(html,name,clean)){
+  if(b.tag!=='p'||b.educational||!/^description$/iu.test(b.section)||b.text.length>1000)continue;
+  const m=b.text.match(/^[A-Z]{1,5}\d{1,3}\s+[–—-]\s+(?:Grand\s+)?Reserve\s+No\.?\s*(\d{1,3})\s+[–—-][^.!?]{5,200}[.!?]\s*The cup opens with notes of\s+([^.!?]{3,160}?),\s*supported by\b/iu);
+  if(!m||m[1]!==title[1])continue;
+  const value=normalizeExplicitCoffeeTastingNotes(m[2]);
+  if(value)found.set(key(value),{value,quote:m[0]});
+ }
+ return found.size===1?[...found.values()][0]:null;
+}
+// Exact selected current growing roles, not exporters, unnamed families,
+// farm managers in general or the source's account of a different coffee.
+export function selectedDirectGrower(html,{name,clean}={}){
+ const own=exactBlocks(html,name,clean).filter(b=>b.tag==='p'&&!b.educational&&b.text.length<=1500&&
+   (key(b.section)===key(name)||/^description$/iu.test(b.section)||!b.section));
+ const found=new Map(),antecedents=new Map();
+ const person="([\\p{Lu}][\\p{L}\\p{M}'’-]{1,40}(?:\\s+[\\p{Lu}][\\p{L}\\p{M}'’-]{1,40}){1,4})";
+ const direct=[
+  new RegExp('^Producer '+person+' manages [^.!?]{3,140},\\s+(?:a|an)\\s+[^.!?]{0,80}\\bfarm\\b','u'),
+  new RegExp('^'+person+' produced this coffee on (?:his|her|their) (?:family )?farm\\b','u'),
+  new RegExp('(?:^|[.!?]\\s+)For the past (?:one|two|three|four|five|six|seven|eight|nine|ten|\\d+) years?,\\s+'+person+' has been spearheading the growing effort which resulted in this (?:beautiful )?coffee\\b','u')
+ ];
+ for(const b of own){
+  for(const re of direct){
+   const m=b.text.match(re);
+   if(m)found.set(key(m[1]),{value:m[1],quote:m[0]});
+  }
+  const m=b.text.match(new RegExp('(?:^|\\s)'+person+' harvests (?:his|her|their) coffee\\b','u'));
+  if(m){
+   const words=m[1].trim().split(/\s+/u);
+   if(words.length>=2)antecedents.set(key(words[0]),{value:m[1],quote:m[0]});
+  }
+ }
+ for(const b of own){
+  const m=b.text.match(/^([\p{Lu}][\p{L}\p{M}'’-]{1,40}) grew this (?:coffee|geisha|gesha|bourbon|lot|variety) at (?:his|her|their) farm\b/u);
+  const prior=m?antecedents.get(key(m[1])):null;
+  if(prior)found.set(key(prior.value),{value:prior.value,quote:prior.quote+'; '+m[0]});
+ }
+ return found.size===1?[...found.values()][0]:null;
 }

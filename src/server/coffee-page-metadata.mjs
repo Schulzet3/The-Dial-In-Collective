@@ -1,4 +1,4 @@
-import {selectedPurchaseHeaderNotes,selectedCoolingCupProfile,selectedTitleMerchant,selectedAllWashedBlend,selectedCurrentWaterRemoval} from './coffee-selected-storefront-profile.mjs';
+import {selectedPurchaseHeaderNotes,selectedCoolingCupProfile,selectedTitleMerchant,selectedAllWashedBlend,selectedCurrentWaterRemoval,selectedShortLongProcessConflict,selectedCurrentNumberedCultivar,selectedNumberedReserveNotes,selectedDirectGrower} from './coffee-selected-storefront-profile.mjs';
 import {selectedShopifyMainRichTextCoffee} from './coffee-selected-shopify-variant-richtext.mjs';
 import {selectedLiteralBroadBlendRegions} from './coffee-selected-broad-blend-regions.mjs';
 import {selectedCurrentTwoRegionSingleCountryBlend} from './coffee-selected-two-region-blend.mjs';
@@ -3565,6 +3565,34 @@ if(fields.origin&&!conflicts.has('origin')){
  if(!fields.process&&!conflicts.has('process')){
   const washed=selectedAllWashedBlend(product,{name:fields.name,clean});
   if(washed){fields.process='Washed';if(source_facts.length<384)source_facts.push({field:'process',label:'Selected whole-blend process statement',value:washed,source_url,source_type:'html',section:'Selected product description'});}
+ }
+ const sourceProcessConflict=selectedShortLongProcessConflict(product,{name:fields.name,clean});
+ if(sourceProcessConflict){
+  conflicts.add('process');delete fields.process;
+  for(const row of sourceProcessConflict){
+   const value=normalized('process',row.method);
+   rememberCoffeeReviewCandidate(fields,'process',value,row.label);
+   if(source_facts.length<384)source_facts.push({field:'process',label:row.label,value:row.quote,source_url,source_type:'html',section:'Conflicting selected green processing statements',conflicting:true});
+  }
+ }
+ if(!fields.tasting_notes&&!conflicts.has('tasting_notes')&&!printedNotes.length){
+  const reserve=selectedNumberedReserveNotes(product,{name:fields.name,clean});
+  if(reserve){fields.tasting_notes=reserve.value;if(source_facts.length<384)source_facts.push({field:'tasting_notes',label:'Selected numbered reserve cup profile',value:reserve.quote,source_url,source_type:'html',section:'Current selected lot description'});}
+ }
+ if(!conflicts.has('variety')){
+  const literal=selectedCurrentNumberedCultivar(product,{name:fields.name,clean});
+  if(literal&&(!fields.variety||compatibleGenericCoffeeVarieties(fields.variety,literal.value)===literal.value)){
+   fields.variety=literal.value;if(source_facts.length<384)source_facts.push({field:'variety',label:'Selected current numbered cultivar',value:literal.quote,source_url,source_type:'html',section:'Selected product description'});
+  }
+ }
+ if(fields.producer&&/^different family we formed a direct relationship with starting in \d{4}$/iu.test(fields.producer)){
+  rememberCoffeeReviewCandidate(fields,'producer',fields.producer,'Unnamed families contributing separate blend coffees');
+  if(source_facts.length<384)source_facts.push({field:'producer_context',label:'Unnamed blend contributors',value:fields.producer,source_url,source_type:'html',section:'Selected blend description; unnamed producer'});
+  delete fields.producer;
+ }
+ if(!fields.producer&&!conflicts.has('producer')){
+  const grower=selectedDirectGrower(product,{name:fields.name,clean});
+  if(grower){fields.producer=grower.value;if(source_facts.length<384)source_facts.push({field:'producer',label:'Current selected named growing role',value:grower.quote,source_url,source_type:'html',section:'Selected product description'});}
  }
  // Keep unexpected/absent facts blank instead of guessing.
  return {ok:true,source:'unverified_public_page',fields,available:Object.keys(fields),
