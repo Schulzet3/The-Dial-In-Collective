@@ -56,7 +56,7 @@ const targets=[
       "red wine"
     ],
     "origin": "Colombia",
-    "process": "Washed",
+    "process": "Anaerobic",
     "variety": "Pink Bourbon"
   },
   {
@@ -518,7 +518,7 @@ async function probe(t){
    if(t.roast_level&&roast(f.roast_level)!==roast(t.roast_level))errors.push('printed roast mismatch: '+t.roast_level);
   }
  }catch(e){errors.push(String(e));}
- return {expected:t,sourceUrl,fields:preview?.fields||{},conflicts:preview?.conflicts||[],source_facts:(preview?.source_facts||[]).filter(f=>['tasting_notes','roast_level','process','producer','variety','origin'].includes(f.field)).slice(0,16),selectedProse,diagnostic,html_sha256:response?.ok?createHash('sha256').update(response.html).digest('hex'):null,errors};
+ return {expected:t,sourceUrl,fields:preview?.fields||{},conflicts:preview?.conflicts||[],source_facts:(preview?.source_facts||[]).filter(f=>['tasting_notes','roast_level','process','producer','variety','origin'].includes(f.field)).slice(0,16),selectedProse,diagnostic:{title:diagnostic.title,meta:diagnostic.meta,hero:diagnostic.hero?.slice(0,500)},html_sha256:response?.ok?createHash('sha256').update(response.html).digest('hex'):null,errors};
 }
 const results=[];
 for(let i=0;i<targets.length;i+=3){

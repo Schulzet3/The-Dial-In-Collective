@@ -19,5 +19,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Focused selected storefront regressions
+        run: node --test tests/coffee-issue33-prodigal-lusso-substance.test.mjs
       - name: Guarded selected current product probe
+        if: always()
         run: node scripts/audit/issue33-prodigal-lusso-substance-live-probe.mjs

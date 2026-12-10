@@ -1,0 +1,7 @@
+# #33 Banko Gotiti regression correction after exact CI
+
+DIC_PREFLIGHT_VERIFIED development_sha=9cdacd4ed51951a06db66e9b032830186b39abfe preflight_blob_sha=c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f
+
+- Owner's three-roaster test scope. Prior PR #4005 initial head f44b03a3e1d470e426d34c6caa3314b9ea5cb3f9 source CI run 48473193809/job 148902278387 failed ONE new synthetic test. The fixture's Producer was already absent, and the test wrongly demanded a producer correction note; the parser correctly only creates a correction note if it actually removes a proposed producer. Other focused corpus cases passed; do not weaken source or existing source-credit tests.
+- SAME-COMMIT change: remove only that logically incorrect new-note expectation from tests/coffee-issue33-sey-hydrangea-flower-child.test.mjs; preserve assertion that Banko selected source has no invented producer, literal printed notes and no origin/roast fabrication; preserve all existing official source-specific hard assertions including real SEY Banko producer blank and role review note when prior source suggests it. No runtime code, original603 oracle, workflow or release changes.
+- Live preflight verified at current development 9cdacd4ed51951a06db66e9b032830186b39abfe; conflict/merge checks and fresh exact source CI still required. #33 original603 IN_PROGRESS and separate Middle State READY unchanged. No Publish/production.

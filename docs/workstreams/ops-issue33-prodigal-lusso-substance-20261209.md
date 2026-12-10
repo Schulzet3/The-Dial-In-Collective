@@ -13,3 +13,9 @@ DIC_PREFLIGHT_VERIFIED development_sha=9cdacd4ed51951a06db66e9b032830186b39abfe 
 - Concurrent SEY station-credit fix landed at f83ede7c98179500e08888fdebae34e3f5c905df. No overwrite. Added bounded public markup diagnostics to distinguish selected title, roaster metadata and tasting layouts; no runtime changes yet. Reuse existing audit branch and rerun exact source.
 
 DIC_PREFLIGHT_VERIFIED development_sha=f83ede7c98179500e08888fdebae34e3f5c905df preflight_blob_sha=c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f
+
+## Candidate repair — TESTING, not READY
+
+- Diagnostic run 48474511665 confirmed exact repeated H1-linked purchase header bullet list on Prodigal; Caffè Lusso selected site name and exact page title contradict spurious flavor-list vendor, Substance exact page title has same-host café name but no OG metadata. Added generic selected-layout, temperature-stage literal sensory, current post-roast observation, host-corroborated merchant, washed blend and current Swiss Water removal evidence. French country alias normalized only for exact country parts. Trinidad fixture corrected to approved canonical Anaerobic for its literal Anaerobic Washed source, not a weakened assertion. No hardcoded roaster-specific names/hostnames in runtime. Preserve current stage and conflict source facts. All changes candidate-only; concurrent SEY changes retained by using current development tree as base. Genuine Sophia and Fundador processing disagreements and Dini variety nuance require explicit separate source-conflict validation before release. Tests pending, no deployment.
+
+DIC_PREFLIGHT_VERIFIED development_sha=f83ede7c98179500e08888fdebae34e3f5c905df preflight_blob_sha=c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f

@@ -1,0 +1,41 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {extractPublicCoffeeFacts} from '../src/server/coffee-page-metadata.mjs';
+import {selectedPurchaseHeaderNotes,selectedCoolingCupProfile,selectedTitleMerchant,selectedAllWashedBlend,selectedCurrentWaterRemoval} from '../src/server/coffee-selected-storefront-profile.mjs';
+const clean=(x,n=20000)=>String(x||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim().slice(0,n);
+const name='Hill Lot',source_url='https://example.test/products/hill-lot';
+const hero='<main><div><h1>Hill Lot</h1><a href="/products/hill-lot" class="product__title"><h2 class="h1">Hill Lot</h2></a><div>tangerine • dried cherry • melon</div><div class="wash">Honey Pink Bourbon</div><div class="origin">Colombia</div><h4 class="roasting__date">Upcoming Roast: December 14</h4></div></main>';
+test('exact current linked purchase header retains the printed flavor list',()=>assert.equal(selectedPurchaseHeaderNotes(hero,{name,source_url,clean}),'tangerine, dried cherry, melon'));
+test('reject wrong handle, different H1 and arbitrary unbound bullets',()=>{
+ assert.equal(selectedPurchaseHeaderNotes(hero.replace('/products/hill-lot','/products/other'),{name,source_url,clean}),'');
+ assert.equal(selectedPurchaseHeaderNotes(hero.replace('<h1>Hill Lot','<h1>Other Lot'),{name,source_url,clean}),'');
+ assert.equal(selectedPurchaseHeaderNotes('<main><h1>Hill Lot</h1><div>pear • apple • mango</div></main>',{name,source_url,clean}),'');
+});
+const cooling='<main><h1>Hill Lot</h1><h2>Description</h2><p>The coffee tastes:</p><ul><li>When hot, peach and orange.</li><li>When warm, earl grey, red fruits, mango.</li><li>When cold, it stays orange. It should turn to lavender.</li></ul></main>';
+test('observed cooling-stage notes retain literal qualification; predictions excluded',()=>{
+ const p=selectedCoolingCupProfile(cooling,{name,clean});assert.equal(p.value,'peach, orange, earl grey, red fruits, mango');assert.equal(p.facts.length,3);assert.match(p.facts[0].value,/When hot/);
+ assert.equal(selectedCoolingCupProfile(cooling.replace('<h2>Description','<h2>Customer Reviews'),{name,clean}),null);
+ assert.equal(selectedCoolingCupProfile(cooling.replace('<h1>Hill Lot','<h1>Other Lot'),{name,clean}),null);
+});
+test('explicit post-roast taste excludes hypothetical changes',()=>{
+ const p=selectedCoolingCupProfile('<main><h1>Hill Lot</h1><h2>Description</h2><p>A few hours after roasting, it tastes a bit of tomato, peach. As it rests, it should be more floral.</p></main>',{name,clean});
+ assert.equal(p.value,'tomato, peach');
+});
+test('merchant title must match exact selected product and corroborating host',()=>{
+ const html='<html><head><title>Hill Lot – Example Café</title></head><body><main><h1>Hill Lot</h1></main></body></html>';
+ const args={html,name,source_url:'https://examplecafe.test/product/hill-lot',clean};
+ assert.equal(selectedTitleMerchant(args),'Example Café');
+ assert.equal(selectedTitleMerchant({...args,source_url:'https://other.test/product/hill-lot'}),'');
+ assert.equal(selectedTitleMerchant({...args,current:'Real Vendor'}),'');
+ assert.equal(selectedTitleMerchant({...args,current:'Mango, Peach',notes:'Mango & Peach',siteName:'Example Café'}),'Example Café');
+});
+test('whole washed blend and decaf treatment require affirmative selected prose',()=>{
+ assert.match(selectedAllWashedBlend('<main><h1>Classic Drip</h1><p>Classic Drip is a harmonious blend of washed Central American coffees.</p></main>',{name:'Classic Drip',clean}),/washed/);
+ const html='<main><h1>Decaf Blend</h1><p>This decaf blend continues to surprise us. Using the chemical-free Swiss Water® Process, 99% of the caffeine is removed, but all the delicious flavors are preserved.</p></main>';
+ assert.equal(selectedCurrentWaterRemoval(html,{name:'Decaf Blend',clean}).length,1);
+ assert.equal(selectedCurrentWaterRemoval(html,{name:'Regular Blend',clean}).length,0);
+});
+test('full extractor uses exact visible bullet list and not foreign product content',()=>{
+ const result=extractPublicCoffeeFacts('<html><head><meta property="og:site_name" content="Example Coffee"><meta property="og:title" content="Hill Lot"><meta property="og:type" content="product"></head><body>'+hero+'</body></html>',{source_url});
+ assert.equal(result.ok,true);assert.equal(result.fields.tasting_notes,'tangerine, dried cherry, melon');
+});
