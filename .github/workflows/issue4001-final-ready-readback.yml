@@ -1,0 +1,35 @@
+name: Issue 4001 final live READY publisher readback
+on:
+  push:
+    branches: [transfer/issue4001-v6-media]
+    paths: ['.github/workflows/issue4001-final-ready-readback.yml']
+permissions:
+  contents: read
+  actions: read
+  checks: read
+jobs:
+  read-only-live-parity:
+    if: github.ref == 'refs/heads/transfer/issue4001-v6-media'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: 5e037c562d7c5c146b5872e84464d83ba5983e67
+          fetch-depth: 0
+          persist-credentials: true
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '22'
+      - name: Verify exact live queue, immutable candidate and actual publisher evidence
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = '5e037c562d7c5c146b5872e84464d83ba5983e67'
+          git fetch --no-tags origin development/backend-foundation release/production
+          test "$(git rev-parse refs/remotes/origin/development/backend-foundation)" = 'b2b920a94cc6728975520bdb860407bf84046f28'
+          test "$(git rev-parse 'b2b920a94cc6728975520bdb860407bf84046f28:docs/ai/PREFLIGHT.md')" = 'c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f'
+          test "$(git rev-parse 'b2b920a94cc6728975520bdb860407bf84046f28:docs/RELEASE_QUEUE.json')" = '294bb612cd4213c1f526f8e1949a8dd55565be77'
+          test "$(git rev-parse 'refs/remotes/origin/release-candidates/ready3347-82f58c1675b39ab85404')" = '30949164547eb746dd261bac7c352659e0d4af36'
+          node scripts/release/verify-certified-ready-evidence.mjs 'b2b920a94cc6728975520bdb860407bf84046f28'
