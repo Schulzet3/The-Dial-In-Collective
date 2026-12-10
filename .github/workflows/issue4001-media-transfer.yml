@@ -1,0 +1,33 @@
+name: Issue 4001 approved video blob transfer
+on:
+  push:
+    branches: [transfer/issue4001-v6-media]
+    paths: ['.github/workflows/issue4001-media-transfer.yml']
+permissions:
+  contents: write
+jobs:
+  transfer-exact-video-blob:
+    if: github.ref == 'refs/heads/transfer/issue4001-v6-media'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Fetch approved public media, verify exact bytes and create immutable Git blob only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 1 --max-time 45 --max-filesize 6000000 'https://drive.usercontent.google.com/download?id=1RVbU6ZmpsFF-jb_7GldolRADf10nQJ8O&export=download&confirm=t' -o /tmp/dic-approved.mp4
+          python3 - <<'PY'
+          import hashlib, base64, json
+          from pathlib import Path
+          b=Path('/tmp/dic-approved.mp4').read_bytes()
+          assert len(b)==5189416, 'Unexpected byte count'
+          assert hashlib.sha256(b).hexdigest()=='8fd97805543d28578ee7a0622c46b44fd3242b407745b6776d42dcec5126aec9', 'Unexpected SHA256'
+          assert hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()=='46947bdf1a820644e1593259a21ced9f8bb37e6a', 'Unexpected Git blob'
+          Path('/tmp/dic-blob.json').write_text(json.dumps({'encoding':'base64','content':base64.b64encode(b).decode('ascii')}))
+          PY
+          blob="$(gh api --method POST 'repos/Schulzet3/The-Dial-In-Collective/git/blobs' --input /tmp/dic-blob.json --jq .sha)"
+          test "$blob" = '46947bdf1a820644e1593259a21ced9f8bb37e6a'
+          echo "Verified immutable video blob: $blob"
+          rm -f /tmp/dic-approved.mp4 /tmp/dic-blob.json
