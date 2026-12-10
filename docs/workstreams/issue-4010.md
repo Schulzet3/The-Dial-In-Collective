@@ -30,3 +30,9 @@ DIC_PREFLIGHT_VERIFIED development_sha=182ef5f61b7a5798f006fb637ea76600099fbc15 
 Exact merged PUSH 42f61340d6a1451932360943fefa583bd64f1dbe approval 48607918525/149371922106, validate 48607920692/149371929993, cloud 48607918537/149371921025, mobile-browser 48607918537/149371921724 completed SUCCESS. Three disjoint HIGH Node shards, one lint, one packaged build and import graph, actual Chromium signed-out 390px/1100px guide/V6 before signup, no account/mutation and normal signup/back preserved (browser log 17:45:59 UTC); 82 accessibility assertions and synthetic existing Admin acceptance. SQL exact PR head completed SUCCESS and complete merged tree identical; no duplicate SQL run. Unrelated #33 R171 and selected shared-dependency workflows completed SUCCESS, not #33 certification. No real production or physical-device testing.
 
 All #4008 READY source/certificate and #33 queue records unchanged; main and release/production refs verified unchanged. Next canonical nonpublishing combined source plan; five frozen jobs and actual publisher parity required. No publication or production/provider writes.
+
+## Provisional combined candidate staging anchor — not live READY
+
+DIC_PREFLIGHT_VERIFIED development_sha=62d118f65fd10d7939679581e240b1e7483d4d56 preflight_blob_sha=67e060f5f9542e4d786619ac700182ddc095e6d8
+
+For canonical main read-only isolation, this work-branch-only queue selects the independently certified #4008 and exactly merged/tested #4010. Only #4010 state and blockers differ from live TESTING; #4008 and unrelated #33 records unchanged. This is a provisional candidate selection, not promotion or publication. Require exact canonical tree receipt, five successful candidate jobs and actual publisher prepromotion parity; integrate this actual staging ancestor and new certificate only after evidence.
