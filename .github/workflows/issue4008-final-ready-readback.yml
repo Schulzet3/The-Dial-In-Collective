@@ -28,8 +28,8 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = '81aaa92ae3b2ddc87b16edec0471eec89ff162d7'
           git fetch --no-tags origin development/backend-foundation release/production
-          test "$(git rev-parse refs/remotes/origin/development/backend-foundation)" = '3a05d1f03f504a33ee7297f7927bf77826d11594'
-          test "$(git rev-parse '3a05d1f03f504a33ee7297f7927bf77826d11594:docs/ai/PREFLIGHT.md')" = '67e060f5f9542e4d786619ac700182ddc095e6d8'
-          test "$(git rev-parse '3a05d1f03f504a33ee7297f7927bf77826d11594:docs/RELEASE_QUEUE.json')" = 'a74450bf74a4b560ad9708826f24b2373a4cb279'
+          test "$(git rev-parse refs/remotes/origin/development/backend-foundation)" = '56c043181e6fec28cdd220ea86eb9d773ac9f201'
+          test "$(git rev-parse '56c043181e6fec28cdd220ea86eb9d773ac9f201:docs/ai/PREFLIGHT.md')" = '67e060f5f9542e4d786619ac700182ddc095e6d8'
+          test "$(git rev-parse '56c043181e6fec28cdd220ea86eb9d773ac9f201:docs/RELEASE_QUEUE.json')" = 'a74450bf74a4b560ad9708826f24b2373a4cb279'
           test "$(git rev-parse 'refs/remotes/origin/release-candidates/ready3347-bb6ad02b6911bf708325')" = 'c9aee8feac891e5c221ad9581740f69e19f09c87'
-          node scripts/release/verify-certified-ready-evidence.mjs '3a05d1f03f504a33ee7297f7927bf77826d11594'
+          node scripts/release/verify-certified-ready-evidence.mjs '56c043181e6fec28cdd220ea86eb9d773ac9f201'
