@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {extractPublicCoffeeFacts} from '../src/server/coffee-page-metadata.mjs';
-import {selectedPurchaseHeaderNotes,selectedCoolingCupProfile,selectedTitleMerchant,selectedAllWashedBlend,selectedCurrentWaterRemoval,selectedShortLongProcessConflict,selectedCurrentNumberedCultivar,selectedNumberedReserveNotes,selectedDirectGrower} from '../src/server/coffee-selected-storefront-profile.mjs';
+import {createSelectedStorefrontProseReader,selectedPurchaseHeaderNotes,selectedCoolingCupProfile,selectedTitleMerchant,selectedAllWashedBlend,selectedCurrentWaterRemoval,selectedShortLongProcessConflict,selectedCurrentNumberedCultivar,selectedNumberedReserveNotes,selectedDirectGrower} from '../src/server/coffee-selected-storefront-profile.mjs';
 const clean=(x,n=20000)=>String(x||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim().slice(0,n);
 const name='Hill Lot',source_url='https://example.test/products/hill-lot';
 const hero='<main><div><h1>Hill Lot</h1><a href="/products/hill-lot" class="product__title"><h2 class="h1">Hill Lot</h2></a><div>tangerine • dried cherry • melon</div><div class="wash">Honey Pink Bourbon</div><div class="origin">Colombia</div><h4 class="roasting__date">Upcoming Roast: December 14</h4></div></main>';
@@ -74,4 +74,18 @@ test('numbered cultivar comma clause and growing-effort sentence inside selected
  const grow='<main><h1>Hill Lot</h1><h2>Hill Lot</h2><div>Just seven years ago, the land where this coffee grew was partially abandoned. For the past three years, Tirso Castro has been spearheading the growing effort which resulted in this beautiful coffee. The property is quite large.</div></main>';
  assert.equal(selectedDirectGrower(grow,{name,clean}).value,'Tirso Castro');
  assert.equal(selectedDirectGrower(grow.replace('<h2>Hill Lot','<h2>Customer Reviews'),{name,clean}),null);
+});
+
+// Sharing only a single extraction-local reader preserves source scope and
+// avoids repeated structural scans. New requests must never see old blocks.
+test('storefront prose reader reuses exact markup and cleaner only within one request',()=>{
+ const reader=createSelectedStorefrontProseReader();
+ const html='<main><h1>Hill Lot</h1><p>Fresh profile</p></main>';
+ let calls=0;const counting=(...args)=>{calls++;return clean(...args);};
+ const first=reader(html,counting),afterFirst=calls;
+ assert.ok(afterFirst>0);assert.equal(reader(html,counting),first);assert.equal(calls,afterFirst);
+ const changed=reader(html.replace('Fresh profile','Other profile'),counting);
+ assert.notEqual(changed,first);assert.ok(calls>afterFirst);
+ assert.notEqual(reader(html,clean),first);
+ assert.notEqual(createSelectedStorefrontProseReader()(html,counting),first);
 });

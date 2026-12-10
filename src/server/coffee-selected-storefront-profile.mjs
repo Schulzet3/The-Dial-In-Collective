@@ -6,19 +6,28 @@ import {coffeeIdentityKey} from './coffee-product-identity.mjs';
 const key=coffeeIdentityKey;
 const titleMatches=(a,b)=>!!key(a)&&key(a)===key(b);
 const hasClass=(raw,token)=>String(coffeeHtmlAttributes(raw).class||'').split(/\s+/u).includes(token);
-const exactBlocks=(html,name,clean)=>{
- const blocks=productCoffeeProse(html,clean);
+// One request-local reader: repeated source evidence queries must not reparse
+// the same potentially large selected markup. Never retain data across requests.
+export function createSelectedStorefrontProseReader(){
+ const byCleaner=new Map();
+ return (html,clean)=>{
+  let byMarkup=byCleaner.get(clean);
+  if(!byMarkup){byMarkup=new Map();byCleaner.set(clean,byMarkup);}
+  if(!byMarkup.has(html))byMarkup.set(html,productCoffeeProse(html,clean));
+  return byMarkup.get(html);
+ };
+}
+const exactBlocks=(html,name,clean,readBlocks=productCoffeeProse)=>{
+ const blocks=readBlocks(html,clean);
  const heads=blocks.filter(b=>b.tag==='h1');
  return heads.length&&heads.every(h=>titleMatches(h.text,name))?blocks:[];
 };
 // Exact selected H1, linked duplicate title, adjacent literal bullet profile,
 // processing/origin roles and roast date. Never scan arbitrary hero bullets,
 // another handle, related products or generic navigation.
-export function selectedPurchaseHeaderNotes(html,{name,source_url,clean}={}){
+export function selectedPurchaseHeaderNotes(html,{name,source_url,clean,readBlocks}={}){
  if(typeof html!=='string'||html.length>2_000_000||!name||typeof clean!=='function')return '';
  const page=productMarkup(html);
- const blocks=exactBlocks(page,name,clean);
- if(!blocks.length)return '';
  const pattern=/<h1\b[^<>]{0,1500}>([\s\S]{1,1000}?)<\/h1>\s*<a\b([^<>]{1,1800})>\s*<h2\b[^<>]{0,1200}>([\s\S]{1,1000}?)<\/h2>\s*<\/a>\s*<div\b([^<>]{0,1000})>([^<>]{5,350})<\/div>\s*<div\b([^<>]{1,1200})>([^<>]{1,180})<\/div>\s*<div\b([^<>]{1,1200})>([^<>]{2,180})<\/div>\s*<h4\b([^<>]{1,1200})>([^<>]{3,180})<\/h4>/giu;
  const found=new Map();
  for(const m of page.matchAll(pattern)){
@@ -29,6 +38,7 @@ export function selectedPurchaseHeaderNotes(html,{name,source_url,clean}={}){
    const actual=new URL(source_url),linked=new URL(coffeeHtmlAttributes(m[2]).href,actual);
    if(linked.protocol!=='https:'||linked.host!==actual.host||linked.pathname.replace(/\/+$/,'')!==actual.pathname.replace(/\/+$/,''))continue;
   }catch{continue;}
+  if(!exactBlocks(page,name,clean,readBlocks).length)return '';
   const parts=clean(m[5],350).split(/\s*[•·]\s*/u).filter(Boolean);
   if(parts.length<2||parts.length>6||parts.some(s=>!s||s.length>55||!normalizeExplicitCoffeeTastingNotes(s)))continue;
   const notes=normalizeExplicitCoffeeTastingNotes(parts.join(', '));
@@ -51,9 +61,9 @@ function literalTerms(text){
  }
  return [...values.values()];
 }
-export function selectedCoolingCupProfile(html,{name,clean}={}){
+export function selectedCoolingCupProfile(html,{name,clean,readBlocks}={}){
  if(typeof html!=='string'||html.length>2_000_000||!name||typeof clean!=='function')return null;
- const blocks=exactBlocks(html,name,clean);
+ const blocks=exactBlocks(html,name,clean,readBlocks);
  if(!blocks.length)return null;
  const own=blocks.filter(b=>!b.educational&&/^description$/iu.test(b.section));
  const staged=own.filter(b=>b.tag==='li'&&b.text.length<=550&&/^when\s+(?:hot|warm|cold)\b/iu.test(b.text));
@@ -84,9 +94,8 @@ export function selectedCoolingCupProfile(html,{name,clean}={}){
 // An actual selected page title explicitly names the merchant. Hostname is
 // corroboration, not a source of names. Exact selected H1 and title suffix
 // are mandatory; do not replace arbitrary vendor/producer identities.
-export function selectedTitleMerchant({html,name,source_url,siteName='',current='',notes='',clean}={}){
+export function selectedTitleMerchant({html,name,source_url,siteName='',current='',notes='',clean,readBlocks}={}){
  if(typeof html!=='string'||html.length>2_000_000||!name||typeof clean!=='function')return '';
- if(!exactBlocks(html,name,clean).length)return '';
  const title=clean(html.match(/<title\b[^<>]{0,1800}>([\s\S]{1,500}?)<\/title>/iu)?.[1]||'',500);
  const pieces=title.split(/\s+[-–—|]\s+/u),merchant=pieces.at(-1);
  if(pieces.length<2||!titleMatches(pieces.slice(0,-1).join(' '),name)||!/\b(?:coffee|roasters?|roastery|roasting|caf[eé])(?:\b|$)/iu.test(merchant)||merchant.length>120)return '';
@@ -95,6 +104,7 @@ export function selectedTitleMerchant({html,name,source_url,siteName='',current=
   const full=key(merchant),stem=key(merchant.replace(/\s+(?:coffee|roasters?|roastery|roasting|caf[eé])$/iu,''));
   if(!host.some(p=>p===full||p.length>=5&&p===stem))return '';
  }catch{return '';}
+ if(!exactBlocks(html,name,clean,readBlocks).length)return '';
  if(!current)return merchant;
  // A comma-delimited sensory string is demonstrably not a roaster only
  // when it matches/contains that same selected coffee's direct note list
@@ -106,20 +116,20 @@ export function selectedTitleMerchant({html,name,source_url,siteName='',current=
 // A complete selected blend of washed coffees is not merely a washed
 // component. Do not infer the method from an origin, or overwrite a prior
 // incompatible method. Require grammatical subject of the chosen blend.
-export function selectedAllWashedBlend(html,{name,clean}={}){
+export function selectedAllWashedBlend(html,{name,clean,readBlocks}={}){
  if(!/\b(?:blend|drip)\b/iu.test(name||''))return '';
  const found=new Set();
- for(const b of exactBlocks(html,name,clean)){
+ for(const b of exactBlocks(html,name,clean,readBlocks)){
   if(!['p','li'].includes(b.tag)||b.educational||b.text.length>800||NONCURRENT_COFFEE_PROSE.test(b.text))continue;
   const m=b.text.match(/(?:^|[.!?,]\s+)([^.!?,]{3,100}?)\s+is\s+a\s+(?:harmonious\s+)?blend of washed\s+(?:[\p{L}\p{M}-]+\s+){0,4}coffees\b/iu);
   if(m&&titleMatches(m[1].trim(),name))found.add(m[0].trim());
  }
  return found.size===1?[...found][0]:'';
 }
-export function selectedCurrentWaterRemoval(html,{name,clean}={}){
+export function selectedCurrentWaterRemoval(html,{name,clean,readBlocks}={}){
  if(!/\bdecaf(?:feinated)?\b/iu.test(name||'')||/\b(?:half|partial|semi)[ -]?(?:caf|decaf)\b/iu.test(name))return [];
  const found=new Set();
- for(const b of exactBlocks(html,name,clean)){
+ for(const b of exactBlocks(html,name,clean,readBlocks)){
   if(b.tag!=='p'||b.educational||b.text.length>900||NONCURRENT_COFFEE_PROSE.test(b.text))continue;
   const m=b.text.match(/^(?:This|Our)\s+decaf(?:feinated)?\s+(?:blend|coffee)\b[^.!?]{0,120}[.!?]\s+(Using the (?:chemical-free\s+)?(?:Swiss|Mountain)\s+Water\s*[®™]?\s+Process,\s+(?:\d{1,3}(?:\.\d+)?%\s+of\s+)?(?:the\s+)?caffeine\s+is\s+removed\b[^.!?]{0,160}[.!?]?)/iu);
   if(m)found.add(m[1]);
@@ -131,8 +141,8 @@ export function selectedCurrentWaterRemoval(html,{name,clean}={}){
 // processing methods. Keep both claims for review, not a guessed winner.
 // Only direct "Whole beans from ... [method] [cultivar]" claims qualify;
 // education, blend components, and descriptions of different coffees do not.
-export function selectedShortLongProcessConflict(html,{name,clean}={}){
- const blocks=exactBlocks(html,name,clean);
+export function selectedShortLongProcessConflict(html,{name,clean,readBlocks}={}){
+ const blocks=exactBlocks(html,name,clean,readBlocks);
  const short=new Map(),long=new Map();
  const pattern=/^Whole beans from [^.!?]{2,190}?,\s*(?:a\s+)?(washed|natural|honey)(?:\s+processed)?\s+(?:geisha|gesha|bourbon|chiroso|heirloom|typica|caturra)\b/iu;
  const main=/^Whole beans from [^.!?]{2,190}[.!?]\s*It is a\s+(washed|natural|honey)\s+processed\s+(?:geisha|gesha|bourbon|chiroso|heirloom|typica|caturra)\b/iu;
@@ -152,9 +162,9 @@ export function selectedShortLongProcessConflict(html,{name,clean}={}){
 }
 // A numeric cultivar is a more specific literal current claim than a broad
 // heirloom category, not an inference of cultivar ancestry or a new origin.
-export function selectedCurrentNumberedCultivar(html,{name,clean}={}){
+export function selectedCurrentNumberedCultivar(html,{name,clean,readBlocks}={}){
  const found=new Map();
- for(const b of exactBlocks(html,name,clean)){
+ for(const b of exactBlocks(html,name,clean,readBlocks)){
   if(b.tag!=='p'||b.educational||!/^description$/iu.test(b.section)||b.text.length>900||NONCURRENT_COFFEE_PROSE.test(b.text))continue;
   const m=b.text.match(/^Whole beans from [^.!?]{2,190}[,.!?]\s*It is a\s+(\d{4,6})\s+variety\s+(?:natural|washed|honey)\s+processed\b/iu);
   if(m)found.set(m[1],m[0]);
@@ -164,11 +174,11 @@ export function selectedCurrentNumberedCultivar(html,{name,clean}={}){
 // A roaster can quote a named reserve lot's cup profile; bind the number to
 // the exact selected H1. A different quoted lot or generic educational
 // description cannot supply the tasting list.
-export function selectedNumberedReserveNotes(html,{name,clean}={}){
+export function selectedNumberedReserveNotes(html,{name,clean,readBlocks}={}){
  const title=String(name||'').match(/\breserve\b[^.!?]{0,40}\b(\d{1,3})$/iu);
  if(!title)return null;
  const found=new Map();
- for(const b of exactBlocks(html,name,clean)){
+ for(const b of exactBlocks(html,name,clean,readBlocks)){
   if(b.tag!=='p'||b.educational||!/^description$/iu.test(b.section)||b.text.length>1000)continue;
   const m=b.text.match(/^[A-Z]{1,5}\d{1,3}\s+[–—-]\s+(?:Grand\s+)?Reserve\s+No\.?\s*(\d{1,3})\s+[–—-][^.!?]{5,200}[.!?]\s*The cup opens with notes of\s+([^.!?]{3,160}?),\s*supported by\b/iu);
   if(!m||m[1]!==title[1])continue;
@@ -179,8 +189,8 @@ export function selectedNumberedReserveNotes(html,{name,clean}={}){
 }
 // Exact selected current growing roles, not exporters, unnamed families,
 // farm managers in general or the source's account of a different coffee.
-export function selectedDirectGrower(html,{name,clean}={}){
- const own=exactBlocks(html,name,clean).filter(b=>['p','div','span'].includes(b.tag)&&!b.educational&&b.text.length<=1500&&
+export function selectedDirectGrower(html,{name,clean,readBlocks}={}){
+ const own=exactBlocks(html,name,clean,readBlocks).filter(b=>['p','div','span'].includes(b.tag)&&!b.educational&&b.text.length<=1500&&
    (key(b.section)===key(name)||/^description$/iu.test(b.section)||!b.section));
  const found=new Map(),antecedents=new Map();
  const person="([\\p{Lu}][\\p{L}\\p{M}'’-]{1,40}(?:\\s+[\\p{Lu}][\\p{L}\\p{M}'’-]{1,40}){1,4})";
