@@ -1,0 +1,34 @@
+name: Issue 4001 canonical nonpublishing source receipt
+on:
+  push:
+    branches: [transfer/issue4001-v6-media]
+    paths: ['.github/workflows/issue4001-candidate-receipt.yml']
+permissions:
+  contents: read
+  actions: read
+  checks: read
+jobs:
+  receipt:
+    if: github.ref == 'refs/heads/transfer/issue4001-v6-media'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: 5e037c562d7c5c146b5872e84464d83ba5983e67
+          fetch-depth: 0
+          persist-credentials: true
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '22'
+      - name: Canonical read-only frozen source receipt (no refs or publication)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = '5e037c562d7c5c146b5872e84464d83ba5983e67'
+          git fetch --no-tags origin work/issue4001-v6-certification development/backend-foundation
+          test "$(git rev-parse refs/remotes/origin/work/issue4001-v6-certification)" = 'ab3ac06614900667f2aba40843de14ec07e0ac63'
+          test "$(git rev-parse refs/remotes/origin/development/backend-foundation)" = 'bffc6b2f9f1718d5fa56b81cb38b48eec91a904d'
+          test "$(git rev-parse 'ab3ac06614900667f2aba40843de14ec07e0ac63:docs/ai/PREFLIGHT.md')" = 'c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f'
+          node scripts/release/precertify-ready-source.mjs 'ab3ac06614900667f2aba40843de14ec07e0ac63' --receipt
