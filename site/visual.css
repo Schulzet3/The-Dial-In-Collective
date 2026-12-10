@@ -379,3 +379,19 @@ textarea{line-height:1.5}.form-grid{gap:18px 14px}
 @media(max-width:480px){.onboarding-welcome{padding-top:23px}.onboarding-progress{gap:5px;margin-bottom:26px}.onboarding-step{font-size:11px;gap:5px}.onboarding-step:not(:last-child)::after{width:10px;min-width:5px;margin-left:3px}.onboarding-welcome h2{font-size:28px}.onboarding-video-caption{padding:13px}.onboarding-guide-button{padding:13px}.onboarding-return-note{padding:14px}}
 /* Polite accessible confirmation for programmatically copied Log Shot controls. */
 .recommendation-status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* Issue #4001: owner-approved guide content, native app theme and responsive cards. */
+.help-install,.help-guide-media{padding:15px;border:1px solid var(--line);border-radius:12px;background:var(--surface);margin:0 0 20px}
+.help-install p,.help-guide-media p,.help-trouble{font-size:14px;line-height:1.6}
+.help-kicker{color:var(--accent-text);font-size:12px!important;font-weight:700;margin:0 0 8px}
+.help-platforms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.help-platform{border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
+.help-platform h4{font-size:16px;margin:0 0 4px}
+.help-platform ol,.help-trouble,.help-steps ul{padding-left:20px;font-size:14px;line-height:1.6}
+.help-platform li,.help-trouble li{margin:6px 0}
+.help-steps>li>p+p{margin-top:8px}
+.help-steps .help-approval-note{background:var(--well);border-left:3px solid var(--accent);padding:10px;margin-top:10px}
+.help-ratings{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0}
+.help-ratings th,.help-ratings td{text-align:left;padding:8px 5px;border-bottom:1px solid var(--line)}
+.help-ratings td:last-child{color:var(--green);font-weight:600}
+@media(max-width:480px){.help-platforms{grid-template-columns:1fr}.help-install,.help-guide-media{padding:12px}}

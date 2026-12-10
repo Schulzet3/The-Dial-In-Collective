@@ -69,9 +69,9 @@ test('The source-verified support address is the last troubleshooting contact',(
  assert.ok(section.trim().endsWith('Never include a password or authentication link.'));
 });
 
-test('Owner-accepted deployed guide retains exact release evidence and distinguishes historical storyboard',()=>{
+test('V6 revision retains exact historic release evidence and distinguishes historical storyboard',()=>{
  assert.match(guide,/Historical deployment:.*Release 13.*October 30, 2026.*November 3, 2026/);
- assert.match(guide,/updated signup section is \*\*source-only for Issue #1756\*\* and not yet released/);
+ assert.match(guide,/V6 guide and video revision is \*\*source-only for Issue #4001\*\*/);
  assert.match(register,/COMPLETED \/ DEPLOYED \/ OWNER-ACCEPTED/);
  assert.match(register,/6ae421f5de038d292bd66407/);
  assert.match(register,/Format: APPROVED — written guide \+ accompanying short video/);

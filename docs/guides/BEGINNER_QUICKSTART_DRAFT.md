@@ -4,7 +4,16 @@
 
 New to the app? Follow these **six simple steps** to set up your equipment, save your first espresso shot, and see what to try next.
 
-> **Historical deployment:** The in-app Getting Started guide and captioned first-shot video were published in Release 13 (October 30, 2026); the owner confirmed both on November 3, 2026. This guide's updated signup section is **source-only for Issue #1756** and not yet released. The prior live invitation flow remains until a separately owner-authorized production release. The in-app guide is implemented in `site/cloud/help.js`.
+> **Historical deployment:** The in-app Getting Started guide and captioned first-shot video were published in Release 13 (October 30, 2026); the owner confirmed both on November 3, 2026. The November 10 signup flow is now released. The owner-approved V6 guide and video revision is **source-only for Issue #4001** until a separately authorized publication. The in-app guide is implemented in `site/cloud/help.js`.
+
+## Start here: Add to your Home Screen
+
+Open **app.dialincollective.com** on your phone.
+
+- **iPhone (Safari):** Share (or More → Share) → Add to Home Screen → Open as Web App, if shown → Add.
+- **Android (Chrome):** three-dot menu → Add to home screen → Install (or Create shortcut) → follow the prompts.
+
+Launch the new icon and sign in if prompted. Menu labels may vary; a shortcut may open in the browser. The 2 min 11 sec walkthrough starts with these instructions; the Welcome screen offers the guide and video before your first setup.
 
 ## Start Here: Your First Shot
 
@@ -15,7 +24,7 @@ New to the app? Follow these **six simple steps** to set up your equipment, save
 - After verifying your email, new accounts show **Account Approval Pending** until an administrator approves the request. Choose **Check Approval Status** to refresh your access.
 - **Account Request Declined** means the administrator rejected the signup; the original Auth identity is retained. Contact support if you believe this is a mistake.
 
-Keep your password private. Once released, new registration does not require an invitation code; existing admitted members keep their same accounts and history.
+Keep your password private. New registration does not require an invitation code; existing admitted members keep their same accounts and history.
 
 ### Step 2 — Set up your equipment
 
@@ -27,7 +36,7 @@ Choose **Set Up My Workspace** and enter these required details:
 
 Use the grinder numbers you actually use for espresso, not its full adjustment range. The finest number must be below the coarsest number.
 
-Your **Machine**, **Grinder**, **Burr Set**, and **Basket Model** are under **Equipment Details (Optional)**. Add them if you'd like, then choose **Create Setup**.
+Your **Machine**, **Grinder**, **Burr Set**, and **Basket Model** are under **Equipment Details (Optional)**. Add them if you'd like, then choose **Create Setup**. Open **Settings → Advanced Setup Options** for optional brew temperature tracking, temperature units and slow feeding.
 
 ### Step 3 — Add your coffee
 
@@ -38,7 +47,7 @@ From **Coffees**, select **Add Coffee**.
 3. Review suggested roast, origin, process, tasting notes, and any conflicts against the actual coffee you purchased.
 4. Correct any mistakes, leave uncertain information blank, and select **Add Coffee**.
 
-**Good to know:** Autofill only suggests information; it does not automatically verify the coffee. A **Pending** coffee can still be used for your private shots while its identity is reviewed.
+**Good to know:** New, distinct coffees are automatically approved after duplicate and conflict checks. If the identity needs clarification, the coffee remains **Pending** and you can still log private shots.
 
 ### Step 4 — Pick a starting shot style
 
@@ -124,7 +133,7 @@ The app may show **Synced**, **Offline**, or **Pending**. Open **Cloud Sync Deta
 
 ### Check missing coffee information
 
-Open **Coffee Details**. Don't guess missing or conflicting facts. If the coffee is **Pending**, you may see **Check For A Verified Match**, **Retry Automatic Approval**, or **Retry Official Source Check**. Results depend on the source, and verification isn't guaranteed.
+Open **Coffee Details**. Don't guess missing or conflicting facts. If a coffee remains **Pending** because its identity is unclear, follow the available match or approval prompts. You can keep logging private shots in the meantime.
 
 ## If You Get Stuck
 
@@ -142,6 +151,6 @@ You can operate the taste rating controls without relying on color alone. Notes 
 
 ---
 
-*Delivery: **DEPLOYED and owner live-app accepted**. Published Release 13 (October 30, 2026); the older October 29 source and draft markers were pre-release history. Physical-device, named screen-reader, complete first-shot and direct instrumented HTTP Range checks are not independently certified.*
+*Historical delivery (previous revision): **DEPLOYED and owner live-app accepted**. Published Release 13 (October 30, 2026); the older October 29 source and draft markers were pre-release history. Physical-device, named screen-reader, complete first-shot and direct instrumented HTTP Range checks are not independently certified.*
 
 *Accepted and closed under [Issue #37](https://github.com/Schulzet3/The-Dial-In-Collective/issues/37). [Validation register](ISSUE37_VALIDATION_REGISTER.md) · [Historical video storyboard](ISSUE37_VIDEO_STORYBOARD.md). Any future app-content revision follows the separately authorized release process; this Markdown update does not itself publish app assets.*
