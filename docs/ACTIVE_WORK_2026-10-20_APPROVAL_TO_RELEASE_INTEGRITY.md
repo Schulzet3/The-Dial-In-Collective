@@ -1,3 +1,7 @@
+## December 10 UTC — #4008 nonpublishing READY source certification [skip netlify]
+
+Exact merge f7dc0a0181f7ef5403ca0587b16a9f213e9d3bd3, frozen c9aee8feac891e5c221ad9581740f69e19f09c87, five native candidate jobs SUCCESS and actual unchanged main publisher parity 48572158632 SUCCESS. Exact queue blob a74450bf74a4b560ad9708826f24b2373a4cb279; only #4008 selected; no unready #33 drift. Integrated approval 48573325613/job 149247008143 SUCCESS and final actual live publisher parity 48573440973/job 149247417886 SUCCESS at exact repaired development 56c043181e6fec28cdd220ea86eb9d773ac9f201. Development task complete at READY. No publication or provider change. See [scoped journal](workstreams/issue-4008.md).
+
 ## November 6, 2026 UTC — Issue #33 original603 #524/#80/#551 guarded current selected-source evidence VERIFIED; no parser fix (DEVELOPMENT ONLY) [skip netlify]
 
 Authority: owner Issue #33. Safe nonforce source-only [PR #1030](https://github.com/Schulzet3/The-Dial-In-Collective/pull/1030) at exact merged development `ad97adc3ee946b15584023dbbdd0ca351f318da9`, scoped same-commit journal and isolated source cohort marker. All five PR-head named checks (Node/lint, mobile/browser/cloud, SQL, approval) SUCCESS, and merged approval [42223491223](https://github.com/Schulzet3/The-Dial-In-Collective/actions/runs/42223491223) SUCCESS. Exact merged guarded [official source run 42223491261](https://github.com/Schulzet3/The-Dial-In-Collective/actions/runs/42223491261) job 127911026495 SUCCESS: **#524/#80/#551 all 3 FETCHED, 3 PARSED, 3 Add Coffee and 3 source-review renders**, 0 whole-coffee manual certifications. Independently downloaded artifact 13504687167 (ZIP SHA256 `26d3a0c0bcf6e1318ce19c1a4921ee60a6b6063f99e46d956a1607d85ad4acc4`) and recomputed raw HTML hashes 3/3 matching GitHub runner.
@@ -582,6 +586,6 @@ DIC_PREFLIGHT_VERIFIED development_sha=112f31c48bf341cf2d915f3cf9c3f4267798d528 
 - This commit intentionally retains the entire first-parent development Git tree byte-for-byte for application/runtime/tests/workflows and adds only this documentation journal entry. Second parent links the prior published, CI-tested isolated source 0c320602bc1c979877259a6f34de0aaa61428fe3 into ancestry; it does NOT import its older application tree or deploy.
 - Previous repo-prescribed #28 published ancestry repair 67c748f34ed50a7c7b2382d3734684a99debd26b is precedent. Result remains BATCH_PREPARING; safe candidate isolation, dependencies and five exact candidate CI jobs required before a one-use grant and main request.
 
-## Release controller claim — 2026-12-10T06:15:56.324Z
-- Approved release DIC-20261210-READY3-01 from tested application SHA 30949164547eb746dd261bac7c352659e0d4af36 claimed exactly once against previous release ref daf1ccfd94766fa78facb30aa237e86044bfd2ee. Five GitHub CI checks passed and one-use authorization ledger was written.
+## Release controller claim — 2026-12-10T19:05:58.710Z
+- Approved release DIC-20261210-READY2-01 from tested application SHA 19136ac62de7f4ffadc33252679e7183845e3216 claimed exactly once against previous release ref 573f0d60931b7adbf2c5851cc462925a1de1f12f. Five GitHub CI checks passed and one-use authorization ledger was written.
 - **Not yet a Netlify publication receipt:** independently check READY/current deployed SHA before marking Deployed.

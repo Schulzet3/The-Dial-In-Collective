@@ -1,46 +1,30 @@
 {
   "schema_version": 1,
-  "release_id": "DIC-20261210-READY3-01",
-  "tested_source_sha": "30949164547eb746dd261bac7c352659e0d4af36",
-  "previous_release_head_sha": "daf1ccfd94766fa78facb30aa237e86044bfd2ee",
-  "claimed_at_utc": "2026-12-10T06:15:56.324Z",
+  "release_id": "DIC-20261210-READY2-01",
+  "tested_source_sha": "19136ac62de7f4ffadc33252679e7183845e3216",
+  "previous_release_head_sha": "573f0d60931b7adbf2c5851cc462925a1de1f12f",
+  "claimed_at_utc": "2026-12-10T19:05:58.710Z",
   "status": "GIT_CONNECTED_BUILD_PENDING_NETLIFY_PROVIDER_READBACK",
   "granted_single_publication": true,
   "approved_ready_queue_items": [
     {
-      "id": "DIC-Q-33-eight-roaster-selected-product-extraction",
-      "issue": 33,
-      "title": "Eight roaster selected-product extraction and bounded parser repair: PERC, The Picky Chemist, SEY, Hydrangea, Flower Child, Prodigal, Caffe Lusso, Substance",
-      "merged_source_sha": "3bd1beb7507f389662ce5348e34afbefd03993ca",
+      "id": "DIC-Q-4010-public-setup-guide",
+      "issue": 4010,
+      "title": "Public setup guide and V6 video before account creation",
+      "merged_source_sha": "42f61340d6a1451932360943fefa583bd64f1dbe",
       "scope_paths": [
-        "src/server/coffee-page-metadata.mjs",
-        "src/server/coffee-product-identity.mjs",
-        "src/server/coffee-selected-description-sensory.mjs",
-        "src/server/coffee-selected-storefront-profile.mjs"
+        "site/cloud/main.js"
       ]
     },
     {
-      "id": "DIC-Q-33-middle-state-unlabeled-notes",
-      "issue": 33,
-      "title": "Extract selected coffee's unlabeled tasting list before typed origin/process specifications",
-      "merged_source_sha": "c4b50dbc94f68a9371b1cdf104d4940175172463",
+      "id": "DIC-Q-4008-admin-member-history",
+      "issue": 4008,
+      "title": "Admin account-scoped coffee and shot history",
+      "merged_source_sha": "f7dc0a0181f7ef5403ca0587b16a9f213e9d3bd3",
       "scope_paths": [
-        "src/server/coffee-flavor-evidence.mjs"
-      ]
-    },
-    {
-      "id": "DIC-Q-4001-walkthrough-v6",
-      "issue": 4001,
-      "title": "Approved V6 first-shot walkthrough and Getting Started guide",
-      "merged_source_sha": "bffc6b2f9f1718d5fa56b81cb38b48eec91a904d",
-      "scope_paths": [
-        "site/cloud/help.js",
-        "site/cloud/main.js",
-        "site/visual.css",
-        "site/media/first-shot-walkthrough.mp4",
-        "site/media/first-shot.en.vtt",
-        "site/media/first-shot-transcript.txt",
-        "build_cloud.mjs"
+        "site/admin/main.js",
+        "site/admin/view.js",
+        "supabase/migrations/20261210111301_dic_admin_member_history.sql"
       ]
     }
   ]

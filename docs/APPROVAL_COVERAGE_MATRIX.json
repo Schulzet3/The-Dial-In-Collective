@@ -9,6 +9,7 @@
     "current_owner_accepts_isolated_signed_jwt_for_issues_5_10_20261023",
     "current_owner_admin_account_invite_delete_20261109",
     "current_owner_admin_low_friction_review_20261021",
+    "current_owner_admin_member_history_20261210",
     "current_owner_admin_one_click_resolution_and_dose_warning_20261021",
     "current_owner_admin_records_edit_20261021",
     "current_owner_admin_review_delete_20261023",
@@ -55,6 +56,8 @@
     "current_owner_preparation_community_release_20261018",
     "current_owner_proactive_project_instructions_suggestions_20261022",
     "current_owner_protected_continuity_single_use_release_20261020",
+    "current_owner_public_setup_guide_20261210",
+    "current_owner_publish_success_standard_20261209",
     "current_owner_pwa_freshness_extractor_reliability_release_20261020",
     "current_owner_ready_means_prevalidated_20261118",
     "current_owner_recommendation_display_choice_20261019",
@@ -120,6 +123,44 @@
     "pending_release_field_note": "Schema compatibility name; this record is a consumed HISTORICAL release, not a pending authorization."
   },
   "contracts": [
+    {
+      "id": "repeatable_ready_publish_standard_20261209",
+      "decision_key": "current_owner_publish_success_standard_20261209",
+      "issue": 3667,
+      "scope": "Operational procedure: actual publisher parity before READY, exact CI, frozen owner-authorized single-use release and provider/smoke/backup closeout; no new runtime enforcement or permission.",
+      "implementation": "Documentation aligned with existing publisher, preflight and approval coverage; source/executable CI unchanged.",
+      "device_acceptance": "RETIRED_NOT_REQUIRED; physical-device acceptance is NOT_APPLICABLE to policy documentation; real signed-in production/device acceptance not implied by isolated tests/provider READY.",
+      "assertions": [
+        {
+          "path": "docs/ai/PREFLIGHT.md",
+          "contains": "Mandatory actual publisher parity BEFORE READY"
+        },
+        {
+          "path": "docs/ai/PREFLIGHT.md",
+          "contains": "OPS-REPEATABLE-READY-PUBLISH-STANDARD-20261209"
+        },
+        {
+          "path": "AGENTS.md",
+          "contains": "OPS-REPEATABLE-READY-PUBLISH-STANDARD-20261209"
+        },
+        {
+          "path": "docs/RELEASE_QUEUE_RUNBOOK.md",
+          "contains": "OPS-REPEATABLE-READY-PUBLISH-STANDARD-20261209"
+        },
+        {
+          "path": "docs/MASTER_SPECIFICATION.md",
+          "contains": "OPS-REPEATABLE-READY-PUBLISH-STANDARD-20261209"
+        },
+        {
+          "path": "docs/CHATGPT_PROJECT_INSTRUCTIONS_TO_PASTE_2026-10-20.md",
+          "contains": "Actual read-only main publisher parity BEFORE READY"
+        },
+        {
+          "path": "docs/releases/2026-12-09_READY3_SUCCESS_PLAYBOOK.md",
+          "contains": "READ_ONLY_CERTIFIED_READY_EVIDENCE_SUCCESS"
+        }
+      ]
+    },
     {
       "id": "member_approval_email_and_optin_push_20261112",
       "decision_key": "current_owner_member_approval_email_push_20261112",
@@ -1097,6 +1138,27 @@
         {
           "path": "tests/issue37-in-app-help.test.mjs",
           "contains": "approved V6 guide starts with Web App installation"
+        }
+      ]
+    },
+    {
+      "id": "public_setup_guide_4010",
+      "decision_key": "current_owner_public_setup_guide_20261210",
+      "scope": "Public signed-out guide and approved V6 video before account creation, without Auth changes.",
+      "implementation": "Existing modal and static guide; browser tests at 390px and 1100px.",
+      "device_acceptance": "RETIRED_NOT_REQUIRED; physical-device acceptance optional.",
+      "assertions": [
+        {
+          "path": "site/cloud/main.js",
+          "contains": "!reset&&!signup?button('View Setup Guide &amp; Video','getting-started-guide'"
+        },
+        {
+          "path": "tests/issue37-in-app-help.test.mjs",
+          "contains": "signed-out home offers the existing setup guide before account creation"
+        },
+        {
+          "path": "tests/browser/cloud_owner_qa.py",
+          "contains": "Public 390px and 1100px setup guide and V6 video before signup"
         }
       ]
     }
@@ -2467,5 +2529,21 @@
       ".github/workflows/approval-continuity.yml"
     ],
     "acceptance": "Cheap source/queue/commit preflight catches startup errors before heavy tests; batch one-process parser covers original JS/MJS corpus; compare exact CI timing."
+  },
+  "current_owner_publish_success_standard_20261209": {
+    "status": "Locked procedural standard, no publication",
+    "issue": 3667,
+    "source": "Direct owner December 9 MST request to make verified successful deployment the new standard.",
+    "implementation": "PREFLIGHT §2A, Master Spec/Decision Ledger, AGENTS, runbook and instructions copy; actual publisher parity before READY and live proof at Publish. Documentation contract tested by existing approval.",
+    "evidence": "DIC-20261210-READY3-01: prepromotion 48483272860 and live parity 48485048212 SUCCESS; candidate 30949164547eb746dd261bac7c352659e0d4af36 five SUCCESS jobs; controller 48485867789 SUCCESS; Netlify 6b1a43a16e191273730d705a READY/current; hosted smoke 48486235081 and backup pin 48486235073 SUCCESS; documentation 48487176070 SUCCESS. Historical 68.281s commit-to-published, 20s provider; not SLA.",
+    "preserves": "Five exact-source SUCCESS jobs, one build, owner-only one-use release, read-only postflight, no unready scope/provider writes.",
+    "limits": "Procedural requirement and static documentation guard; not a new runtime gate or universal enforcement."
+  },
+  "current_owner_admin_member_history_20261210": {
+    "status": "Locked, source-certified READY",
+    "issue": 4008,
+    "source": "Owner December 10, 2026: click each user in Admin to see their coffees and shots.",
+    "implementation": "site/admin/main.js, site/admin/view.js, additive exact owner-scoped authenticated administrator RPC; no new note access or writes.",
+    "acceptance": "Exact merged and frozen candidate Node, isolated SQL, signed HTTP and browser regressions SUCCESS; actual main prepromotion publisher parity 48572158632 SUCCESS; Integrated approval 48573325613/job 149247008143 SUCCESS and final actual live publisher parity 48573440973/job 149247417886 SUCCESS at exact repaired development 56c043181e6fec28cdd220ea86eb9d773ac9f201. No publication."
   }
 }

@@ -1,16 +1,15 @@
 {
   "schema_version": 1,
   "kind": "DIC-READY-ONLY-SOURCE-1",
-  "candidate_branch": "release-candidates/ready3347-82f58c1675b39ab85404",
-  "development_source_sha": "ab3ac06614900667f2aba40843de14ec07e0ac63",
-  "published_source_sha": "4e75d40f9e3a1e0472ee6fdae6fd607cbf507126",
+  "candidate_branch": "release-candidates/ready3347-2490a61b463cbd06d06b",
+  "development_source_sha": "9562d614c38c5434ef90673364a86e02b8ab2daf",
+  "published_source_sha": "30949164547eb746dd261bac7c352659e0d4af36",
   "selected_ready_item_ids": [
-    "DIC-Q-33-eight-roaster-selected-product-extraction",
-    "DIC-Q-33-middle-state-unlabeled-notes",
-    "DIC-Q-4001-walkthrough-v6"
+    "DIC-Q-4008-admin-member-history",
+    "DIC-Q-4010-public-setup-guide"
   ],
   "risk_classification": {
-    "tier": "medium",
+    "tier": "high",
     "checks": [
       "approval",
       "validate",
@@ -19,17 +18,14 @@
       "sql"
     ],
     "builds": 1,
-    "not_applicable": [
-      "sql"
-    ]
+    "not_applicable": []
   },
   "restored_to_published_paths": [
     "src/server/coffee-direct-product-prose.mjs",
+    "src/server/coffee-page-metadata.mjs",
     "src/server/coffee-source-facts.mjs"
   ],
-  "pinned_to_ready_paths": [
-    "src/server/coffee-page-metadata.mjs"
-  ],
+  "pinned_to_ready_paths": [],
   "restored_compatible_audit_support_paths": [],
   "restored_unpublished_workflow_paths": [
     ".github/workflows/approval-continuity.yml",
