@@ -1,0 +1,23 @@
+name: DIC three roasters controlled source acceptance
+on:
+  push:
+    branches:
+      - 'audit/issue33-prodigal-lusso-substance-20261209'
+    paths:
+      - 'scripts/audit/issue33-prodigal-lusso-substance-live-probe.mjs'
+      - '.github/workflows/issue33-prodigal-lusso-substance-audit.yml'
+      - 'src/server/**'
+      - 'tests/coffee-issue33-prodigal-lusso-substance.test.mjs'
+permissions:
+  contents: read
+jobs:
+  source-acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Guarded selected current product probe
+        run: node scripts/audit/issue33-prodigal-lusso-substance-live-probe.mjs
