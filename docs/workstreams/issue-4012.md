@@ -22,3 +22,9 @@ Repaired PR head 41c780f97ba542fc35d3788d65a055c25ed71dcc: approval 48626501315/
 Nonforce PR #4013 merge 63ac89be1e057eae0641030eab0358d4112f74c1, entire Git tree 472bfb0047d6956d3bd81354755451c8f01b1580 identical to tested PR head. Exact merged PUSH approval 48628420507/149445408835, validate 48628420229/149445404380, cloud 48628420366/149445404808 and mobile 48628420366/149445405365 SUCCESS; merged Chromium admin_invitation_qa.py and admin_records_qa.py PASS. Reuse exact identical-tree isolated SQL PASS; no duplicate SQL dispatch. No production member or physical-device tests.
 
 Owner requests completion and update. Live queue #4012 remains TESTING; prior release 3d3d29af9de74bb958a3231f54be3e97c64a6e99 / Netlify 6b1af81db060a22a10b0fd53 read back ready; no new provider writes, grants or publication. Remaining: canonical main read-only source plan, exact frozen five jobs, actual publisher prepromotion/live parity and integrated approval. Existing enabled Finish One-Click Approval automation owns continuation; no duplicate job or task. Preserve unrelated #33 and published #4008/#4010.
+
+## Provisional single-item candidate staging anchor (NOT live READY)
+
+DIC_PREFLIGHT_VERIFIED development_sha=1b57e497e915c8656c83fe8301bc42cabe6d1d5c preflight_blob_sha=67e060f5f9542e4d786619ac700182ddc095e6d8
+
+Work-branch-only queue selects independently tested exact #4012 source, after completed repaired and merged CI. Only this row's state/blockers differ from live TESTING; published base and other queue records unchanged. Canonical actual-main read-only source planner, five exact frozen jobs, actual publisher prepromotion and integrated parity required; no grant, publication or provider writes.
