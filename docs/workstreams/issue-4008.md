@@ -8,3 +8,8 @@ DIC_PREFLIGHT_VERIFIED development_sha=f7dc0a0181f7ef5403ca0587b16a9f213e9d3bd3 
 
 ## Exact prepromotion parity, nonpublishing
 Canonical main planner run 48560013235/job 149199489909 SUCCESS. Reconstructed all 426 SHA-based tree deltas, verified exact expected tree 20a76dc0752ba4ec37f7888c8181ba4e4c4a2336; frozen c9aee8feac891e5c221ad9581740f69e19f09c87 (release-candidates/ready3347-bb6ad02b6911bf708325) pushed for native five-job CI, run IDs 48571739113, 48571738993, 48571738964, 48571739193. No successful tests repeated. This branch-only read-only workflow uses the exact unchanged current main publisher gates; verifies live refs, exact provisional queue/source/selected scope, baseline and exclusions and waits for actual exact PUSH jobs. No provider, grant, production, publication, member-data write or main changes. Results pending; live queue remains TESTING.
+
+DIC_PREFLIGHT_VERIFIED development_sha=3a05d1f03f504a33ee7297f7927bf77826d11594 preflight_blob_sha=67e060f5f9542e4d786619ac700182ddc095e6d8
+
+## Final integrated live readback
+Exact prepromotion 48572158632/job 149242815899 SUCCESS; live docs-only nonforce promotion 3a05d1f03f504a33ee7297f7927bf77826d11594 with exact queue blob a74450bf74a4b560ad9708826f24b2373a4cb279 and cert 22a61a6fbf7fd71b4fa2786159073f23e02476c7. All five native candidate jobs SUCCESS. Existing unchanged main verify-certified-ready-evidence.mjs checks actual live development, selection, published source and frozen candidate, no writes. Exact integrated approval 48572804822 pending at creation. No publication, grant, provider or production mutation.
