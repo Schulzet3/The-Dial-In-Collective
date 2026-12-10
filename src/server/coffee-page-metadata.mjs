@@ -3376,10 +3376,10 @@ if(fields.origin&&!conflicts.has('origin')){
   // An explicitly printed Producer/Grower/Farmer still takes precedence.
   const namedReceivingStation=person.length>2&&person.length<=110&&
    ownBlocks.some(b=>{
-    const value=normalized(b.text),name=normalized(person);
-    return value.includes(name+' washing station')||
-      value.includes(name+' processing station')||value.includes(name+' wet mill');
-   })&&ownBlocks.some(b=>
+    const value=keyOf(b.text),name=keyOf(person);
+    return value.includes(name+'washingstation')||
+      value.includes(name+'processingstation')||value.includes(name+'wetmill');
+   })&&productCoffeeProse(canonicalProduct,clean).some(b=>
     /\b(?:small[ -]?holders?|farmers?|growers?)\b/iu.test(b.text)&&
     /\b(?:washing\s+station|processing\s+station|station\s+(?:process|receiv|collect))\b/iu.test(b.text));
   const directProducerCaption=source_facts.some(f=>

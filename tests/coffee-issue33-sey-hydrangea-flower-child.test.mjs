@@ -93,3 +93,15 @@ test('Other coffee named station card never removes this coffee named producer',
  assert.equal(actual.ok,true);
  assert.equal(actual.fields.producer,'Ricardo Velandia');
 });
+
+test('SEY selected washing-station role survives exact-name normalization without substituting other growers',()=>{
+ const url='https://www.seycoffee.com/collections/coffee/products/2026-banko-gotiti-second-selection-ethiopia';
+ const product='Banko Gotiti SECOND SELECTION ETHIOPIAN LANDRACE - WASHED Ethiopia';
+ const story='<p>We selected this coffee from the Banko Gotiti washing station in Gedeb.</p>'+
+  '<h2>ABOUT BANKO GOTITI</h2><p>The washing station processes coffee from 2,000 smallholder farmers; the station is not the farm growing these cherries.</p>'+
+  '<p>In the cup we find nectarine, soft florals, and clementine.</p>';
+ const actual=parse(product,'SEY',story,url);
+ assert.equal(actual.ok,true);
+ assert.equal(actual.fields.producer,undefined);
+ assert.match(actual.fields.tasting_notes||'',/nectarine.*florals.*clementine/i);
+});
