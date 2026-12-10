@@ -2,16 +2,16 @@
   "schema_version": 1,
   "authority": "OPS-AUTONOMOUS-BUILD-TEST-QUEUE-20261022",
   "published_base": {
-    "tested_source_sha": "19136ac62de7f4ffadc33252679e7183845e3216",
-    "release_sha": "3d3d29af9de74bb958a3231f54be3e97c64a6e99",
-    "netlify_deploy_id": "6b1af81db060a22a10b0fd53"
+    "tested_source_sha": "8d9d91c3bfa81ee4c41317bb448561b2a98651c1",
+    "release_sha": "c683ba5da20ee4e69fced59ccea122aa547d7049",
+    "netlify_deploy_id": "6b1b0842b060a22a10b72197"
   },
   "items": [
     {
       "id": "DIC-Q-4012-one-click-signup-approval",
       "issue": 4012,
       "title": "One-click verified signup approval without popup",
-      "state": "READY",
+      "state": "DEPLOYED",
       "merged_source_sha": "63ac89be1e057eae0641030eab0358d4112f74c1",
       "scope_paths": [
         "site/admin/main.js"
@@ -23,7 +23,8 @@
       "tests": [
         "Initial PR security, SQL and cloud-tests SUCCESS; approval/validate/browser blocked by unsorted new owner-key inventory; metadata-only repair pending exact CI.",
         "Repaired PR head 41c780f97ba542fc35d3788d65a055c25ed71dcc: approval 48626501315/149438556646, validate 48626501354/149438556133, SQL 48626501358/149438556024, cloud 48626501306/149438560687 and mobile 48626501306/149438560035 all SUCCESS; source security 48626501412 SUCCESS. Node shards, lint, browser-owned single build and synthetic admin_invitation_qa.py PASS; 101 isolated signed HTTP assertions PASS. Frozen original603 SKIPPED; unrelated #33 R171 live source unavailable at PR, separate from popup scope, passed merged run 48628420322.",
-        "Nonforce PR #4013 merge 63ac89be1e057eae0641030eab0358d4112f74c1, entire Git tree 472bfb0047d6956d3bd81354755451c8f01b1580 identical to tested PR head. Exact merged PUSH approval 48628420507/149445408835, validate 48628420229/149445404380, cloud 48628420366/149445404808 and mobile 48628420366/149445405365 SUCCESS; merged Chromium admin_invitation_qa.py and admin_records_qa.py PASS. Reuse exact identical-tree isolated SQL PASS; no duplicate SQL dispatch. No production member or physical-device tests."
+        "Nonforce PR #4013 merge 63ac89be1e057eae0641030eab0358d4112f74c1, entire Git tree 472bfb0047d6956d3bd81354755451c8f01b1580 identical to tested PR head. Exact merged PUSH approval 48628420507/149445408835, validate 48628420229/149445404380, cloud 48628420366/149445404808 and mobile 48628420366/149445405365 SUCCESS; merged Chromium admin_invitation_qa.py and admin_records_qa.py PASS. Reuse exact identical-tree isolated SQL PASS; no duplicate SQL dispatch. No production member or physical-device tests.",
+        "Owner current Publish: DIC-20261210-READY1-4012-01 consumed exactly once at 20:14:52.349 UTC; production c683ba5da20ee4e69fced59ccea122aa547d7049; frozen candidate 8d9d91c3bfa81ee4c41317bb448561b2a98651c1; Netlify 6b1b0842b060a22a10b72197 READY/current exact SHA, published 2026-12-10T20:15:14.175Z. Request f81e33f55f5e480f01cfd42bc1a77292d96f469f; controller 48637579631 SUCCESS, main acceptance 48637579734 and final observer 48637713884 SUCCESS; all five exact candidate jobs SUCCESS (5411 Node PASS/0 FAIL/6 SKIP, 4 security PASS, lint, one build, Chromium Admin and 101 isolated signed HTTP assertions PASS; targeted cloud lane NOT_APPLICABLE); actual publisher parity 48632002580 SUCCESS. Entire non-doc root tree equals tested candidate; four expected control docs differ. All five provider function digests and aggregate pre/post data counts unchanged; no production member or schema mutation. Main backup pin 1f8d4d0a43abfda0e5f6f872a7f75378985cfdc9 verified, acceptance 48637886757 SUCCESS; read-only hosted smoke 48637886814/job149479109792 SUCCESS: live primary and immutable deploy, manifest HTTP 200 application/manifest+json, signed-out mobile 390x844 and desktop 1440x900 member/login, Admin/assets in four contexts; no credentials or writes. No signed-in production/physical-device test; unrelated #33 source access limitation excluded. One Git-connected build; request to provider 58.151s. No replay, new backup or grant."
       ],
       "ci_runs": [
         48626501315,
@@ -32,12 +33,28 @@
         48626501306,
         48628420507,
         48628420229,
-        48628420366
+        48628420366,
+        48629595356,
+        48629595327,
+        48629595284,
+        48629595197,
+        48632002580,
+        48637579631,
+        48637579734,
+        48637713884,
+        48637886757,
+        48637886814
       ],
       "blockers": [],
       "owner_source": "Owner December 10, 2026 MST: remove the account-approval popup.",
-      "notes": "No Publish. Preserve prior published #4008/#4010 exact source and existing server authorization.",
-      "pr": 4013
+      "notes": "No Publish. Preserve prior published #4008/#4010 exact source and existing server authorization.\nOwner current Publish: DIC-20261210-READY1-4012-01 consumed exactly once at 20:14:52.349 UTC; production c683ba5da20ee4e69fced59ccea122aa547d7049; frozen candidate 8d9d91c3bfa81ee4c41317bb448561b2a98651c1; Netlify 6b1b0842b060a22a10b72197 READY/current exact SHA, published 2026-12-10T20:15:14.175Z. Request f81e33f55f5e480f01cfd42bc1a77292d96f469f; controller 48637579631 SUCCESS, main acceptance 48637579734 and final observer 48637713884 SUCCESS; all five exact candidate jobs SUCCESS (5411 Node PASS/0 FAIL/6 SKIP, 4 security PASS, lint, one build, Chromium Admin and 101 isolated signed HTTP assertions PASS; targeted cloud lane NOT_APPLICABLE); actual publisher parity 48632002580 SUCCESS. Entire non-doc root tree equals tested candidate; four expected control docs differ. All five provider function digests and aggregate pre/post data counts unchanged; no production member or schema mutation. Main backup pin 1f8d4d0a43abfda0e5f6f872a7f75378985cfdc9 verified, acceptance 48637886757 SUCCESS; read-only hosted smoke 48637886814/job149479109792 SUCCESS: live primary and immutable deploy, manifest HTTP 200 application/manifest+json, signed-out mobile 390x844 and desktop 1440x900 member/login, Admin/assets in four contexts; no credentials or writes. No signed-in production/physical-device test; unrelated #33 source access limitation excluded. One Git-connected build; request to provider 58.151s. No replay, new backup or grant.",
+      "pr": 4013,
+      "production_deployed": true,
+      "delivered_release_sha": "c683ba5da20ee4e69fced59ccea122aa547d7049",
+      "delivered_netlify_deploy_id": "6b1b0842b060a22a10b72197",
+      "delivered_release_id": "DIC-20261210-READY1-4012-01",
+      "delivered_tested_source_sha": "8d9d91c3bfa81ee4c41317bb448561b2a98651c1",
+      "updated_at": "2026-12-10T20:15:14.175Z"
     },
     {
       "id": "DIC-Q-4010-public-setup-guide",
@@ -23769,5 +23786,5 @@
     }
   ],
   "publication_policy": "SINGLE_EXPLICIT_OWNER_APPROVED_RELEASE_ONLY",
-  "updated_at": "2026-12-10T19:06:22.570Z"
+  "updated_at": "2026-12-10T20:17:09.780Z"
 }
