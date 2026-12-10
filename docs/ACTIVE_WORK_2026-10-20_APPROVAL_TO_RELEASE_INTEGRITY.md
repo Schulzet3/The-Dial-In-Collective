@@ -581,3 +581,9 @@ DIC_PREFLIGHT_VERIFIED development_sha=112f31c48bf341cf2d915f3cf9c3f4267798d528 
 - Owner's fresh one-command Publish approval covers verified READY queue items, not unfinished source or future releases. See GitHub issue #3342 for live source checks and batch blockers.
 - This commit intentionally retains the entire first-parent development Git tree byte-for-byte for application/runtime/tests/workflows and adds only this documentation journal entry. Second parent links the prior published, CI-tested isolated source 0c320602bc1c979877259a6f34de0aaa61428fe3 into ancestry; it does NOT import its older application tree or deploy.
 - Previous repo-prescribed #28 published ancestry repair 67c748f34ed50a7c7b2382d3734684a99debd26b is precedent. Result remains BATCH_PREPARING; safe candidate isolation, dependencies and five exact candidate CI jobs required before a one-use grant and main request.
+
+## December 9 — consolidated exact-source candidate (nonpublishing)
+
+DIC_PREFLIGHT_VERIFIED development_sha=5062126df639d7e5897c5e4f8c7a6dd7574c0eeb preflight_blob_sha=c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f
+
+- Rebind previously tested candidate aba19b9248b06dfa3998b4b7bda2eefed3d534bd to a single composite eight-roaster item plus unchanged Middle State. Exact runtime, selected test, probe, workflow and unready exclusion bytes preserved; only queue/manifest/journal changes. New exact SHA five required native jobs and actual publisher parity required. Prior publisher 48477995270 HOLD older separate metadata mismatch; no gate exception, production grant or provider write.
