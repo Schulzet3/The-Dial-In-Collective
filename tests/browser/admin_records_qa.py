@@ -49,7 +49,7 @@ window.__data={
   temperature_c:93,notes:'PRIVATE SYNTHETIC NOTE '+(i+1),
   pulled_at:'2026-10-29T00:00:00Z'
  })),
- pending:[],conflicts:[],accounts:[]
+ pending:[],conflicts:[],accounts:[{id:MEMBER,email:'member@synthetic.invalid',enabled:true},{id:id(901),email:'other@synthetic.invalid',enabled:false}]
 };
 window.__sdk={
  auth:{
@@ -63,10 +63,15 @@ window.__sdk={
   if(!window.__allowed)return {data:null,error:{message:'Administrator access revoked',code:'42501'}};
   if(name==='dic_admin_dashboard')return {data:{
    counts:{pending_coffees:0,conflicts:0,verified_coffees:window.__data.approved.length,
-    shot_records:window.__data.shots.length,active_accounts:0,pending_accounts:0,pending_verified_accounts:0,unfinished_account_deletions:0},queue:[],queue_total:0
+    shot_records:window.__data.shots.length,active_accounts:2,pending_accounts:0,pending_verified_accounts:0,unfinished_account_deletions:0},queue:[],queue_total:0
   }};
   if(name==='dic_admin_access_overview')return {data:{members:[],members_total:0,pending_deletions:[]}};
   if(name==='dic_admin_signup_requests')return {data:{items:[],total:0,offset:Number(args?.p_offset||0)}};
+  if(name==='dic_admin_member_history'){
+   const own=args.p_member_id===MEMBER,kind=args.p_kind,owner=args.p_member_id;
+   const all=kind==='coffees'?(own?Array.from({length:51},(_,i)=>({id:id(1000+i),owner_id:owner,coffee_name:'History Coffee '+(i+1),shot_count:0})):[]):(own?[{id:id(101),owner_id:owner,coffee_name:'History Shot',dose_g:18,yield_g:36,time_s:26}]:[]);
+   return {data:{member_id:owner,kind,offset:args.p_offset,total:all.length,items:all.slice(args.p_offset,args.p_offset+args.p_limit)}};
+  }
   if(name==='dic_admin_records'||name==='dic_admin_search_records'){
    const source=window.__data[args.p_kind]||[];
    const term=String(args.p_query||'').toLowerCase();
@@ -215,12 +220,29 @@ with sync_playwright() as p:
     page.set_viewport_size({"width":1280,"height":800})
     page.screenshot(path=str(OUT/"admin_records_page2_desktop.png"),full_page=True)
 
+    # Account drilldown: exact selected identity, independent paging, switch, close.
+    page.locator('details[data-admin-section="accounts"] summary').click()
+    page.get_by_role("button",name="member@synthetic.invalid",exact=True).click()
+    panel=page.locator('#admin-member-history')
+    panel.get_by_text("History Coffee 1",exact=True).wait_for()
+    panel.get_by_text("History Shot",exact=True).wait_for()
+    panel.locator('[data-action="member-history-page"][data-kind="coffees"][data-offset="50"]').click()
+    panel.get_by_text("History Coffee 51",exact=True).wait_for()
+    panel.get_by_text("History Shot",exact=True).wait_for()
+    page.get_by_role("button",name="other@synthetic.invalid",exact=True).click()
+    panel.get_by_text("No saved coffees on this page.",exact=True).wait_for()
+    assert "History Shot" not in panel.inner_text()
+    panel.get_by_role("button",name="Close History").click()
+    panel.wait_for(state="detached")
+    page.get_by_role("button",name="member@synthetic.invalid",exact=True).click()
+    panel.get_by_text("History Shot",exact=True).wait_for()
     # Revoking a live session must remove the private document, not merely disable buttons.
     page.evaluate("window.__allowed=false")
     page.get_by_role("button",name="Refresh",exact=True).click()
     page.get_by_role("heading",name="Admin Access Unavailable").wait_for()
     assert "Updated Fixture Coffee 55" not in page.locator('body').inner_text()
     assert "Amended synthetic private note" not in page.locator('body').inner_text()
+    assert "History Shot" not in page.locator('body').inner_text()
     assert not errors,errors
 
     # Denied at initial admission: never fetch detailed records or invite metadata.

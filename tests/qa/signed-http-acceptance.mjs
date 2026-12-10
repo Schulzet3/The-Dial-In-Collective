@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import {createHmac,randomUUID} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
-import {readFileSync} from 'node:fs';
+import {readFileSync,existsSync} from 'node:fs';
 import {signupApprovalSecurityAcceptance} from './issue1756-signup-approval-acceptance.mjs';
 
 const url=process.env.DIC_CI_HTTP_URL;
@@ -95,6 +95,18 @@ await denied('Ordinary member cannot read administrator dashboard','/rpc/dic_adm
 await denied('Ordinary member cannot read administrator access overview','/rpc/dic_admin_access_overview',tokens.member,{});
 await denied('Forged user_metadata and app_metadata cannot read administrator dashboard','/rpc/dic_admin_dashboard',tokens.forged,{});
 
+if(existsSync('supabase/migrations/20261210111301_dic_admin_member_history.sql')){
+ const args={p_member_id:member,p_kind:'shots',p_offset:0,p_limit:50};
+ for(const who of ['member','forged','disabled','unadmitted'])await denied('Member history denies '+who,'/rpc/dic_admin_member_history',tokens[who],args);
+ await denied('Member history denies anonymous','/rpc/dic_admin_member_history',undefined,args);
+ for(const kind of ['coffees','shots']){
+  const page=await rpc('dic_admin_member_history',tokens.admin,{...args,p_kind:kind});
+  assert.equal(page.status,200);assert.equal(page.data.member_id,member);assert.equal(page.data.kind,kind);
+  assert.ok(page.data.total>0&&page.data.items.length>0);
+  assert.ok(page.data.items.every(row=>row.owner_id===member&&!Object.hasOwn(row,'notes')));
+  pass('Signed current admin reads exact '+kind+' without private notes');
+ }
+}
 // Issue #96: endpoints introduced after the owner's accepted October 20-21
 // two-account checks. Exercise real cryptographic JWTs in disposable PostgREST,
 // never reuse owner credentials or send protected data outside dic_ci.

@@ -153,4 +153,10 @@ if [[ -f supabase/migrations/20261120044500_dic_workspace_inactive_selection_gua
 else
   echo "NOT_APPLICABLE: #509 inactive workspace selection; migration excluded from tested source"
 fi
+if [[ -f supabase/migrations/20261210111301_dic_admin_member_history.sql ]]; then
+  echo "Running admin_member_history"
+  run_sql supabase/tests/admin_member_history.sql
+else
+  echo "NOT_APPLICABLE: #4008 member history; migration excluded from tested source"
+fi
 echo 'PASS: all checked-in migrations and SQL suites, including staged import/setup, cross-account and source-worker authorization and first-style owner isolation regressions; no hosted connection.'
