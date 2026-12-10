@@ -19140,7 +19140,7 @@
       "id": "DIC-Q-33-three-roaster-selected-storefront-extraction",
       "issue": 33,
       "title": "Prodigal, Caffè Lusso and Substance Café selected storefront extraction and bounded parser work",
-      "state": "READY",
+      "state": "TESTING",
       "merged_source_sha": "628f05538009b2b23f1867e5eda63b6b3c6dc3a1",
       "scope_paths": [
         "src/server/coffee-page-metadata.mjs",
@@ -19160,7 +19160,9 @@
         48475529713,
         48475532887
       ],
-      "blockers": [],
+      "blockers": [
+        "Combined publisher 48477995270 HOLD on prior co-owned metadata provenance; consolidated candidate 9c8facc072288323358c32d48f6193e0c609251a pending exact five CI and actual publisher verification."
+      ],
       "notes": "Prospective READY selection ONLY on preparation branch, not live promotion. Same-file dependency on earlier five-roaster frozen source; pin uniquely applies three-roaster original patch and bounded parser edits on top of five-roaster metadata without unrelated original603 hunks. Preserve existing Middle State and five-roaster selected bytes and all unfinished work. No production approval.",
       "production_deployed": false
     }
