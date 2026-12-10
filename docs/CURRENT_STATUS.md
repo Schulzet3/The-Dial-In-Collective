@@ -1,3 +1,7 @@
+## December 10 UTC — V6 walkthrough and guide: certified nonpublishing READY promotion
+
+Owner-approved video overwritten in Drive in place, exact SHA-256 verified, same link and sharing. PR #4006 merged bffc6b2f9f1718d5fa56b81cb38b48eec91a904d; corrected development tests passed. Frozen combined candidate 30949164547eb746dd261bac7c352659e0d4af36 has all five exact native SUCCESS checks and independent prepromotion publisher parity [48483272860](https://github.com/Schulzet3/The-Dial-In-Collective/actions/runs/48483272860) SUCCESS. Queue certification preserves both existing READY items and excludes all unfinished source/test/workflow changes. On integration: 471 DEPLOYED / 3 READY / 2 IN_PROGRESS; production unchanged. New owner Publish required. [Journal](workstreams/issue-4001.md).
+
 ## December 9 — Approved V6 walkthrough and guide (TESTING)
 
 Owner-approved exact video replaced in place on Google Drive; SHA-256 8fd97805543d28578ee7a0622c46b44fd3242b407745b6776d42dcec5126aec9 verified, same link/parent/sharing. Git blob transferred by isolated nonrelease workflow 48481179339 SUCCESS. Source integration for #4001: updated guide, native players with captions off by default, transcript, exact 130.60-second media. CI/frozen candidate pending; not READY or DEPLOYED. Existing READY certifications remain untouched. [Journal](workstreams/issue-4001.md).
