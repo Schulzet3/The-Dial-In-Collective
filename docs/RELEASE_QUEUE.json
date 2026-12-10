@@ -8,6 +8,53 @@
   },
   "items": [
     {
+      "id": "DIC-Q-33-eight-roaster-selected-product-extraction",
+      "issue": 33,
+      "title": "Eight roaster selected-product extraction and bounded parser repair: PERC, The Picky Chemist, SEY, Hydrangea, Flower Child, Prodigal, Caffe Lusso, Substance",
+      "state": "READY",
+      "merged_source_sha": "3bd1beb7507f389662ce5348e34afbefd03993ca",
+      "scope_paths": [
+        "src/server/coffee-page-metadata.mjs",
+        "src/server/coffee-product-identity.mjs",
+        "src/server/coffee-selected-description-sensory.mjs",
+        "src/server/coffee-selected-storefront-profile.mjs"
+      ],
+      "test_scope_paths": [
+        "tests/coffee-issue33-perc-picky.test.mjs",
+        "tests/coffee-issue33-prodigal-lusso-substance.test.mjs",
+        "tests/coffee-issue33-sey-hydrangea-flower-child.test.mjs"
+      ],
+      "owner_source": "Owner Dec 9 requests all eight together; #3347 nonpublishing only. DIC_PREFLIGHT_VERIFIED development_sha=2514db43f6414a2c1f4c9a6b5286eac8a5a42667 preflight_blob_sha=c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f",
+      "tests": [
+        "Prior merged f83ede7c98179500e08888fdebae34e3f5c905df: approval 48474369120, validate 48474371893, cloud/mobile 48474369486 and imported-source regressions 48474369160 SUCCESS; six exact current official SEY/Hydrangea/Flower Child URLs in 48474371763 SUCCESS, SEY receiving station kept review-only.",
+        "Prior isolated PERC/Picky audit 48472716388: 16/16 current listed PERC whole-bean and 7/7 accessible Picky products passed asserted fields; unavailable sold-out Outpost historical product remains source-limited, full audit FAILURE (not PASS).",
+        "Isolated runtime/test bytes require the separate exact frozen candidate certificate; scoped live afterproof and five-job receipt must be independently read back before this provisional row may be promoted.",
+        "Exact isolated source a6a0df13b3834cf320be0f26c550832fc54b6032 run 48475365687 SUCCESS: 13/13 focused tests and 42/42 checked official current products (Prodigal 13, Caffè Lusso 11, Substance 18); selected conflict/missing-source limitations preserved.",
+        "Prospective isolated source pin 628f05538009b2b23f1867e5eda63b6b3c6dc3a1 adds request-local storefront prose reader and cache locality regression to address live integration job 148910855014 HTML-resource test timeout without relaxing existing timeout or assertions. Final frozen candidate CI and exact combined live afterproof required before live promotion.",
+        "Exact combined aba19b9248b06dfa3998b4b7bda2eefed3d534bd 3596/3596 regression tests, lint/build/import graph PASS; 71/71 accessible guarded product pages, 18/18 resource/storefront tests PASS. Same exact runtime, selected tests and guarded probes in composite pin. Source conflict/missing facts qualified, unavailable historical Outpost remains raw audit failure.",
+        "Consolidated source pin 3bd1beb7507f389662ce5348e34afbefd03993ca first-parent exact four runtime, three selected tests and three probes from previously tested candidate; both original row evidence retained in history. New exact-SHA replacement candidate checks and actual publisher parity required before promotion."
+      ],
+      "ci_runs": [
+        48474369120,
+        48474371893,
+        48474369486,
+        48474369160,
+        48474371763,
+        48475365687,
+        48475529773,
+        48475529713,
+        48475532887,
+        48477348111,
+        48477348055,
+        48477347979,
+        48477347950,
+        48477595237
+      ],
+      "blockers": [],
+      "production_deployed": false,
+      "notes": "Prospective consolidated same-file scope, original two records preserved in history; Middle State and unready source owners untouched. No publication."
+    },
+    {
       "id": "DIC-Q-33-middle-state-unlabeled-notes",
       "issue": 33,
       "pr": 3999,
@@ -19102,69 +19149,6 @@
         "Unrelated selected project-team name disagreement, named narrative grower, station ownership/leader conflict source acceptance remains unfinished; original603 independently incomplete."
       ],
       "notes": "Research-only; preserve original603 oracle, prior tests and all unready development bytes. Do not publish this scope as part of the five-roaster fixes."
-    },
-    {
-      "id": "DIC-Q-33-five-roaster-selected-product-extraction",
-      "issue": 33,
-      "pr": 4005,
-      "title": "PERC, The Picky Chemist, SEY, Hydrangea and Flower Child selected-product extraction",
-      "state": "READY",
-      "merged_source_sha": "4fa632f942ff4a27c03dd71fe6143626a52d1e42",
-      "scope_paths": [
-        "src/server/coffee-page-metadata.mjs",
-        "src/server/coffee-product-identity.mjs",
-        "src/server/coffee-selected-description-sensory.mjs"
-      ],
-      "test_scope_paths": [
-        "tests/coffee-issue33-perc-picky.test.mjs",
-        "tests/coffee-issue33-sey-hydrangea-flower-child.test.mjs"
-      ],
-      "owner_source": "Owner December 9 explicitly requests resolve SEY producer error and complete release certification for all five; nonpublishing only. DIC_PREFLIGHT_VERIFIED development_sha=f83ede7c98179500e08888fdebae34e3f5c905df preflight_blob_sha=c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f",
-      "tests": [
-        "Prior merged f83ede7c98179500e08888fdebae34e3f5c905df: approval 48474369120, validate 48474371893, cloud/mobile 48474369486 and imported-source regressions 48474369160 SUCCESS; six exact current official SEY/Hydrangea/Flower Child URLs in 48474371763 SUCCESS, SEY receiving station kept review-only.",
-        "Prior isolated PERC/Picky audit 48472716388: 16/16 current listed PERC whole-bean and 7/7 accessible Picky products passed asserted fields; unavailable sold-out Outpost historical product remains source-limited, full audit FAILURE (not PASS).",
-        "Isolated runtime/test bytes require the separate exact frozen candidate certificate; scoped live afterproof and five-job receipt must be independently read back before this provisional row may be promoted."
-      ],
-      "ci_runs": [
-        48474369120,
-        48474371893,
-        48474369486,
-        48474369160,
-        48474371763
-      ],
-      "blockers": [],
-      "production_deployed": false,
-      "notes": "Prospective frozen selection only until independently exact candidate CI/live source afterproof and READY certificate. Preserve Middle State frozen bytes, pin isolated metadata source, restore unfinished original603 runtime/workflows/tests, no production or grant."
-    },
-    {
-      "id": "DIC-Q-33-three-roaster-selected-storefront-extraction",
-      "issue": 33,
-      "title": "Prodigal, Caffè Lusso and Substance Café selected storefront extraction and bounded parser work",
-      "state": "TESTING",
-      "merged_source_sha": "628f05538009b2b23f1867e5eda63b6b3c6dc3a1",
-      "scope_paths": [
-        "src/server/coffee-page-metadata.mjs",
-        "src/server/coffee-selected-storefront-profile.mjs"
-      ],
-      "test_scope_paths": [
-        "tests/coffee-issue33-prodigal-lusso-substance.test.mjs"
-      ],
-      "owner_source": "Owner December 9 request to get all eight roaster extractor updates READY; nonpublishing #3347 scope. DIC_PREFLIGHT_VERIFIED development_sha=d47563545d58c0f3109a5de0e9b742ee910a067b preflight_blob_sha=c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f",
-      "tests": [
-        "Exact isolated source a6a0df13b3834cf320be0f26c550832fc54b6032 run 48475365687 SUCCESS: 13/13 focused tests and 42/42 checked official current products (Prodigal 13, Caffè Lusso 11, Substance 18); selected conflict/missing-source limitations preserved.",
-        "Prospective isolated source pin 628f05538009b2b23f1867e5eda63b6b3c6dc3a1 adds request-local storefront prose reader and cache locality regression to address live integration job 148910855014 HTML-resource test timeout without relaxing existing timeout or assertions. Final frozen candidate CI and exact combined live afterproof required before live promotion."
-      ],
-      "ci_runs": [
-        48475365687,
-        48475529773,
-        48475529713,
-        48475532887
-      ],
-      "blockers": [
-        "Combined publisher 48477995270 HOLD on prior co-owned metadata provenance; consolidated candidate 9c8facc072288323358c32d48f6193e0c609251a pending exact five CI and actual publisher verification."
-      ],
-      "notes": "Prospective READY selection ONLY on preparation branch, not live promotion. Same-file dependency on earlier five-roaster frozen source; pin uniquely applies three-roaster original patch and bounded parser edits on top of five-roaster metadata without unrelated original603 hunks. Preserve existing Middle State and five-roaster selected bytes and all unfinished work. No production approval.",
-      "production_deployed": false
     }
   ],
   "history": [
@@ -23482,6 +23466,73 @@
       "consolidated_into": "DIC-Q-33-original603-independent-source-review",
       "consolidation_reason": "Exact original R201 anonymous-family normalization hunk is present in published tested 341c4eec and actual release e124071d, metadata blob cdf1b661ad1176bf95e182133190bf9a5a7858cc. No distinct R201 release grant claimed. Exact R201 test 22b50e366468ba58bf757d1c575a77bdc98341df absent from published tree; preserve it, historical selected run 43609303347 SUCCESS and current #299 adjudication under #33. Dev metadata blob 491b42d8db03439ac3f9d61271b3eb542088618d has three unrelated unready insertions (project-team name disagreement, named narrative grower, station ownership/leader conflict). Transfer this file exclusion to parent; never include drift merely because R201 hunk exists.",
       "consolidated_at_utc": "2026-12-04T22:05:00Z"
+    },
+    {
+      "id": "DIC-Q-33-five-roaster-selected-product-extraction",
+      "issue": 33,
+      "pr": 4005,
+      "title": "PERC, The Picky Chemist, SEY, Hydrangea and Flower Child selected-product extraction",
+      "state": "CONSOLIDATED_RESEARCH",
+      "merged_source_sha": "4fa632f942ff4a27c03dd71fe6143626a52d1e42",
+      "scope_paths": [
+        "src/server/coffee-page-metadata.mjs",
+        "src/server/coffee-product-identity.mjs",
+        "src/server/coffee-selected-description-sensory.mjs"
+      ],
+      "test_scope_paths": [
+        "tests/coffee-issue33-perc-picky.test.mjs",
+        "tests/coffee-issue33-sey-hydrangea-flower-child.test.mjs"
+      ],
+      "owner_source": "Owner December 9 explicitly requests resolve SEY producer error and complete release certification for all five; nonpublishing only. DIC_PREFLIGHT_VERIFIED development_sha=f83ede7c98179500e08888fdebae34e3f5c905df preflight_blob_sha=c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f",
+      "tests": [
+        "Prior merged f83ede7c98179500e08888fdebae34e3f5c905df: approval 48474369120, validate 48474371893, cloud/mobile 48474369486 and imported-source regressions 48474369160 SUCCESS; six exact current official SEY/Hydrangea/Flower Child URLs in 48474371763 SUCCESS, SEY receiving station kept review-only.",
+        "Prior isolated PERC/Picky audit 48472716388: 16/16 current listed PERC whole-bean and 7/7 accessible Picky products passed asserted fields; unavailable sold-out Outpost historical product remains source-limited, full audit FAILURE (not PASS).",
+        "Isolated runtime/test bytes require the separate exact frozen candidate certificate; scoped live afterproof and five-job receipt must be independently read back before this provisional row may be promoted."
+      ],
+      "ci_runs": [
+        48474369120,
+        48474371893,
+        48474369486,
+        48474369160,
+        48474371763
+      ],
+      "blockers": [],
+      "production_deployed": false,
+      "notes": "Prospective frozen selection only until independently exact candidate CI/live source afterproof and READY certificate. Preserve Middle State frozen bytes, pin isolated metadata source, restore unfinished original603 runtime/workflows/tests, no production or grant.",
+      "previous_state": "READY",
+      "consolidated_into": "DIC-Q-33-eight-roaster-selected-product-extraction",
+      "consolidation_reason": "Owner requests all eight together. Actual publisher 48477995270 HOLD because separate shared-file metadata differs; consolidate exact tested scope; no release claimed."
+    },
+    {
+      "id": "DIC-Q-33-three-roaster-selected-storefront-extraction",
+      "issue": 33,
+      "title": "Prodigal, Caffè Lusso and Substance Café selected storefront extraction and bounded parser work",
+      "state": "CONSOLIDATED_RESEARCH",
+      "merged_source_sha": "628f05538009b2b23f1867e5eda63b6b3c6dc3a1",
+      "scope_paths": [
+        "src/server/coffee-page-metadata.mjs",
+        "src/server/coffee-selected-storefront-profile.mjs"
+      ],
+      "test_scope_paths": [
+        "tests/coffee-issue33-prodigal-lusso-substance.test.mjs"
+      ],
+      "owner_source": "Owner December 9 request to get all eight roaster extractor updates READY; nonpublishing #3347 scope. DIC_PREFLIGHT_VERIFIED development_sha=d47563545d58c0f3109a5de0e9b742ee910a067b preflight_blob_sha=c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f",
+      "tests": [
+        "Exact isolated source a6a0df13b3834cf320be0f26c550832fc54b6032 run 48475365687 SUCCESS: 13/13 focused tests and 42/42 checked official current products (Prodigal 13, Caffè Lusso 11, Substance 18); selected conflict/missing-source limitations preserved.",
+        "Prospective isolated source pin 628f05538009b2b23f1867e5eda63b6b3c6dc3a1 adds request-local storefront prose reader and cache locality regression to address live integration job 148910855014 HTML-resource test timeout without relaxing existing timeout or assertions. Final frozen candidate CI and exact combined live afterproof required before live promotion."
+      ],
+      "ci_runs": [
+        48475365687,
+        48475529773,
+        48475529713,
+        48475532887
+      ],
+      "blockers": [],
+      "notes": "Prospective READY selection ONLY on preparation branch, not live promotion. Same-file dependency on earlier five-roaster frozen source; pin uniquely applies three-roaster original patch and bounded parser edits on top of five-roaster metadata without unrelated original603 hunks. Preserve existing Middle State and five-roaster selected bytes and all unfinished work. No production approval.",
+      "production_deployed": false,
+      "previous_state": "READY",
+      "consolidated_into": "DIC-Q-33-eight-roaster-selected-product-extraction",
+      "consolidation_reason": "Owner requests all eight together. Actual publisher 48477995270 HOLD because separate shared-file metadata differs; consolidate exact tested scope; no release claimed."
     }
   ],
   "publication_policy": "SINGLE_EXPLICIT_OWNER_APPROVED_RELEASE_ONLY",
