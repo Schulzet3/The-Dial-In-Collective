@@ -7,8 +7,9 @@ import {compactCoffeeProductHtml} from '../../src/server/coffee-product-prep.mjs
 import {extractPublicCoffeeFacts} from '../../src/server/coffee-page-metadata.mjs';
 import {shopifyProductRequest,extractShopifyProduct,mergePublicProductPreview} from '../../src/server/coffee-shopify-ajax.mjs';
 const targets=[["SEY","https://www.seycoffee.com/collections/coffee/products/2026-ricardo-velandia-santa-helena-2nd-harvest-colombia","Ricardo Velandia",["gooseberry","raspberry leaf","plum"]],["SEY","https://www.seycoffee.com/collections/coffee/products/2026-banko-gotiti-second-selection-ethiopia","Banko Gotiti",["nectarine","soft florals","clementine"]],["Hydrangea","https://hydrangea.coffee/products/chiroso-anaerobic-natural-blackmoon-farm-lot-2","Chiroso",["pineapple","strawberry","rose"]],["Hydrangea","https://hydrangea.coffee/products/castillo-lychee-washed-santa-monica-1","Castillo",["lychee","sakura","white chocolate"]],["Flower Child","https://flowerchildcoffee.com/products/las-perlitas-chiroso","Las Perlitas",["huckleberry","sugar cane","poppy"]],["Flower Child","https://flowerchildcoffee.com/products/decaf-el-nevado","El Nevado",["tamarind","brown sugar","almond butter"]]];
-const results=[];
+const results=[],failures=[];
 for(const [roaster,url,identity,notes] of targets){
+ try{
  assert.ok(safeCoffeeUrl(url),'invalid official HTTPS URL: '+url);
  const deadlineAt=Date.now()+15_000;
  let response=await fetchPublicCoffeeHtml(url,{deadlineAt});
@@ -24,6 +25,7 @@ for(const [roaster,url,identity,notes] of targets){
  }
  if(shopifyProductRequest(sourceUrl)){
   const selected=await extractShopifyProduct(sourceUrl,{deadlineAt});
+  if(roaster==='SEY'&&identity==='Banko Gotiti')console.log('[DIC SEY ROLE] '+JSON.stringify([preview,selected].map(x=>({producer:x?.fields?.producer,producer_source:x?.producer_source,review:x?.producer_review_note,source_facts:(x?.source_facts||[]).filter(f=>f.field==='producer'||f.field==='producer_context').slice(0,15)}))));
   preview=mergePublicProductPreview(preview,selected);
  }
  assert.equal(preview?.ok,true,roaster+' official source unavailable/unparsed: '+(response?.reason||preview?.reason||'unknown'));
@@ -45,6 +47,8 @@ for(const [roaster,url,identity,notes] of targets){
   conflicts:preview.conflicts||[]};
  results.push(r);
  console.log('[DIC THREE ROASTERS] '+JSON.stringify(r));
+ }catch(error){failures.push({roaster,url,message:String(error)});console.error('[DIC THREE ROASTERS FAILURE] '+JSON.stringify(failures.at(-1)));}
 }
+assert.equal(failures.length,0,JSON.stringify(failures));
 assert.equal(results.length,6);
 console.log('[DIC THREE ROASTERS] VERIFIED SIX CURRENT SELECTED PUBLIC PRODUCTS; no member data or writes');

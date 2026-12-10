@@ -455,6 +455,19 @@ export function mergePublicProductPreview(base,extra){
    fields[key]=extra.fields[key];conflicts.delete(key);
   }
  }
+ // Preserve negative role evidence across two exact-product representations.
+ // A title-derived station name must not refill a field withheld by the
+ // other source. A literal selected Producer/Grower/Farmer caption wins.
+ const receivingStation=[base,extra].flatMap(part=>(part.source_facts||[]).filter(f=>
+  f.field==='producer_context'&&f.label==='Selected receiving station (review only)'&&
+  f.section!=='Different coffee in the source'&&f.conflicting!==true));
+ const excludedStation=fields.producer&&receivingStation.find(f=>norm(f.value)===norm(fields.producer));
+ const explicitProducer=[base,extra].some(part=>(part.source_facts||[]).some(f=>
+  f.field==='producer'&&/^(?:producer|grower|farmer)$/i.test(String(f.label||'').trim())&&
+  f.section!=='Different coffee in the source'&&f.conflicting!==true&&
+  !/^(?:seo|page_meta|html_meta|archived_metadata|narrative)$/i.test(String(f.source_type||''))&&
+  norm(f.value)===norm(fields.producer)));
+ if(excludedStation&&!explicitProducer){delete fields.producer;producerSource=undefined;}
  for(const key of conflicts)delete fields[key];
  const recipe=enrichEspressoRecipe(base.roaster_recipe,extra.roaster_recipe);
  if(conflictingRecipes(base.roaster_recipe,extra.roaster_recipe))
@@ -498,6 +511,15 @@ export function mergePublicProductPreview(base,extra){
   ...(base.source_facts_truncated||extra.source_facts_truncated||source_facts.truncated?{source_facts_truncated:true}:{}),
   ...(conflicts.size?{conflicts:[...conflicts].sort(),conflict_options}:{}),
   ...(recipe?{roaster_recipe:recipe}:{})};
+ // Keep the selected receiving-station explanation even if only JSON
+ // carried that role, and do not restore the same name in named_producer.
+ if(excludedStation&&!explicitProducer){
+  if(norm(merged.roaster_details?.named_producer)===norm(excludedStation.value))
+   delete merged.roaster_details.named_producer;
+  const roleNote=[base.producer_review_note,extra.producer_review_note].filter(Boolean);
+  merged.producer_review_note=[...new Set(roleNote)].join(' | ').slice(0,1100)||
+   'The selected coffee identifies '+excludedStation.value+' as a receiving washing/processing station serving smallholder farmers, not a named coffee grower. Confirm Producer manually.';
+ }
  mergeCoffeeProcessingClaims(fields,[base,extra]);
  if(!conflicts.size)delete merged.conflicts;
  if(fields.producer&&producerSource==='narrative')merged.producer_source='narrative';

@@ -93,3 +93,31 @@ test('Other coffee named station card never removes this coffee named producer',
  assert.equal(actual.ok,true);
  assert.equal(actual.fields.producer,'Ricardo Velandia');
 });
+
+test('exact selected role negative survives HTML and Shopify JSON merging in either order',()=>{
+ const role={ok:true,fields:{name:'Banko Gotiti',roaster:'SEY'},
+  source_facts:[{field:'producer_context',label:'Selected receiving station (review only)',value:'Banko Gotiti',source_type:'html',section:'Selected station receives coffee from independent smallholder growers, not grower identity',conflicting:false}],
+  producer_review_note:'Selected receiving station serves smallholder farmers.'};
+ const inferred={ok:true,fields:{name:'Banko Gotiti',roaster:'SEY',producer:'Banko Gotiti'},producer_source:'narrative',roaster_details:{named_producer:'Banko Gotiti'}};
+ for(const [base,extra] of [[role,inferred],[inferred,role]]){
+  const merged=mergePublicProductPreview(base,extra);
+  assert.equal(merged.fields.producer,undefined);
+  assert.equal(merged.roaster_details.named_producer,undefined);
+  assert.match(merged.producer_review_note,/station.*smallholder/i);
+  assert.ok(!merged.available.includes('producer'));
+  assert.ok(merged.source_facts.some(f=>f.field==='producer_context'));
+ }
+ const explicit={...inferred,source_facts:[{field:'producer',label:'Producer',value:'Banko Gotiti',source_type:'product_json',section:'Selected product'}]};
+ assert.equal(mergePublicProductPreview(role,explicit).fields.producer,'Banko Gotiti');
+ const different={...inferred,fields:{...inferred.fields,producer:'Named Farm Grower'}};
+ assert.equal(mergePublicProductPreview(role,different).fields.producer,'Named Farm Grower');
+});
+test('SEY source actual selected Shopify product name and station description keep station in review',()=>{
+ const url='https://www.seycoffee.com/collections/coffee/products/2026-banko-gotiti-second-selection-ethiopia';
+ const title='2026 Banko Gotiti; Second Selection - Ethiopia';
+ const description='<p>This is our second selection of the season from the Banko Gotiti washing station in Gedeb. In the cup we find nectarine, soft florals, and clementine.</p><h2>ABOUT BANKO GOTITI</h2><p>Banko Gotiti is a small town in the south of Gedeo, in Kochere, Yirgacheffe. Its washing station processes cherry from around 2,000 smallholder farmers, each working a single-hectare garden plot.</p>';
+ const actual=extractShopifyAjaxData({title,handle:'2026-banko-gotiti-second-selection-ethiopia',description,vendor:'SEY'},shopifyProductRequest(url));
+ assert.equal(actual?.ok,true);
+ assert.equal(actual.fields.producer,undefined);
+ assert.match(actual.producer_review_note||'',/station.*smallholder/i);
+});

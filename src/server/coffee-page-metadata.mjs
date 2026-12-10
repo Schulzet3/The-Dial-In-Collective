@@ -3406,10 +3406,13 @@ if(fields.origin&&!conflicts.has('origin')){
  if(fields.producer&&!conflicts.has('producer')){
   const person=String(fields.producer).trim();
   const ownBlocks=productCoffeeProse(canonicalProduct,clean).filter(b=>!b.educational);
+  // normalized(field,value) normalizes a typed coffee field, not prose.
+  // Fold source role text and the candidate name independently.
+  const roleText=value=>String(value||'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
   const facilityOwner=person.length>2&&person.length<=110&&ownBlocks.some(b=>{
    const m=/\b(?:washing|processing|drying)\s+(?:station|mill)\b[^.!?]{0,180}\b(?:owned|operated|managed)\s+by\s+/iu.exec(b.text);
    if(!m)return false;
-   const tail=normalized(b.text.slice(m.index+m[0].length)),name=normalized(person);
+   const tail=roleText(b.text.slice(m.index+m[0].length)),name=roleText(person);
    return tail===name||tail.startsWith(name+' ');
   });
   // A selected product may be named for the receiving washing station.
@@ -3418,7 +3421,7 @@ if(fields.origin&&!conflicts.has('origin')){
   // An explicitly printed Producer/Grower/Farmer still takes precedence.
   const namedReceivingStation=person.length>2&&person.length<=110&&
    ownBlocks.some(b=>{
-    const value=normalized(b.text),name=normalized(person);
+    const value=roleText(b.text),name=roleText(person);
     return value.includes(name+' washing station')||
       value.includes(name+' processing station')||value.includes(name+' wet mill');
    })&&ownBlocks.some(b=>
@@ -3429,7 +3432,7 @@ if(fields.origin&&!conflicts.has('origin')){
    /^(?:producer|grower|farmer)$/iu.test(String(f.label||'').trim())&&
    keyOf(f.value)===keyOf(person));
   const currentGrowing=ownBlocks.some(b=>{
-   const s=normalized(b.text),name=normalized(person),at=s.indexOf(name);
+   const s=roleText(b.text),name=roleText(person),at=s.indexOf(name);
    return at>=0&&/^(?:\s+(?:grows?|cultivates?|harvests?|farms?|produces?)\s+(?:(?:this|the|selected|our|their)\s+)?(?:coffee|cherries|beans)\b)/iu.test(s.slice(at+name.length));
   });
   if((facilityOwner||namedReceivingStation)&&!directProducerCaption&&!currentGrowing){
