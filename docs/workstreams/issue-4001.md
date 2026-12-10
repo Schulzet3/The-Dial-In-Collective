@@ -7,3 +7,7 @@ Owner: “I like it. Overwrite the video of Google Drive, and get this ready to 
 DIC_PREFLIGHT_VERIFIED development_sha=fccecda3b8a179a3438e5917a94ba7f870969b5f preflight_blob_sha=c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f
 
 PR #4006 initial head 65fcecc1bc55eac5afe2a3d7cba4784041fbef39: approval, cloud UX (including mobile), isolated SQL and additional source/security checks SUCCESS. Validate 48481861121 FAIL: legacy admission wording assertion and retired device acceptance metadata prefix. Correct guide copy to explicitly say administrator's approval and align new coverage row with RETIRED_NOT_REQUIRED policy; no tests or behavior weakened. Retry corrected exact source; original corpus skip not PASS.
+
+DIC_PREFLIGHT_VERIFIED development_sha=bffc6b2f9f1718d5fa56b81cb38b48eec91a904d preflight_blob_sha=c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f
+
+Exact source integration #4006 bffc6b2f9f1718d5fa56b81cb38b48eec91a904d, tree identical to corrected head 53c7d3174c8d756f0610e3d62a7cb237e45fade4. All five required PR jobs SUCCESS (48482328088, 48482327839, 48482327860, 48482327885); original241 external source challenge separately FAIL, 16 offline parser assertions PASS. No scope transfer. This branch provisionally proposes V6 READY only to obtain canonical immutable candidate source receipt, retaining both current READY items unchanged. Live development remains TESTING until exact candidate five checks and publisher parity pass. No publication.
