@@ -1,0 +1,37 @@
+name: Issue 4010 final live certified READY readback
+on:
+  push:
+    branches: [transfer/issue4010-certification]
+    paths: ['.github/workflows/issue4010-final-ready-readback.yml']
+permissions:
+  contents: read
+  actions: read
+  checks: read
+jobs:
+  final-ready-readback:
+    if: github.ref == 'refs/heads/transfer/issue4010-certification'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: 81aaa92ae3b2ddc87b16edec0471eec89ff162d7
+          fetch-depth: 0
+          persist-credentials: true
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '22'
+      - name: Exact integrated approval evidence and actual publisher gates, read only
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = '81aaa92ae3b2ddc87b16edec0471eec89ff162d7'
+          test "$(git rev-parse refs/remotes/origin/main)" = '81aaa92ae3b2ddc87b16edec0471eec89ff162d7'
+          test "$(git rev-parse refs/remotes/origin/development/backend-foundation)" = 'cc5983d77cea02a1c90aa53763a0151d74f6dfd8'
+          test "$(git rev-parse refs/remotes/origin/release/production)" = '573f0d60931b7adbf2c5851cc462925a1de1f12f'
+          test "$(git rev-parse refs/remotes/origin/release-candidates/ready3347-2490a61b463cbd06d06b)" = '19136ac62de7f4ffadc33252679e7183845e3216'
+          test "$(git rev-parse 'cc5983d77cea02a1c90aa53763a0151d74f6dfd8:docs/ai/PREFLIGHT.md')" = '67e060f5f9542e4d786619ac700182ddc095e6d8'
+          test "$(git rev-parse 'cc5983d77cea02a1c90aa53763a0151d74f6dfd8:docs/RELEASE_QUEUE.json')" = '1ca10445a3eb0fce3cd1a74a7ce7722c2f1e9d44'
+          test "$(git rev-parse 'cc5983d77cea02a1c90aa53763a0151d74f6dfd8:docs/READY_BATCH_CERTIFICATION.json')" = 'a0bb75ff2ee2b280a11efa42a09d575313b0ee29'
+          node scripts/release/verify-certified-ready-evidence.mjs 'cc5983d77cea02a1c90aa53763a0151d74f6dfd8'

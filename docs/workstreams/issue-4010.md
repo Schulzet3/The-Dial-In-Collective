@@ -48,3 +48,9 @@ Pinned current main 81aaa92ae3b2ddc87b16edec0471eec89ff162d7; exact staging anch
 DIC_PREFLIGHT_VERIFIED development_sha=62d118f65fd10d7939679581e240b1e7483d4d56 preflight_blob_sha=67e060f5f9542e4d786619ac700182ddc095e6d8
 
 Canonical current-main source receipt 48608698697/149374745756 SUCCESS, reconstructed all 426 deltas by SHA in six batches, exact tree 64578e2e1a9885ede7898df4ba3b30b906a8e6ea. Frozen 19136ac62de7f4ffadc33252679e7183845e3216, sole parent 9562d614c38c5434ef90673364a86e02b8ab2daf, release-candidates/ready3347-2490a61b463cbd06d06b, manifest e004972c8820b5a07676fc0d3a7549614b7c9b8d, queue 1ca10445a3eb0fce3cd1a74a7ce7722c2f1e9d44. Excluded three #33 runtime paths, restored 272 workflows, excluded 149 tests. Only #4008 and #4010 selected. Exact native candidate run IDs 48608950827, 48608950956, 48608950945, 48608951017 in progress, not PASS. Actual current-main publisher gate read-only prepromotion checks both rows, all five exact successful jobs, baseline consumption, source/test/manifest, import/export and untouched excluded paths. No production/provider/grant effects; live #4010 remains TESTING until complete evidence and integrated approval.
+
+## Final integrated live read-only parity invocation
+
+DIC_PREFLIGHT_VERIFIED development_sha=cc5983d77cea02a1c90aa53763a0151d74f6dfd8 preflight_blob_sha=67e060f5f9542e4d786619ac700182ddc095e6d8
+
+Actual staging ancestor and exact candidate queue/certificate integrated together at cc5983d77cea02a1c90aa53763a0151d74f6dfd8. Five exact native jobs SUCCESS, actual prepromotion 48609166920/149376434739 SUCCESS. Current main 81aaa92ae3b2ddc87b16edec0471eec89ff162d7, production 573f0d60931b7adbf2c5851cc462925a1de1f12f, exact queue 1ca10445a3eb0fce3cd1a74a7ce7722c2f1e9d44, certificate a0bb75ff2ee2b280a11efa42a09d575313b0ee29. Invoke unchanged actual main verify-certified-ready-evidence.mjs against integrated source; no release, grant, provider or production effects. Terminal readback pending.
