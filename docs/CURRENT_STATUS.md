@@ -1,3 +1,9 @@
+## December 10 UTC — READY3 production DEPLOYED
+
+Provider verified 6b1a43a16e191273730d705a READY/current, release 573f0d60931b7adbf2c5851cc462925a1de1f12f, frozen 30949164547eb746dd261bac7c352659e0d4af36, unique consumed DIC-20261210-READY3-01; controller 48485867789 SUCCESS and main observers 48485867858 / 48485975423 SUCCESS. Five exact candidate jobs SUCCESS (SQL scope NOT_APPLICABLE); independent actual publisher parity 48483272860 and final live readback 48485048212 SUCCESS. All non-doc tree bytes match; five functions, zero secret scan matches, read-only pre/post data aggregates unchanged. Main backup pin/smoke receipt 81aaa92ae3b2ddc87b16edec0471eec89ff162d7 pushed; exact CI and public smoke outcome pending. No signed-in/device test claim.
+
+**474 DEPLOYED / 0 READY / 2 IN_PROGRESS.** Eight-roaster extractor, Middle State notes and V6 walkthrough/guide published together; original603 research remains excluded. [Release journal](workstreams/release-ready-batch.md).
+
 ## December 10 UTC — V6 walkthrough and guide: certified nonpublishing READY promotion
 
 Owner-approved video overwritten in Drive in place, exact SHA-256 verified, same link and sharing. PR #4006 merged bffc6b2f9f1718d5fa56b81cb38b48eec91a904d; corrected development tests passed. Frozen combined candidate 30949164547eb746dd261bac7c352659e0d4af36 has all five exact native SUCCESS checks and independent prepromotion publisher parity [48483272860](https://github.com/Schulzet3/The-Dial-In-Collective/actions/runs/48483272860) SUCCESS. Queue certification preserves both existing READY items and excludes all unfinished source/test/workflow changes. On integration: 471 DEPLOYED / 3 READY / 2 IN_PROGRESS; production unchanged. New owner Publish required. [Journal](workstreams/issue-4001.md).
