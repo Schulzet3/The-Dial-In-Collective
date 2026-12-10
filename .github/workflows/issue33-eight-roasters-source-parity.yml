@@ -1,0 +1,55 @@
+name: DIC eight-roaster exact publisher source isolation proof
+on:
+  push:
+    branches:
+      - audit/issue33-eight-roasters-source-parity-20261209
+permissions:
+  contents: read
+jobs:
+  source-parity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: 5e037c562d7c5c146b5872e84464d83ba5983e67
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '22'
+      - name: Validate actual frozen tree with full canonical publisher checks and prior exact mixed-test exclusions
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import {execFileSync} from 'node:child_process';
+          import {createHash} from 'node:crypto';
+          import {stageReadyOnlyCandidate,createImmutableGitObjectReader} from './scripts/release/stage-ready-only-candidate.mjs';
+          import {validateReadyOnlyCandidate,assertCandidateRelativeImports,assertCandidateStaticNamedExports} from './scripts/release/ready-only-candidate.mjs';
+          const source='0e1fca2356213e4c374b8bd02b14f858aa8443f4',candidate='aba19b9248b06dfa3998b4b7bda2eefed3d534bd',published='4e75d40f9e3a1e0472ee6fdae6fd607cbf507126',prior='375cdd231f670999f560baa9e65515f77cbf3eea';
+          const branch='release-candidates/ready3347-eight-roasters-20261209';
+          const git=(args,trim=true)=>{const s=execFileSync('git',args,{encoding:'utf8',maxBuffer:12000000});return trim?s.trim():s};
+          const read=(sha,path)=>git(['show',sha+':'+path],false);
+          const changed=(a,b)=>git(['diff','--name-only','--no-renames',a,b]).split(/\r?\n/).filter(Boolean);
+          const objectReader=createImmutableGitObjectReader(sha=>git(['ls-tree','-r','-t','-z','--full-tree',sha],false));
+          const sourceObjectAt=(ref,path)=>objectReader(/^[a-f0-9]{40}$/.test(ref)?ref:git(['rev-parse',ref]),path);
+          const isAncestor=(a,b)=>{try{git(['merge-base','--is-ancestor',a,b]);return true}catch(e){if(e.status===1)return false;throw e}};
+          const queueRaw=read(source,'docs/RELEASE_QUEUE.json'),queue=JSON.parse(queueRaw);
+          const manifest=JSON.parse(read(candidate,'docs/RELEASE_CANDIDATE.json')),priorManifest=JSON.parse(read(prior,'docs/RELEASE_CANDIDATE.json'));
+          const staged=stageReadyOnlyCandidate({developmentSourceSha:source,branch,selectedIds:manifest.selected_ready_item_ids,pinnedReadyPaths:manifest.pinned_to_ready_paths,createLocalRef:false});
+          // Canonical discovery misses some mixed-file unfinished tests; the
+          // canonical validator independently permits only proven unready
+          // additions. Preserve ALL 149 previously certified exclusions.
+          assert.deepEqual(manifest.excluded_unready_test_paths,priorManifest.excluded_unready_test_paths);
+          const extra=manifest.excluded_unready_test_paths.filter(p=>!staged.manifest.excluded_unready_test_paths.includes(p));
+          assert.deepEqual({...manifest,excluded_unready_test_paths:staged.manifest.excluded_unready_test_paths},staged.manifest);
+          assert.deepEqual(changed(staged.candidate_sha,candidate).sort(),[...extra,'docs/RELEASE_CANDIDATE.json','docs/ACTIVE_WORK_2026-10-20_APPROVAL_TO_RELEASE_INTEGRITY.md'].sort());
+          for(const p of extra){assert.equal(sourceObjectAt(published,p),null);assert.equal(sourceObjectAt(prior,p),null);assert.equal(sourceObjectAt(candidate,p),null);assert.ok(sourceObjectAt(source,p));}
+          const result=validateReadyOnlyCandidate(queue,{manifest,publishedSourceSha:published,developmentHead:source,candidateSha:candidate,candidateBranch:branch,actualParents:git(['rev-list','--parents','-n','1',candidate]).split(/\s+/),developmentChangedPaths:changed(published,source),candidateChangedPaths:changed(published,candidate),stagedCommitChangedPaths:changed(source,candidate),developmentDriftPaths:[],liveQueue:queue,queueContentMatches:queueRaw===read(candidate,'docs/RELEASE_QUEUE.json'),sourceObjectAt,isAncestor});
+          assert.equal(result.ready,true);
+          assertCandidateRelativeImports(result.deployable_paths,{readSource:p=>read(candidate,p),hasPath:p=>sourceObjectAt(candidate,p)!==null});
+          assertCandidateStaticNamedExports(result.deployable_paths,{readSource:p=>read(candidate,p),hasPath:p=>sourceObjectAt(candidate,p)!==null});
+          const canonical=v=>Array.isArray(v)?'['+v.map(canonical).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')+'}':JSON.stringify(v);
+          const selectionHash=createHash('sha256').update(canonical({published_base:queue.published_base,selected_ready_records:queue.items.filter(x=>x.state==='READY').sort((a,b)=>a.id.localeCompare(b.id))})).digest('hex');
+          console.log('EXACT_SOURCE_VALIDATED '+JSON.stringify({candidate,tree:git(['rev-parse',candidate+'^{tree}']),extra_prior_exclusions:extra.length,total_exclusions:manifest.excluded_unready_test_paths.length,selected:manifest.selected_ready_item_ids,ready_selection_sha256:selectionHash,deployable:result.deployable_paths}));
+          NODE
