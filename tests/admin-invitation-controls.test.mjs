@@ -84,8 +84,8 @@ test('retired source interfaces are absent and server approval code is present',
 const source=readFileSync(new URL('../site/admin/main.js',import.meta.url),'utf8')
  .replace(/^import .*?;\n/gm,'').replace(/start\(\);\s*$/,'globalThis.started=start();');
 async function flush(){for(let i=0;i<60;i++)await Promise.resolve();}
-function boot(){
- const calls=[],events={},responses=[];
+function boot({confirmResult=true}={}){
+ const calls=[],events={},responses=[],confirmations=[];
  let authChange,role={authenticated:true,admitted:true,admin:true};
  let liveSignups=signups.map(x=>({...x}));
  const root={
@@ -129,10 +129,10 @@ function boot(){
   supabase:{createClient:()=>sdk},CLOUD_CONFIG:{enabled:true},
   secureOrigin(){},applyAppearance(){},readAppearance(){return 'system';},
   renderAdminDashboard,renderAdminDenied,renderAdminDeleteAccountPrompt,e,isAccessDenied,getAdminPushStatus:async()=> 'disabled',
-  confirm:()=>true
+  confirm:message=>{confirmations.push(message);return confirmResult;}
  });
  vm.runInContext(source,context);
- return {root,calls,events,responses,done:context.started,
+ return {root,calls,events,responses,confirmations,done:context.started,
   openAccounts(){events.toggle({target:{matches:sel=>sel==='details[data-admin-section]',open:true,dataset:{adminSection:'accounts'}}});},
   click(action,id){events.click({target:{closest(){return {dataset:{action,id}};}}});},
   signOut(){authChange('SIGNED_OUT',null);},setRole(x){role=x;},
@@ -150,10 +150,28 @@ test('Admin approves only verified signup, rejected users retain identity, and b
  b.click('approve-signup',UNVERIFIED);await flush();
  assert.equal(b.calls.filter(x=>x.name==='dic_admin_review_signup'&&x.args.p_member_id===UNVERIFIED).length,0);
  b.click('reject-signup',UNVERIFIED);await flush();
+ assert.equal(b.confirmations.length,1);
+ assert.match(b.confirmations[0],/^Reject /);
  assert.equal(b.calls.filter(x=>x.name==='dic_admin_review_signup').length,2);
  assert.equal(b.pending.length,0);
  assert.match(b.root.innerHTML,/No pending account requests/);
  assert.doesNotMatch(b.root.innerHTML,/Invitation Code/);
+});
+test('verified approval needs no confirmation; rapid repeat and unverified clicks cannot approve again',async()=>{
+ const b=boot({confirmResult:false});await b.done;
+ b.click('approve-signup',PENDING);b.click('approve-signup',PENDING);await flush();
+ b.click('approve-signup',PENDING);b.click('approve-signup',UNVERIFIED);await flush();
+ assert.deepEqual(b.confirmations,[]);
+ assert.equal(b.calls.filter(x=>x.name==='dic_admin_review_signup').length,1);
+ assert.equal(b.pending.length,1);
+ b.click('reject-signup',UNVERIFIED);await flush();
+ assert.equal(b.confirmations.length,1);
+ assert.match(b.confirmations[0],/^Reject /);
+ assert.equal(b.calls.filter(x=>x.name==='dic_admin_review_signup').length,1);
+ assert.equal(b.pending.length,1);
+ b.openAccounts();await flush();b.click('remove-member',MEMBER);await flush();
+ assert.equal(b.confirmations.length,2);
+ assert.equal(b.calls.filter(x=>x.name==='dic_admin_set_member_access').length,0);
 });
 test('existing members can still be removed and restored; stale signed-out Admin data is redacted',async()=>{
  const b=boot();await b.done;b.openAccounts();await flush();

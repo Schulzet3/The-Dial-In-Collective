@@ -69,7 +69,9 @@ async rpc(name,args){
  throw Error('Unexpected RPC '+name);
 }};
 window.supabase={createClient(){return window.__sdk;}};
-window.confirm=()=>true;
+window.__confirmations=[];
+window.__confirmResult=false;
+window.confirm=message=>{window.__confirmations.push(message);return window.__confirmResult;};
 """
 with sync_playwright() as p:
  browser=p.chromium.launch(executable_path=shutil.which("chromium") or shutil.which("chromium-browser") or None,headless=True,args=["--no-sandbox"])
@@ -94,6 +96,13 @@ with sync_playwright() as p:
  page.locator('[data-action="approve-signup"][data-id="30000000-0000-4000-8000-000000000001"]').click()
  page.wait_for_function("window.__pending.length===1")
  assert page.evaluate("window.__calls.some(x=>x.name==='dic_admin_review_signup'&&x.args.p_action==='approve')")
+ assert page.evaluate("window.__confirmations.length")==0
+ page.locator('[data-action="reject-signup"][data-id="30000000-0000-4000-8000-000000000002"]').click()
+ assert page.evaluate("window.__confirmations.length")==1
+ assert page.evaluate("window.__confirmations[0].startsWith('Reject ')")
+ assert page.evaluate("window.__pending.length")==1
+ assert page.evaluate("window.__calls.filter(x=>x.name==='dic_admin_review_signup').length")==1
+ page.evaluate("window.__confirmResult=true")
  page.locator('[data-action="reject-signup"][data-id="30000000-0000-4000-8000-000000000002"]').click()
  page.wait_for_function("window.__pending.length===0")
  assert page.get_by_text("No pending account requests.").count()==1

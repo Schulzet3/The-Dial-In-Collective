@@ -449,7 +449,7 @@ async function start(){
      const row=signupRequests?.items?.find(item=>item.id===id);
      if(!row||row.review_state!=='pending'){actionMessage('Refresh this account request before reviewing.');return;}
      if(decision==='approve'&&!row.email_verified){actionMessage('The account must verify email first.');return;}
-     if(!globalThis.confirm?.((decision==='approve'?'Approve ':'Reject ')+row.email+'? This controls app access without deleting the Auth account.'))return;
+     if(decision==='reject'&&!globalThis.confirm?.('Reject '+row.email+'? This controls app access without deleting the Auth account.'))return;
      guarded(async()=>{
       const result=await adminRpc('dic_admin_review_signup',{p_member_id:id,p_action:decision,p_expected_state:'pending'});
       if(!result?.ok)throw new Error(result?.code==='stale_review'?'The request changed; refresh.':'Review rejected; refresh and retry.');

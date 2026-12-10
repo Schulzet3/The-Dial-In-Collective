@@ -1,3 +1,9 @@
+## December 10, 2026 — Owner-Locked one-click signup approval (#4012)
+
+**ADMIN-ONE-CLICK-SIGNUP-APPROVAL-20261210 (Locked; development only).** Owner December 10, 2026 MST: remove the account-approval popup. One intentional Approve click for an email-verified pending signup immediately invokes the existing server-authorized exact-member review RPC with expected pending state, without a browser confirmation. Rejection still requires confirmation, remove/restore access and deletion protections unchanged. Preserve existing Auth, admission checks, pending-state concurrency, audit and notification behavior, member history, notes, Community and offline data. No publication authorization.
+
+---
+
 ## December 10, 2026 — Owner-Locked Admin member history (#4008)
 
 **ADMIN-MEMBER-HISTORY-20261210 (Locked).** An admitted administrator can select an exact member UUID in the Accounts list to view their own saved coffees (including shared canonical coffees and zero-shot library entries) and logged shots, with separate bounded pages, counts, shot measurements and ratings. Include admitted removed-access accounts whose history is retained. Read-only, no new private note access, no Auth or approval changes, no other member's records in selected history, no Community or offline change. Existing separately authorized Admin record editing/notes remain unchanged. Development and nonpublishing READY preparation only; no production approval.
