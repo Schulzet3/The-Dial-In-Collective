@@ -1,0 +1,67 @@
+name: DIC eight-roaster consolidated prepromotion evidence
+on:
+  push:
+    branches:
+      - audit/issue33-eight-roasters-consolidated-prepromotion-20261209
+permissions:
+  contents: read
+  actions: read
+  checks: read
+jobs:
+  exact-prepromotion:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: 5e037c562d7c5c146b5872e84464d83ba5983e67
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '22'
+      - name: Check immutable prospective source and unchanged candidate bytes, actual CI and publisher evidence
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import {execFileSync} from 'node:child_process';
+          import {createHash} from 'node:crypto';
+          import {validateReadyOnlyCandidate,assertCandidateRelativeImports,assertCandidateStaticNamedExports} from './scripts/release/ready-only-candidate.mjs';
+          import {verifyReadyItems,githubReleaseReaders,localReadyGitReaders,certifiedFrozenCandidateRuns} from './scripts/release/ready-evidence-gate.mjs';
+          const candidate='9c8facc072288323358c32d48f6193e0c609251a',prior='aba19b9248b06dfa3998b4b7bda2eefed3d534bd',anchor='5062126df639d7e5897c5e4f8c7a6dd7574c0eeb',live='4cc872749e78e7245ec4182fac8d55ea09d16914',branch='release-candidates/ready3347-eight-roasters-consolidated-20261209',runs=[48478430721,48478430842,48478430901,48478430855];
+          const git=(args)=>execFileSync('git',args,{encoding:'utf8',maxBuffer:12000000}).trim();
+          const read=(sha,path)=>execFileSync('git',['show',sha+':'+path],{encoding:'utf8',maxBuffer:12000000});
+          const paths=(a,b)=>git(['diff','--name-only','--no-renames',a,b]).split(/\r?\n/).filter(Boolean);
+          const isAncestor=(a,b)=>{try{git(['merge-base','--is-ancestor',a,b]);return true}catch(e){if(e.status===1)return false;throw e}};
+          const {sourceObjectAt,mergeChangedPaths}=localReadyGitReaders();
+          assert.equal(git(['rev-parse','refs/remotes/origin/development/backend-foundation']),live);
+          assert.equal(git(['rev-parse','refs/remotes/origin/'+branch]),candidate);
+          assert.equal(paths(prior,candidate).filter(p=>!p.startsWith('docs/')).length,0);
+          const raw=read(candidate,'docs/RELEASE_QUEUE.json'),q=JSON.parse(raw),manifest=JSON.parse(read(candidate,'docs/RELEASE_CANDIDATE.json')),pub=q.published_base.tested_source_sha;
+          assert.equal(git(['rev-parse','refs/remotes/origin/release/production']),q.published_base.release_sha);
+          assert.equal(read(anchor,'docs/RELEASE_QUEUE.json'),raw);
+          assert.equal(manifest.development_source_sha,anchor);
+          const gate=validateReadyOnlyCandidate(q,{manifest,publishedSourceSha:pub,developmentHead:anchor,candidateSha:candidate,candidateBranch:branch,actualParents:git(['rev-list','--parents','-n','1',candidate]).split(/\s+/),developmentChangedPaths:paths(pub,anchor),candidateChangedPaths:paths(pub,candidate),stagedCommitChangedPaths:paths(anchor,candidate),developmentDriftPaths:[],queueContentMatches:true,liveQueue:q,sourceObjectAt,isAncestor});
+          assert.equal(gate.ready,true);
+          assertCandidateRelativeImports(gate.deployable_paths,{readSource:p=>read(candidate,p),hasPath:p=>sourceObjectAt(candidate,p)!==null});
+          assertCandidateStaticNamedExports(gate.deployable_paths,{readSource:p=>read(candidate,p),hasPath:p=>sourceObjectAt(candidate,p)!==null});
+          const readers=await githubReleaseReaders(process.env.GITHUB_TOKEN);
+          // Read only the existing candidate jobs; no reruns or builds.
+          for(let i=0;i<35;i++){
+           const observed=await Promise.all(runs.map(readers.loadRun));
+           assert.ok(observed.every(x=>x.head_sha===candidate&&x.head_branch===branch&&x.event==='push'));
+           if(observed.some(x=>x.status==='completed'&&x.conclusion!=='success'))throw Error('Candidate native CI failure '+JSON.stringify(observed.map(x=>[x.id,x.status,x.conclusion])));
+           if(observed.every(x=>x.status==='completed'&&x.conclusion==='success'))break;
+           if(i===34)throw Error('Native candidate jobs still pending');
+           await new Promise(r=>setTimeout(r,8000));
+          }
+          const report=await verifyReadyItems({queue:q,items:q.items.filter(x=>x.state==='READY'),...readers,sourceObjectAt,mergeChangedPaths,currentSourceSha:live,publishedSourceSha:pub,candidateSha:candidate,candidateChangedPaths:paths(pub,candidate),allowedPinnedPaths:gate.pinned_ready_paths||[],frozenCandidateRunIds:runs,frozenCandidateBranch:branch,isAncestor});
+          assert.equal(report.ready,true,report.errors.join('; '));
+          assert.equal(report.verified.length,2);
+          const canonical=v=>Array.isArray(v)?'['+v.map(canonical).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')+'}':JSON.stringify(v);
+          const cert={schema_version:1,kind:'DIC-PREVALIDATED-READY-BATCH-1',candidate_branch:branch,candidate_sha:candidate,run_ids:runs,ready_selection_sha256:createHash('sha256').update(canonical({published_base:q.published_base,selected_ready_records:q.items.filter(x=>x.state==='READY').sort((a,b)=>a.id.localeCompare(b.id))})).digest('hex')};
+          assert.deepEqual(certifiedFrozenCandidateRuns({queue:q,certificate:cert,candidateSha:candidate,candidateBranch:branch}),runs);
+          console.log('CONSOLIDATED_PREPROMOTION_PASS '+JSON.stringify({certificate:cert,verified:report.verified.map(x=>x.id),runtime:gate.deployable_paths}));
+          NODE
