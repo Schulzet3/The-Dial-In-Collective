@@ -68,6 +68,9 @@ function roasterStem(value){
 export function preferredCoffeeRoasterName(current,candidate,{preferCandidate=false,corroborated=false}={}){
  if(typeof current!=='string'||typeof candidate!=='string'||current.length>200||candidate.length>200)return current;
  const first=coffeeIdentityText(current),second=coffeeIdentityText(candidate);
+ // A concatenated URL is not a public-facing business identity.
+ if(/https?:\/\//i.test(first)&&!/https?:\/\//i.test(second)&&second)return second;
+ if(/https?:\/\//i.test(second))return first;
  const a=coffeeIdentityKey(first),b=coffeeIdentityKey(second);
  if(!a||!b)return current;
  if(a===b)return preferCandidate?second:first;

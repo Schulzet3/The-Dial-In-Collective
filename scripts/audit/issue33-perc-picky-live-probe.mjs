@@ -29,7 +29,8 @@ const targets=[
     "url": "https://perccoffee.com/products/sumatra-kerinci-valley-adv-natural?variant=67979683070266",
     "name": "Sumatra Kerinci Valley",
     "notes": [
-      "berry jam",
+      "strawberry",
+      "blackberry",
       "cantaloupe"
     ]
   },
@@ -38,8 +39,10 @@ const targets=[
     "url": "https://perccoffee.com/products/colombia-andres-martinez-chamomile?variant=68018045452602",
     "name": "Colombia Andres Martinez Chamomile",
     "notes": [
-      "apple blossom",
-      "horchata"
+      "floral",
+      "cinnamon",
+      "pistachio",
+      "panela"
     ]
   },
   {
@@ -75,7 +78,7 @@ const targets=[
     "name": "Colombia Young Producers",
     "notes": [
       "pink starburst",
-      "frosting"
+      "cake icing"
     ]
   },
   {
@@ -83,8 +86,8 @@ const targets=[
     "url": "https://perccoffee.com/products/colombia-diego-bermudez-castillo-m-03?variant=51260736569658",
     "name": "Colombia Diego Bermudez Castillo M-03",
     "notes": [
-      "spice cake",
-      "honey"
+      "cinnamon roll",
+      "spice cake"
     ]
   },
   {
@@ -92,7 +95,7 @@ const targets=[
     "url": "https://perccoffee.com/products/decaf-colombia-nestor-lasso-ombligon?variant=53290094854458",
     "name": "Decaf Colombia Nestor Lasso Ombligon",
     "notes": [
-      "raisinete",
+      "raisinette",
       "pineapple"
     ]
   },
@@ -110,8 +113,8 @@ const targets=[
     "url": "https://perccoffee.com/products/perc-up?variant=44057097503034",
     "name": "PERC UP",
     "notes": [
-      "baking spices",
-      "toffee"
+      "sweet orange",
+      "brown sugar"
     ]
   },
   {
@@ -119,8 +122,9 @@ const targets=[
     "url": "https://perccoffee.com/products/decaf?variant=44057029869882",
     "name": "Decaf Colombia Huila",
     "notes": [
-      "graham cracker",
-      "cashew"
+      "vanilla",
+      "toffee",
+      "chocolate"
     ]
   },
   {
@@ -128,7 +132,9 @@ const targets=[
     "url": "https://perccoffee.com/products/brazil?variant=44056980554042",
     "name": "Brazil Legender",
     "notes": [
-      "almond butter",
+      "brown sugar",
+      "caramel",
+      "cashew",
       "cocoa"
     ]
   },
@@ -136,10 +142,8 @@ const targets=[
     "roaster": "PERC",
     "url": "https://perccoffee.com/products/darrrk?variant=46999400251706",
     "name": "DARRRK",
-    "notes": [
-      "heavy",
-      "sweet"
-    ]
+    "notes": [],
+    "roast": "Dark"
   },
   {
     "roaster": "PERC",
@@ -152,7 +156,7 @@ const targets=[
   },
   {
     "roaster": "PERC",
-    "url": "https://perccoffee.com/products/outpost-coffee?variant=53562434683194",
+    "url": "https://perccoffee.com/products/outpost-coffee",
     "name": "Outpost Coffee",
     "notes": [
       "graham cracker",
@@ -267,12 +271,15 @@ async function probe(t){
    const fields=preview.fields||{};
    if(!norm(fields.name).includes(norm(t.name)))errors.push('selected identity mismatch: '+fields.name);
    for(const note of t.notes)if(!norm(fields.tasting_notes).includes(norm(note)))errors.push('missing printed note: '+note);
+   if(t.roaster==='The Picky Chemist'&&norm(fields.roaster)!==norm(t.roaster))errors.push('roaster misattributed: '+fields.roaster);
+   if(t.roaster==='PERC'&&!/^perc(?: coffee| webstore)?$/i.test(fields.roaster||''))errors.push('roaster misattributed: '+fields.roaster);
+   if(t.roast&&norm(fields.roast_level)!==norm(t.roast))errors.push('explicit roast mismatch: '+fields.roast_level);
    if(t.producer&&!norm(fields.producer).includes(norm(t.producer)))errors.push('printed producer mismatch');
    if(t.process&&!norm(fields.process).includes(norm(t.process)))errors.push('printed process mismatch');
    if(/decaf/i.test(t.name)&&/^(ethyl acetate|sugarcane|swiss water|water process)$/i.test(fields.process||''))errors.push('decaf method misclassified as green processing');
   }
  }catch(error){errors.push(String(error));}
- return {roaster:t.roaster,url:t.url,sourceUrl,expected:t,fields:preview?.fields||{},conflicts:preview?.conflicts||[],roaster_details:preview?.roaster_details||null,html_sha256:response?.ok?createHash('sha256').update(response.html).digest('hex'):null,errors};
+ return {roaster:t.roaster,url:t.url,sourceUrl,expected:t,fields:preview?.fields||{},conflicts:preview?.conflicts||[],roaster_details:preview?.roaster_details||null,profile_source_facts:(preview?.source_facts||[]).filter(f=>f.field==='tasting_notes').slice(0,10),html_sha256:response?.ok?createHash('sha256').update(response.html).digest('hex'):null,errors};
 }
 const results=[];
 for(let i=0;i<targets.length;i+=3){

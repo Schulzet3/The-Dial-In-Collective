@@ -20,5 +20,8 @@ jobs:
       - uses: actions/setup-node@v7.1.0
         with:
           node-version: '22'
+      - name: Focused literal-profile and attribution regression tests
+        run: node --test tests/coffee-issue33-perc-picky.test.mjs
       - name: Run all current whole-bean selected official pages
+        if: always() && !cancelled()
         run: node scripts/audit/issue33-perc-picky-live-probe.mjs
