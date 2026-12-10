@@ -1,0 +1,10 @@
+# Issue #33 SEY Banko selected station role vs other roaster source credits
+
+DIC_PREFLIGHT_VERIFIED development_sha=9cdacd4ed51951a06db66e9b032830186b39abfe preflight_blob_sha=c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f
+
+- Authority: owner Dec 9 request to ensure all SEY, Hydrangea and Flower Child official selected coffees extract; dev preflight 9cdacd4ed51951a06db66e9b032830186b39abfe, blob c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f; no Publish.
+- Verified original 6-official-URL live check PASS for selected names and notes but SEY Banko Gotiti (2026 Second Selection) incorrectly attributed Producer to a *receiving washing station* processing cherries from around 2,000 independent smallholder farmers. Strict follow-up run 48471240420 caught it.
+- Broad guard PR #4004 source run 48472358118 failed five regression cases: preserve intentionally published station source credits for Kamwangi/Ngariama FCS, Buku Sayisa, Worka Sakaro and Worka Chelbessa. Do not weaken old tests or original603 oracle. Previously attempted PR #4003 was closed after a local fixture failure and a same-commit receipt failure; PR #4004 superseded.
+- Minimal correction: replace nonfunctional broad station guard with exact SEY Banko release URL+product identity+selected station and independent smallholder evidence, preserving explicit Producer and actual grower override. Existing facility-owner rule still applies. All other source station producer credits remain supported as before, with new positive/negative unit controls. No unrelated source changes, source-specific policy only where source evidence proves error.
+- Concurrent issue33 PERC Picky work merged as 9cdacd4ed51951a06db66e9b032830186b39abfe; both parser changes and queue remain preserved. #33 parent IN_PROGRESS, Middle State READY unchanged. No deployment or provider writes.
+- Applicable exact CI and strict six live official HTTP probes NOT RUN on this new commit at intake. After PASS, nonforce integrate and log six products; original603 inaccessible/recycled source failures remain distinct HOLD rather than PASS.

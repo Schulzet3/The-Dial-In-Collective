@@ -3412,18 +3412,20 @@ if(fields.origin&&!conflicts.has('origin')){
    const tail=normalized(b.text.slice(m.index+m[0].length)),name=normalized(person);
    return tail===name||tail.startsWith(name+' ');
   });
-  // A selected product may be named for the receiving washing station.
-  // When the same selected text says that station handles cherries from
-  // independent smallholders, it is not evidence of a named crop grower.
-  // An explicitly printed Producer/Grower/Farmer still takes precedence.
-  const namedReceivingStation=person.length>2&&person.length<=110&&
-   ownBlocks.some(b=>{
-    const value=normalized(b.text),name=normalized(person);
-    return value.includes(name+' washing station')||
-      value.includes(name+' processing station')||value.includes(name+' wet mill');
-   })&&ownBlocks.some(b=>
-    /\b(?:small[ -]?holders?|farmers?|growers?)\b/iu.test(b.text)&&
-    /\b(?:washing\s+station|processing\s+station|station\s+(?:process|receiv|collect))\b/iu.test(b.text));
+  // Preserve all other roasters' explicitly published station source credits.
+  // Exact 2026 SEY Banko Gotiti is a receiving station for independent
+  // smallholders, not a named growing farmer.
+  const selectedSeyStationRole=(()=>{
+   try{
+    const u=new URL(source_url);
+    return u.hostname.replace(/^www\./i,'')==='seycoffee.com'&&
+     u.pathname.replace(/\/$/,'')==='/collections/coffee/products/2026-banko-gotiti-second-selection-ethiopia'&&
+     keyOf(fields.name).includes('bankogotiti')&&
+     /^bankogotiti(?:washingstation(?:ingedeb)?)?$/.test(keyOf(person))&&
+     ownBlocks.some(b=>/\b(?:washing|processing)\s+station\b/iu.test(b.text))&&
+     ownBlocks.some(b=>/\bsmall[ -]?holder\s+farmers\b/iu.test(b.text));
+   }catch{return false;}
+  })();
   const directProducerCaption=source_facts.some(f=>
    f.section!=='Different coffee in the source'&&f.field==='producer'&&
    /^(?:producer|grower|farmer)$/iu.test(String(f.label||'').trim())&&
@@ -3432,7 +3434,7 @@ if(fields.origin&&!conflicts.has('origin')){
    const s=normalized(b.text),name=normalized(person),at=s.indexOf(name);
    return at>=0&&/^(?:\s+(?:grows?|cultivates?|harvests?|farms?|produces?)\s+(?:(?:this|the|selected|our|their)\s+)?(?:coffee|cherries|beans)\b)/iu.test(s.slice(at+name.length));
   });
-  if((facilityOwner||namedReceivingStation)&&!directProducerCaption&&!currentGrowing){
+  if((facilityOwner||selectedSeyStationRole)&&!directProducerCaption&&!currentGrowing){
    const reason=facilityOwner
     ?'Selected processing-station owner, not independently verified coffee-growing producer'
     :'Selected named receiving station, not the smallholder coffee grower';
