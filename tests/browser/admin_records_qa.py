@@ -69,7 +69,7 @@ window.__sdk={
   if(name==='dic_admin_signup_requests')return {data:{items:[],total:0,offset:Number(args?.p_offset||0)}};
   if(name==='dic_admin_member_history'){
    const own=args.p_member_id===MEMBER,kind=args.p_kind,owner=args.p_member_id;
-   const all=kind==='coffees'?(own?Array.from({length:51},(_,i)=>({id:id(1000+i),owner_id:owner,coffee_name:'History Coffee '+(i+1),shot_count:0})):[]):(own?[{id:id(101),owner_id:owner,coffee_name:'History Shot',dose_g:18,yield_g:36,time_s:26}]:[]);
+   const all=kind==='coffees'?(own?Array.from({length:51},(_,i)=>({id:id(1000+i),owner_id:owner,coffee_name:'History Coffee '+(i+1),shot_count:0})):[]):(own?[{id:id(101),owner_id:owner,library_entry_id:id(1000),coffee_name:'History Shot',dose_g:18,yield_g:36,time_s:26}]:[]);
    return {data:{member_id:owner,kind,offset:args.p_offset,total:all.length,items:all.slice(args.p_offset,args.p_offset+args.p_limit)}};
   }
   if(name==='dic_admin_records'||name==='dic_admin_search_records'){
@@ -226,9 +226,13 @@ with sync_playwright() as p:
     panel=page.locator('#admin-member-history')
     panel.get_by_text("History Coffee 1",exact=True).wait_for()
     panel.get_by_text("History Shot",exact=True).wait_for()
+    library_link=panel.locator('a[href^="#admin-member-library-"]')
+    assert library_link.count()==1
+    assert panel.locator(library_link.get_attribute('href')).count()==1
     panel.locator('[data-action="member-history-page"][data-kind="coffees"][data-offset="50"]').click()
     panel.get_by_text("History Coffee 51",exact=True).wait_for()
     panel.get_by_text("History Shot",exact=True).wait_for()
+    assert panel.locator('a[href^="#admin-member-library-"]').count()==0
     page.get_by_role("button",name="other@synthetic.invalid",exact=True).click()
     panel.get_by_text("No saved coffees on this page.",exact=True).wait_for()
     assert "History Shot" not in panel.inner_text()

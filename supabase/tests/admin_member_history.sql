@@ -74,7 +74,7 @@ begin
  if not exists(select 1 from jsonb_array_elements(data->'items') i where i->>'id'=library_id::text and (i->>'shot_count')::int=1) or not exists(select 1 from jsonb_array_elements(data->'items') i where i->>'id'=zero_library::text and (i->>'shot_count')::int=0) then raise exception 'Saved or zero-shot coffee missing';end if;
  if jsonb_array_length(public.dic_admin_member_history(member_id,'coffees',1,1)->'items')<>1 then raise exception 'Coffee pagination failed';end if;
  data:=public.dic_admin_member_history(member_id,'shots',0,50);
- if (data->>'total')::int<>1 or not exists(select 1 from jsonb_array_elements(data->'items') i where i->>'id'=shot_id::text and i->>'owner_id'=member_id::text and (i->>'dose_g')::numeric=18 and not(i?'notes')) then raise exception 'Shot history or note exclusion failed';end if;
+ if (data->>'total')::int<>1 or not exists(select 1 from jsonb_array_elements(data->'items') i where i->>'id'=shot_id::text and i->>'owner_id'=member_id::text and i->>'library_entry_id'=library_id::text and (i->>'dose_g')::numeric=18 and not(i?'notes')) then raise exception 'Shot history or note exclusion failed';end if;
  data:=public.dic_admin_member_history(other_id,'coffees',0,50);
  if (data->>'total')::int<>1 or data->'items'->0->>'id'<>other_library::text or (data->'items'->0->>'shot_count')::int<>0 then raise exception 'Removed-member shared library history incorrect';end if;
  if (public.dic_admin_member_history(other_id,'shots',0,50)->>'total')::int<>0 then raise exception 'Foreign shot leaked';end if;

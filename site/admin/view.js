@@ -115,6 +115,8 @@ export function validateAdminMemberHistoryPage(page,id,kind,offset){
 export function renderAdminMemberHistory(history){
  if(!memberHistoryId(history?.id))return '';
  const value=v=>e(String(v??'—'));
+ const libraryAnchor=id=>'admin-member-library-'+id;
+ const visibleLibraryIds=new Set((history.pages?.coffees?.items||[]).map(row=>row.id));
  const list=kind=>{
   const page=history.pages?.[kind],title=kind==='coffees'?'Saved Coffees':'Logged Shots';
   if(!page||page.error)return '<h3>'+title+'</h3><p class="helper" role="status">'+(page?.error?'History unavailable. Refresh to retry.':'Loading history…')+'</p>';
@@ -123,7 +125,11 @@ export function renderAdminMemberHistory(history){
    const details=kind==='coffees'?value(row.shot_count)+' shots · '+value(row.status)+hidden+' · Added '+value(String(row.created_at||'').slice(0,10)):
     value(String(row.pulled_at||'').slice(0,16).replace('T',' '))+' · '+value(row.style)+hidden+' · '+value(row.dose_g)+' g in / '+value(row.yield_g)+' g out · '+value(row.time_s)+' s · Grind '+value(row.grind_setting)+' · '+value(row.temperature_c)+' °C';
    const ratings=kind==='shots'?'<p class="helper">Extraction '+value(row.extraction)+' · Body '+value(row.body)+' · Clarity '+value(row.clarity)+' · Sweetness '+value(row.sweetness)+' · Astringency '+value(row.astringency)+(row.is_dialed_in?' · Dialed in':'')+'</p>':'';
-   return '<li class="admin-member-row"><div class="admin-member-main"><strong>'+name+'</strong><p class="helper">'+roaster+'</p><p class="helper">'+details+'</p>'+ratings+'</div></li>';
+   const libraryId=kind==='coffees'?row.id:row.library_entry_id;
+   const validLibrary=memberHistoryId(libraryId);
+   const anchor=kind==='coffees'&&validLibrary?' id="'+value(libraryAnchor(libraryId))+'"':'';
+   const reference=validLibrary&&kind==='shots'&&visibleLibraryIds.has(libraryId)?'<a href="#'+value(libraryAnchor(libraryId))+'">'+value(libraryId)+'</a>':value(validLibrary?libraryId:'Unavailable');
+   return '<li class="admin-member-row"'+anchor+'><div class="admin-member-main"><strong>'+name+'</strong><p class="helper">'+roaster+'</p><p class="helper">'+details+'</p>'+ratings+'<p class="helper">Library entry: '+reference+'</p></div></li>';
   }).join('');
   const button=(label,offset,disabled)=>'<button type="button" class="ghost compact" data-action="member-history-page" data-kind="'+kind+'" data-offset="'+offset+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
   return '<h3>'+title+' ('+formatCount(page.total)+')</h3><ul class="admin-member-list">'+(items||'<li class="helper">No '+(kind==='coffees'?'saved coffees':'logged shots')+' on this page.</li>')+'</ul>'+((page.offset>0||page.offset+page.items.length<page.total)?'<div class="admin-pagination">'+button('Previous',Math.max(0,page.offset-50),page.offset===0)+button('Next',page.offset+50,page.offset+page.items.length>=page.total)+'</div>':'');
