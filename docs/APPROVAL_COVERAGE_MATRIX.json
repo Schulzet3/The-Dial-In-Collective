@@ -56,6 +56,7 @@
     "current_owner_preparation_community_release_20261018",
     "current_owner_proactive_project_instructions_suggestions_20261022",
     "current_owner_protected_continuity_single_use_release_20261020",
+    "current_owner_public_setup_guide_20261210",
     "current_owner_publish_success_standard_20261209",
     "current_owner_pwa_freshness_extractor_reliability_release_20261020",
     "current_owner_ready_means_prevalidated_20261118",
@@ -1137,6 +1138,27 @@
         {
           "path": "tests/issue37-in-app-help.test.mjs",
           "contains": "approved V6 guide starts with Web App installation"
+        }
+      ]
+    },
+    {
+      "id": "public_setup_guide_4010",
+      "decision_key": "current_owner_public_setup_guide_20261210",
+      "scope": "Public signed-out guide and approved V6 video before account creation, without Auth changes.",
+      "implementation": "Existing modal and static guide; browser tests at 390px and 1100px.",
+      "device_acceptance": "RETIRED_NOT_REQUIRED; physical-device acceptance optional.",
+      "assertions": [
+        {
+          "path": "site/cloud/main.js",
+          "contains": "!reset&&!signup?button('View Setup Guide &amp; Video','getting-started-guide'"
+        },
+        {
+          "path": "tests/issue37-in-app-help.test.mjs",
+          "contains": "signed-out home offers the existing setup guide before account creation"
+        },
+        {
+          "path": "tests/browser/cloud_owner_qa.py",
+          "contains": "Public 390px and 1100px setup guide and V6 video before signup"
         }
       ]
     }

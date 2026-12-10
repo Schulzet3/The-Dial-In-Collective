@@ -71,3 +71,15 @@ test('approved V6 guide starts with Web App installation, then optional video an
  assert.match(read('site/visual.css'),/\.help-platforms\{display:grid/);
  assert.match(read('site/visual.css'),/@media\(max-width:480px\)\{\.help-platforms\{grid-template-columns:1fr\}/);
 });
+
+test('signed-out home offers the existing setup guide before account creation',()=>{
+ const app=read('site/cloud/main.js');
+ const auth=app.slice(app.indexOf(' auth(){'),app.indexOf(' coffees(){'));
+ const link="!reset&&!signup?button('View Setup Guide &amp; Video','getting-started-guide','','secondary full space-top')";
+ assert.ok(auth.includes(link),'public control uses the existing fixed guide dialog only on sign-in');
+ assert.ok(auth.indexOf(link)<auth.indexOf("'Create An Account'"));
+ assert.ok(auth.indexOf('if(this.identity)')<auth.indexOf(link));
+ assert.match(app,/if\(a==='getting-started-guide'\)\{this\.showGettingStarted\(\);return;\}/);
+ assert.match(gettingStartedMarkup(),/data-guide-player/);
+ assert.match(gettingStartedMarkup(),/class="help-steps"/);
+});
