@@ -393,6 +393,7 @@ function selectedDistrictLabelNarrativeDisagreement(product,clean,selectedName){
 
 const conflictsByFields=new WeakMap();
 const structuredFlavorByFields=new WeakMap();
+const selectedDescriptionProfileByFields=new WeakMap();
 // Public-only evidence for a member to compare.  Never submit these candidates
 // automatically; canonical fields still use the existing conflict gate.
 const reviewCandidatesByFields=new WeakMap();
@@ -1102,6 +1103,17 @@ function productDetails(fields,p){
  const rawDescription=String(p.description??'');
  const currentDescription=rawDescription&&rawDescription.length<=160000?canonicalIdentityScope(fields,rawDescription,'product_json'):'';
  const description=currentDescription?canonicalComponentScope(fields,currentDescription):'';
+ // Selected Product JSON descriptions are first-party product evidence, not
+ // generic SEO. Their plain-text blocks can be absent from the selected HTML
+ // view after storefront rendering. Preserve conflicting structured lists.
+ if(description){
+  const literal=selectedCurrentDescriptionLiteralProfile('<main><div>'+description+'</div></main>',{clean,name:fields.name});
+  if(literal){
+   const prior=selectedDescriptionProfileByFields.get(fields);
+   if(!selectedDescriptionProfileByFields.has(fields))selectedDescriptionProfileByFields.set(fields,literal);
+   else if(prior&&!equivalentCoffeeTastingNotes(prior.value,literal.value))selectedDescriptionProfileByFields.set(fields,null);
+  }
+ }
  rememberGeographyEntityRoles(fields,description);
  // Release descriptions must be tied to this EXACT selected Product, never
  // to storefront banners, related coffees, publish dates or URL slugs.
@@ -2311,7 +2323,10 @@ export function extractPublicCoffeeFacts(html,{source_url}={}){
   // direct printed/structured profile is absent and any prior prose is a
   // compatible subset. Keep the exact source and any brewing-method qualifier.
   if(!printedNotes.length&&!structuredFlavorByFields.get(fields)&&!conflicts.has('tasting_notes')){
-   const profile=selectedCurrentDescriptionLiteralProfile(currentProduct,{clean,name:fields.name});
+   const visible=selectedCurrentDescriptionLiteralProfile(currentProduct,{clean,name:fields.name});
+   const structured=selectedDescriptionProfileByFields.get(fields);
+   const compatibleProfiles=!visible||!structured||equivalentCoffeeTastingNotes(visible.value,structured.value);
+   const profile=compatibleProfiles?(visible||structured):null;
    const existing=fields.tasting_notes||'';
    const compatible=!existing||existing.split(/\s*(?:,|&|\band\b)\s*/iu).filter(Boolean).every(part=>
     keyOf(profile?.value||'').includes(keyOf(part)));
@@ -2320,7 +2335,7 @@ export function extractPublicCoffeeFacts(html,{source_url}={}){
     seoFallbackByFields.get(fields)?.delete('tasting_notes');
     if(source_facts.length<384)source_facts.push({field:'tasting_notes',
      label:profile.method?'Selected '+profile.method+' tasting notes':'Selected direct tasting description',
-     value:profile.value,source_url,source_type:'html',section:profile.method?'Selected '+profile.method+' description':profile.section||'Selected product description'});
+     value:profile.value,source_url,source_type:visible?'html':'product_json',section:profile.method?'Selected '+profile.method+' description':profile.section||'Selected product description'});
    }
   }
   // Current exact selected named flavor prose can add exactly one seller-

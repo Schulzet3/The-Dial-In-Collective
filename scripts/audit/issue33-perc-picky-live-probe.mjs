@@ -4,6 +4,8 @@ import {createHash} from 'node:crypto';
 import {safeCoffeeUrl,fetchPublicCoffeeHtml,fetchPublicCoffeeProductRetry,isCoffeeProductDetailUrl} from '../../src/server/coffee-url-guard.mjs';
 import {compactCoffeeProductHtml} from '../../src/server/coffee-product-prep.mjs';
 import {extractPublicCoffeeFacts} from '../../src/server/coffee-page-metadata.mjs';
+import {productCoffeeProse} from '../../src/server/coffee-product-prose.mjs';
+import {selectedCurrentDescriptionLiteralProfile} from '../../src/server/coffee-selected-description-sensory.mjs';
 import {shopifyProductRequest,extractShopifyProduct,mergePublicProductPreview} from '../../src/server/coffee-shopify-ajax.mjs';
 const targets=[
   {
@@ -249,7 +251,7 @@ const norm=value=>String(value??'').normalize('NFKD').replace(/\p{M}/gu,'').toLo
 async function probe(t){
  const errors=[];
  const deadlineAt=Date.now()+25_000;
- let response,preview,sourceUrl=t.url;
+ let response,preview,sourceUrl=t.url,diagnostic;
  try{
   if(!safeCoffeeUrl(t.url))throw new Error('unsafe URL');
   response=await fetchPublicCoffeeHtml(t.url,{deadlineAt});
@@ -259,6 +261,14 @@ async function probe(t){
   if(response?.ok){
    const compact=compactCoffeeProductHtml(response.html);
    preview=extractPublicCoffeeFacts(compact||response.html,{source_url:sourceUrl});
+   if(t.name==='Gesha Village - Lot #26/134'&&!preview?.fields?.tasting_notes){
+    const clean=(s,max=9999)=>String(s||'').replace(/<[^>]+>/g,' ').replace(/&nbsp;|&#160;/gi,' ').replace(/\s+/g,' ').trim().slice(0,max);
+    const html=compact||response.html;
+    const blocks=productCoffeeProse(html,clean).filter(b=>/bergamot|white blossoms/i.test(b.text)).slice(0,6).map(b=>({tag:b.tag,section:b.section,educational:b.educational,text:b.text.slice(0,600)}));
+    const profiles=selectedCurrentDescriptionLiteralProfile(html,{clean,name:preview?.fields?.name||t.name});
+    const structured=[...html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]{1,160000}?)<\/script>/gi)].flatMap(m=>{try{const x=JSON.parse(m[1]);return [x,...(x['@graph']||[])].filter(y=>String(y['@type']).includes('Product')).map(y=>({name:y.name,description:String(y.description||'').slice(0,1800)}));}catch{return []}}).slice(0,4);
+    diagnostic={blocks,profiles,structured};
+   }
    if(!preview?.ok&&compact&&compact!==response.html)
     preview=extractPublicCoffeeFacts(response.html,{source_url:sourceUrl});
   }
@@ -279,7 +289,7 @@ async function probe(t){
    if(/decaf/i.test(t.name)&&/^(ethyl acetate|sugarcane|swiss water|water process)$/i.test(fields.process||''))errors.push('decaf method misclassified as green processing');
   }
  }catch(error){errors.push(String(error));}
- return {roaster:t.roaster,url:t.url,sourceUrl,expected:t,fields:preview?.fields||{},conflicts:preview?.conflicts||[],roaster_details:preview?.roaster_details||null,profile_source_facts:(preview?.source_facts||[]).filter(f=>f.field==='tasting_notes').slice(0,10),html_sha256:response?.ok?createHash('sha256').update(response.html).digest('hex'):null,errors};
+ return {roaster:t.roaster,url:t.url,sourceUrl,expected:t,fields:preview?.fields||{},conflicts:preview?.conflicts||[],roaster_details:preview?.roaster_details||null,diagnostic,profile_source_facts:(preview?.source_facts||[]).filter(f=>f.field==='tasting_notes').slice(0,10),html_sha256:response?.ok?createHash('sha256').update(response.html).digest('hex'):null,errors};
 }
 const results=[];
 for(let i=0;i<targets.length;i+=3){

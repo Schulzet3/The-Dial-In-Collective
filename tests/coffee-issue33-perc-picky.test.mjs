@@ -40,3 +40,14 @@ test('matched merchant title and producer label distinguish grower from roaster'
  assert.equal(result.fields.producer,'Estate Grower');
  assert.equal(result.fields.roaster,'Example Merchant');
 });
+
+test('exact selected structured description preserves filter notes without inventing roast',()=>{
+ const url='https://examplemerchant.com/product-page/estate-lot';
+ const json={'@context':'https://schema.org','@type':'Product',name:'Estate Lot',url,brand:{'@type':'Brand',name:'Example Merchant'},description:'This washed coffee expresses a floral profile. As filter coffee, it reveals notes of bergamot, white blossoms, and yellow peach, supported by delicate sweetness. As espresso, the sweetness becomes more pronounced.'};
+ const page='<html><head><title>Estate Lot | Example Merchant</title><script type="application/ld+json">'+JSON.stringify(json)+'</script></head><body><main><h1>Estate Lot</h1><p>Process: Washed</p></main></body></html>';
+ const result=extractPublicCoffeeFacts(page,{source_url:url});
+ assert.equal(result.ok,true);
+ assert.equal(result.fields.tasting_notes,'bergamot, white blossoms, yellow peach');
+ assert.equal(result.fields.roast_level,undefined);
+ assert.ok(result.source_facts?.some(f=>f.field==='tasting_notes'&&f.source_type==='product_json'&&f.label.includes('filter coffee')));
+});
