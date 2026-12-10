@@ -32,6 +32,10 @@ for(const [roaster,url,identity,notes] of targets){
  const profile=String(preview.fields?.tasting_notes||'').toLowerCase();
  for(const note of notes)
   assert.ok(profile.includes(note),roaster+' source-printed note missing '+note+'; actual='+profile);
+ if(roaster==='SEY'&&identity==='Banko Gotiti'){
+  assert.equal(preview.fields.producer,undefined,'SEY selected Banko Gotiti is a receiving washing station, not a named grower');
+  assert.match(preview.producer_review_note||'',/station.*smallholder/i,'Named receiving station role should remain reviewable');
+ }
  if(roaster==='Flower Child'&&identity==='El Nevado')
   assert.notEqual(preview.fields.process,'Ethyl Acetate','Ethyl Acetate is decaffeination, not green processing');
  const r={roaster,source_url:sourceUrl,name,notes:preview.fields.tasting_notes,

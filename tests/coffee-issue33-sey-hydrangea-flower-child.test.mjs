@@ -63,3 +63,33 @@ test('Flower Child current Notes outrank unrelated narrative and products',()=>{
  assert.match(r.fields.tasting_notes||'',/Huckleberry.*Sugar Cane.*Poppy/i);
  assert.doesNotMatch(r.fields.tasting_notes||'',/Peach|Cherry|Vanilla/);
 });
+
+test('SEY Banko Gotiti station receiving smallholder cherries does not become the named grower',()=>{
+ const name='Banko Gotiti SECOND SELECTION ETHIOPIAN LANDRACE - WASHED Ethiopia';
+ const body='<p>This is our second selection of the season from the Banko Gotiti washing station in Gedeb. In the cup we find nectarine, soft florals, and clementine.</p>'+
+  '<h2>ABOUT BANKO GOTITI</h2><p>Banko Gotiti is a small town in the south of Gedeo, Kochere, Yirgacheffe. Its washing station processes cherry from around 2,000 smallholder farmers, each working a garden plot.</p>';
+ const url='https://www.seycoffee.com/collections/coffee/products/2026-banko-gotiti-second-selection-ethiopia';
+ const actual=parse(name,'SEY',body,url);
+ assert.equal(actual.ok,true);
+ assert.equal(actual.fields.producer,undefined,'A named receiving station is not a named grower');
+ assert.match(actual.fields.tasting_notes||'',/nectarine.*soft florals.*clementine/i);
+});
+test('Direct selected Producer label is not suppressed by station geography',()=>{
+ const name='Banko Gotiti SECOND SELECTION ETHIOPIAN LANDRACE - WASHED Ethiopia';
+ const body='<p>From the Banko Gotiti washing station in Gedeb.</p>'+
+  '<p>Its washing station processes cherry from about 2,000 smallholder farmers.</p>'+
+  '<p>Producer: Banko Gotiti</p><p>Tasting Notes: Nectarine, Soft Florals, Clementine</p>';
+ const url='https://www.seycoffee.com/collections/coffee/products/2026-banko-gotiti-second-selection-ethiopia';
+ const actual=parse(name,'SEY',body,url);
+ assert.equal(actual.ok,true);
+ assert.equal(actual.fields.producer,'Banko Gotiti','Do not contradict a directly printed Producer label');
+});
+test('Other coffee named station card never removes this coffee named producer',()=>{
+ const name='Ricardo Velandia PINK BOURBON - WASHED Colombia';
+ const body='<p>Producer: Ricardo Velandia</p><p>In the cup we find gooseberry, raspberry leaf, and plum.</p>'+
+  '<section class="related-products"><p>Banko Gotiti washing station processes coffee from smallholder farmers.</p></section>';
+ const url='https://www.seycoffee.com/collections/coffee/products/2026-ricardo-velandia-santa-helena-2nd-harvest-colombia';
+ const actual=parse(name,'SEY',body,url);
+ assert.equal(actual.ok,true);
+ assert.equal(actual.fields.producer,'Ricardo Velandia');
+});

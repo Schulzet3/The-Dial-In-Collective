@@ -3370,6 +3370,18 @@ if(fields.origin&&!conflicts.has('origin')){
    const tail=normalized(b.text.slice(m.index+m[0].length)),name=normalized(person);
    return tail===name||tail.startsWith(name+' ');
   });
+  // A selected product may be named for the receiving washing station.
+  // When the same selected text says that station handles cherries from
+  // independent smallholders, it is not evidence of a named crop grower.
+  // An explicitly printed Producer/Grower/Farmer still takes precedence.
+  const namedReceivingStation=person.length>2&&person.length<=110&&
+   ownBlocks.some(b=>{
+    const value=normalized(b.text),name=normalized(person);
+    return value.includes(name+' washing station')||
+      value.includes(name+' processing station')||value.includes(name+' wet mill');
+   })&&ownBlocks.some(b=>
+    /\b(?:small[ -]?holders?|farmers?|growers?)\b/iu.test(b.text)&&
+    /\b(?:washing\s+station|processing\s+station|station\s+(?:process|receiv|collect))\b/iu.test(b.text));
   const directProducerCaption=source_facts.some(f=>
    f.section!=='Different coffee in the source'&&f.field==='producer'&&
    /^(?:producer|grower|farmer)$/iu.test(String(f.label||'').trim())&&
@@ -3378,18 +3390,25 @@ if(fields.origin&&!conflicts.has('origin')){
    const s=normalized(b.text),name=normalized(person),at=s.indexOf(name);
    return at>=0&&/^(?:\s+(?:grows?|cultivates?|harvests?|farms?|produces?)\s+(?:(?:this|the|selected|our|their)\s+)?(?:coffee|cherries|beans)\b)/iu.test(s.slice(at+name.length));
   });
-  if(facilityOwner&&!directProducerCaption&&!currentGrowing){
-   rememberCoffeeReviewCandidate(fields,'producer',person,
-    'Selected processing-station owner, not independently verified coffee-growing producer');
+  if((facilityOwner||namedReceivingStation)&&!directProducerCaption&&!currentGrowing){
+   const reason=facilityOwner
+    ?'Selected processing-station owner, not independently verified coffee-growing producer'
+    :'Selected named receiving station, not the smallholder coffee grower';
+   rememberCoffeeReviewCandidate(fields,'producer',person,reason);
    delete fields.producer;
    if(keyOf(roaster_details.named_producer||'')===keyOf(person))delete roaster_details.named_producer;
    producer_review_note=[producer_review_note,
-    'The selected seller names '+person+' as a washing/processing station owner, not an established farm grower. Confirm Producer manually.']
+    facilityOwner
+     ?'The selected seller names '+person+' as a washing/processing station owner, not an established farm grower. Confirm Producer manually.'
+     :'The selected coffee identifies '+person+' as a receiving washing/processing station serving smallholder farmers, not a named coffee grower. Confirm Producer manually.']
     .filter(Boolean).join(' | ').slice(0,1100);
    if(source_facts.length<384)source_facts.push({
-    field:'producer_context',label:'Selected processing-station owner (review only)',
+    field:'producer_context',
+    label:facilityOwner?'Selected processing-station owner (review only)':'Selected receiving station (review only)',
     value:person,source_url,source_type:'html',
-    section:'Selected station ownership, no published farm-producer claim',conflicting:false
+    section:facilityOwner?'Selected station ownership, no published farm-producer claim':
+     'Selected station receives coffee from independent smallholder growers, not grower identity',
+    conflicting:false
    });
   }
  }
