@@ -24,7 +24,7 @@ test('existing same-origin optional video, captions, transcript and fallback ret
  assert.doesNotMatch(html,/\bautoplay\b|https?:\/\/|<iframe|onclick=/i);
  for(const [attr,value] of [['src',WALKTHROUGH_VIDEO],['poster',WALKTHROUGH_POSTER],['src',WALKTHROUGH_CAPTIONS]])
   assert.ok(html.includes(attr+'="'+value+'"'));
- assert.match(html,/kind="captions"[^>]*default/);
+ assert.match(html,/kind="captions"/);assert.doesNotMatch(html,/<track[^>]*\bdefault\b/);assert.match(html,/2 min 11 sec/);
  assert.match(html,/href="\/media\/first-shot-transcript\.txt" download/);
  assert.match(html,/data-onboarding-error/);
  assert.match(main,/welcomeVideo\?\.addEventListener\('error'/);

@@ -624,7 +624,7 @@ class CloudApp {
   }
  }
  showWalkthrough(){this.show('Watch Walkthrough',walkthroughMarkup());const v=sheet.querySelector('[data-walkthrough-player]');v?.addEventListener('error',()=>{const p=sheet.querySelector('[data-walkthrough-error]');if(p)p.hidden=false;},{once:true});}
- showGettingStarted(){this.show('Getting Started',gettingStartedMarkup());}
+ showGettingStarted(){this.show('Getting Started',gettingStartedMarkup());const v=sheet.querySelector('[data-guide-player]');v?.addEventListener('error',()=>{const p=sheet.querySelector('[data-guide-error]');if(p)p.hidden=false;},{once:true});}
  settings(){
   const v=M.activeVersion(this.state),setup=M.activeSetup(this.state),pref=this.raw?.preferences;
   this.prefRevision=pref?.revision;

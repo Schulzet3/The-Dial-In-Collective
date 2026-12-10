@@ -1,5 +1,9 @@
 # Scoped GitHub Work Journals
 
+- [Issue #33 December 9 eight-roaster frozen certification](ops-issue33-eight-roasters-certification-20261209.md) — exact combined candidate, 71/71 accessible product checks, resource repair and release isolation.
+
+- [Issue #33 Dec 9 Prodigal, Caffè Lusso, Substance Café selected-source repair](ops-issue33-prodigal-lusso-substance-20261209.md) — 42/42 checked current official products, 13/13 focused tests; native integration and frozen certification pending.
+
 **Live status rule (November 14 update):** Entries labeled READY/NOT DEPLOYED below are dated evidence snapshots; use [CURRENT_STATUS](../CURRENT_STATUS.md) and [RELEASE_QUEUE](../RELEASE_QUEUE.json) for current operational state. Owner-approved November 14 READY6 release was verified at Git `5359d78c` / Netlify `6af885b8` READY/current as of that publication; the prior November 13 READY15 release is a separate historical receipt. #504 draft historical PRs are NOT integrated evidence until individually tested/merged; #267 V1 drafts must NOT count as V2 review.
 
 

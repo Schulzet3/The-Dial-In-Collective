@@ -2,11 +2,87 @@
   "schema_version": 1,
   "authority": "OPS-AUTONOMOUS-BUILD-TEST-QUEUE-20261022",
   "published_base": {
-    "tested_source_sha": "341c4eec33ac29f802c25d688ab1608b26e786d2",
-    "release_sha": "e124071d725c7d5719b95890051d41f1ac054757",
-    "netlify_deploy_id": "6b0c55e3dba4b0a6fb83a2fb"
+    "tested_source_sha": "4e75d40f9e3a1e0472ee6fdae6fd607cbf507126",
+    "release_sha": "daf1ccfd94766fa78facb30aa237e86044bfd2ee",
+    "netlify_deploy_id": "6b137a7be8b148616a4c93f3"
   },
   "items": [
+    {
+      "id": "DIC-Q-33-eight-roaster-selected-product-extraction",
+      "issue": 33,
+      "title": "Eight roaster selected-product extraction and bounded parser repair: PERC, The Picky Chemist, SEY, Hydrangea, Flower Child, Prodigal, Caffe Lusso, Substance",
+      "state": "READY",
+      "merged_source_sha": "3bd1beb7507f389662ce5348e34afbefd03993ca",
+      "scope_paths": [
+        "src/server/coffee-page-metadata.mjs",
+        "src/server/coffee-product-identity.mjs",
+        "src/server/coffee-selected-description-sensory.mjs",
+        "src/server/coffee-selected-storefront-profile.mjs"
+      ],
+      "test_scope_paths": [
+        "tests/coffee-issue33-perc-picky.test.mjs",
+        "tests/coffee-issue33-prodigal-lusso-substance.test.mjs",
+        "tests/coffee-issue33-sey-hydrangea-flower-child.test.mjs"
+      ],
+      "owner_source": "Owner Dec 9 requests all eight together; #3347 nonpublishing only. DIC_PREFLIGHT_VERIFIED development_sha=2514db43f6414a2c1f4c9a6b5286eac8a5a42667 preflight_blob_sha=c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f",
+      "tests": [
+        "Prior merged f83ede7c98179500e08888fdebae34e3f5c905df: approval 48474369120, validate 48474371893, cloud/mobile 48474369486 and imported-source regressions 48474369160 SUCCESS; six exact current official SEY/Hydrangea/Flower Child URLs in 48474371763 SUCCESS, SEY receiving station kept review-only.",
+        "Prior isolated PERC/Picky audit 48472716388: 16/16 current listed PERC whole-bean and 7/7 accessible Picky products passed asserted fields; unavailable sold-out Outpost historical product remains source-limited, full audit FAILURE (not PASS).",
+        "Isolated runtime/test bytes require the separate exact frozen candidate certificate; scoped live afterproof and five-job receipt must be independently read back before this provisional row may be promoted.",
+        "Exact isolated source a6a0df13b3834cf320be0f26c550832fc54b6032 run 48475365687 SUCCESS: 13/13 focused tests and 42/42 checked official current products (Prodigal 13, Caffè Lusso 11, Substance 18); selected conflict/missing-source limitations preserved.",
+        "Prospective isolated source pin 628f05538009b2b23f1867e5eda63b6b3c6dc3a1 adds request-local storefront prose reader and cache locality regression to address live integration job 148910855014 HTML-resource test timeout without relaxing existing timeout or assertions. Final frozen candidate CI and exact combined live afterproof required before live promotion.",
+        "Exact combined aba19b9248b06dfa3998b4b7bda2eefed3d534bd 3596/3596 regression tests, lint/build/import graph PASS; 71/71 accessible guarded product pages, 18/18 resource/storefront tests PASS. Same exact runtime, selected tests and guarded probes in composite pin. Source conflict/missing facts qualified, unavailable historical Outpost remains raw audit failure.",
+        "Consolidated source pin 3bd1beb7507f389662ce5348e34afbefd03993ca first-parent exact four runtime, three selected tests and three probes from previously tested candidate; both original row evidence retained in history. New exact-SHA replacement candidate checks and actual publisher parity required before promotion."
+      ],
+      "ci_runs": [
+        48474369120,
+        48474371893,
+        48474369486,
+        48474369160,
+        48474371763,
+        48475365687,
+        48475529773,
+        48475529713,
+        48475532887,
+        48477348111,
+        48477348055,
+        48477347979,
+        48477347950,
+        48477595237
+      ],
+      "blockers": [],
+      "production_deployed": false,
+      "notes": "Prospective consolidated same-file scope, original two records preserved in history; Middle State and unready source owners untouched. No publication."
+    },
+    {
+      "id": "DIC-Q-33-middle-state-unlabeled-notes",
+      "issue": 33,
+      "pr": 3999,
+      "title": "Extract selected coffee's unlabeled tasting list before typed origin/process specifications",
+      "state": "READY",
+      "merged_source_sha": "c4b50dbc94f68a9371b1cdf104d4940175172463",
+      "scope_paths": [
+        "src/server/coffee-flavor-evidence.mjs"
+      ],
+      "owner_source": "Owner December 6, 2026 Middle State coffee URL extraction request; #33 development only; DIC_PREFLIGHT_VERIFIED development_sha=b56185ac4213b1dc1e9d566738fc998b7c5ef767 preflight_blob_sha=c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f",
+      "tests": [
+        "PR #3999 exact c2d4256d: 4531/4531 coffee Node regressions, all 16 new fixture/adversarial cases, lint/build/package graph PASS; exact five native jobs SUCCESS, merged runtime/test blobs identical.",
+        "Guarded live catalog 47671259142 and opaque URL follow-up 47671366488 SUCCESS; 39/39 currently listed coffee/wholesale URLs parsed, 34 printed tasting-note profiles and five no fixed-note controls; exact user query Huver notes matched. Two new live lots verified visible print. Removed José Vasquez retail unavailable (not current); its current 5lb listing passed. No invented notes or changed original603."
+      ],
+      "ci_runs": [
+        47670865825,
+        47670865685,
+        47670865798,
+        47670865647
+      ],
+      "blockers": [],
+      "notes": "Generic selected pre-spec sensory list. Exact source/test blobs verified merged; only this item's runtime/test included in nonpublishing frozen candidate, all unrelated #33 runtime/tests/workflows restored to published bytes. Production unchanged; new owner Publish required.",
+      "production_deployed": false,
+      "test_scope_paths": [
+        "tests/coffee-issue33-middle-state-unlabeled-notes.test.mjs"
+      ],
+      "updated_at": "2026-12-06T16:10:26Z"
+    },
     {
       "id": "DIC-Q-455-r462-optional-measured-temperature-step-any",
       "issue": 455,
@@ -7737,6 +7813,8 @@
         "src/server/coffee-page-metadata.mjs"
       ],
       "tests": [
+        "2026-12-09 Prodigal + Caffe Lusso + Substance: isolated exact a6a0df13b3834cf320be0f26c550832fc54b6032, run 48475365687/job 148909484839 SUCCESS; 13 focused tests and 42/42 checked live products PASS (13/11/18), real conflicting fields withheld, source-limited rows qualified. Integrating identical runtime/test/script blobs; merged native CI and separately frozen source isolation pending, NOT READY.",
+        "2026-12-09 PERC + Picky Chemist: exact isolated 57cbe2b76127d737efb30ab6a72b5ed08bf88d55 run 48472716388/job 148900659721 six focused tests PASS and 23/23 accessible current catalog identity/roaster/tasting checks PASS; Outpost unavailable, whole live job FAILURE only for that row. Integrated exact tested source and tests under current preflight; native merged CI and frozen isolation pending, not READY. Broader all-field/source review remains open.",
         "Original source archive SHA256 696c011e97e94eb2a9ec1b12c66efdf1ce15636d7df999751279bb0f381cce52 validated; frozen oracle 603 cases, 201 roasters and 1197 captures verified unchanged.",
         "Original frozen full 603 real preview handler replay on source 9c5975b81da06913633b3995ee3100118e976b1a: all 603 responses OK; strict scorer 3108 exact, 57 missing, 837 review required; original 6474 supplemental assertions retained 5458 full/337 partial/679 unconfirmed; original oracle/scorer/captures not modified.",
         "603-case archive source-anchored evidence index generated with per-field quote and SHA; current exact official HTTPS retrieval not yet complete.",
@@ -7769,7 +7847,7 @@
         "Transferred residuals: original603/owner77 individual source accuracy, #577/#578 rendered identity, #299 source-specific test/adjudication and unrelated current metadata drift acceptance. Preserve unavailable, conflicting and missing facts without inference."
       ],
       "owner_source": "Owner instruction October 29 2026: do the same individual official source-backed review for the original 603 benchmark as the previous 50-coffee review.",
-      "notes": "Research/acceptance only; deployment scope transferred to code-complete scoped queue items. Never label all 603 independently certified or alter original source/oracle. Original603 individual row source-evidence register preserved in repo (archival October29), not new universal product-source verification. All unresolved published source and identity limits remain.\n#3987 source-isolation reconciliation: direct diff d8639edb..c85c35ec proves these two extractor paths also contain excluded, never-certified #33 source drift. Explicitly retain under existing independent-source review; restore exact published bytes in the new candidate. No research readiness or new runtime change.\nDec 4 consolidated research: DIC-Q-33-residual-source-accuracy: Parent-only original603/owner77 source-accuracy triage, historical missing/review assertions and every distinct current field acceptance remain OPEN in original603 parent. No separate deployable bytes.\nDIC-Q-33-r117-unrendered-metadata-shell: Generic SEO-only-shell denial already covered by later R171 per existing evidence. Original #577/#578 rendered selected-product identity remains unverified; transfer source-limited case acceptance, tests and provenance to #33.\nDIC-Q-33-r201-original299-post-ready-anonymous-grower: Exact original R201 anonymous-family normalization hunk is present in published tested 341c4eec and actual release e124071d, metadata blob cdf1b661ad1176bf95e182133190bf9a5a7858cc. No distinct R201 release grant claimed. Exact R201 test 22b50e366468ba58bf757d1c575a77bdc98341df absent from published tree; preserve it, historical selected run 43609303347 SUCCESS and current #299 adjudication under #33. Dev metadata blob 491b42d8db03439ac3f9d61271b3eb542088618d has three unrelated unready insertions (project-team name disagreement, named narrative grower, station ownership/leader conflict). Transfer this file exclusion to parent; never include drift merely because R201 hunk exists.\nFull prior records preserved in history. #33 remains OPEN; preserve all three unready extractor paths and tests.",
+      "notes": "Research/acceptance only; deployment scope transferred to code-complete scoped queue items. Never label all 603 independently certified or alter original source/oracle. Original603 individual row source-evidence register preserved in repo (archival October29), not new universal product-source verification. All unresolved published source and identity limits remain.\n#3987 source-isolation reconciliation: direct diff d8639edb..c85c35ec proves these two extractor paths also contain excluded, never-certified #33 source drift. Explicitly retain under existing independent-source review; restore exact published bytes in the new candidate. No research readiness or new runtime change.\nDec 4 consolidated research: DIC-Q-33-residual-source-accuracy: Parent-only original603/owner77 source-accuracy triage, historical missing/review assertions and every distinct current field acceptance remain OPEN in original603 parent. No separate deployable bytes.\nDIC-Q-33-r117-unrendered-metadata-shell: Generic SEO-only-shell denial already covered by later R171 per existing evidence. Original #577/#578 rendered selected-product identity remains unverified; transfer source-limited case acceptance, tests and provenance to #33.\nDIC-Q-33-r201-original299-post-ready-anonymous-grower: Exact original R201 anonymous-family normalization hunk is present in published tested 341c4eec and actual release e124071d, metadata blob cdf1b661ad1176bf95e182133190bf9a5a7858cc. No distinct R201 release grant claimed. Exact R201 test 22b50e366468ba58bf757d1c575a77bdc98341df absent from published tree; preserve it, historical selected run 43609303347 SUCCESS and current #299 adjudication under #33. Dev metadata blob 491b42d8db03439ac3f9d61271b3eb542088618d has three unrelated unready insertions (project-team name disagreement, named narrative grower, station ownership/leader conflict). Transfer this file exclusion to parent; never include drift merely because R201 hunk exists.\nFull prior records preserved in history. #33 remains OPEN; preserve all three unready extractor paths and tests.\nDec 9 Prodigal/Caffe Lusso/Substance owner-authorized current storefront repair: shared metadata path and new selected storefront helper remain excluded from release pending separate native exact candidate isolation. See ops-issue33-prodigal-lusso-substance-20261209.md and exact run 48475365687. Preserve all unrelated unready source and existing Middle State frozen READY.\nDecember 9 five-roaster candidate certification isolates and transfers PERC/Picky identity and sensory source only to the frozen five-roaster READY row. Preserve concurrent Prodigal/Caffe Lusso/Substance unready metadata and storefront helper, exact tests and all prior evidence. Separate residual metadata record tracks earlier unrelated original603 hunks; no original603 or concurrent scope is promoted.\nDecember 9 eight-roaster prospective-only selection transfers the separately owner-requested storefront helper and selected fixture/probe to DIC-Q-33-three-roaster-selected-storefront-extraction. All original603 metadata drift and historical evidence remain IN_PROGRESS; retain original frozen oracle and original603 tests.",
       "test_scope_paths": [
         "tests/coffee-issue33-r201-original299.test.mjs"
       ],
@@ -8808,14 +8886,16 @@
       "id": "DIC-Q-368-immutable-claim-git-cd-suppression",
       "issue": 368,
       "title": "Independent Git-connected rebuild suppression for immutable release claims",
-      "state": "READY",
+      "state": "DEPLOYED",
       "merged_source_sha": "2c58c10ff16e81ebd38699eac3cf74881602b9f7",
       "scope_paths": [
         "scripts/netlify/should-ignore-build.mjs"
       ],
       "tests": [
         "PR #382 exact head 03779bcf243ac600be36bd5c95ee7b615a854cb4: approval, validate, cloud-tests, mobile-browser-qa, sql and review SUCCESS; frozen603 SKIPPED, not PASS. Netlify full-message skip marker positive/negative tests executed in hosted Node CI. Main OPS PR #383 merged 7a68ac802d71e09ebb266f10bd3fb537da9249bc; merged-main release-controller-validate SUCCESS. No live Netlify draft/restore or new publication.",
-        "Dec 4 original merged and dev guard exact blob c02d68a0e069a6f8402e40a2575559f00f694fa8. Actual current production commit has [dic-publish] subject with no [skip netlify]; narrow skip defense only. Current guard test blob 83ab6ad5ccb8735c9d3d8d8851847e8e07bf58de checks normal marker and contradictory skip marker. Historical merged approval 41423064217 FAILED; fresh candidate CI required."
+        "Dec 4 original merged and dev guard exact blob c02d68a0e069a6f8402e40a2575559f00f694fa8. Actual current production commit has [dic-publish] subject with no [skip netlify]; narrow skip defense only. Current guard test blob 83ab6ad5ccb8735c9d3d8d8851847e8e07bf58de checks normal marker and contradictory skip marker. Historical merged approval 41423064217 FAILED; fresh candidate CI required.",
+        "Provider verified 6b137a7be8b148616a4c93f3 READY/current, release daf1ccfd94766fa78facb30aa237e86044bfd2ee, frozen 4e75d40f9e3a1e0472ee6fdae6fd607cbf507126, unique consumed DIC-20261205-READY3-R2, controller 47469224514 SUCCESS; main observer 47469224487 and 47469287887 SUCCESS, main read-only publisher parity 47469042824 SUCCESS for exact three selected IDs. All five native exact candidate jobs SUCCESS. Release tree differs only four controller metadata paths, five functions active, zero secret scan matches, data aggregates unchanged. Hosted strict manifest/credential-free browser postflight pending; no signed-in/device test claim.",
+        "Live hosted Chromium postflight 47469469334 / 145514274490 COMPLETED SUCCESS: both primary and exact immutable deploy 6b137a7be8b148616a4c93f3 returned HTTP 200, application/manifest+json; charset=utf-8, correct manifest identity, signed-out member/login/Admin/assets at mobile 390x844 and desktop 1440x900, four contexts, no credentials or writes. Main backup pin 5e037c562d7c5c146b5872e84464d83ba5983e67 exact acceptance 47469469284 SUCCESS; source pin readback daf1ccfd94766fa78facb30aa237e86044bfd2ee. Development queue reconciliation f606b1d55f690c1c65984d8b24ec4648b8625477 exact approval 47469528479 and scoped R171 47469528416 SUCCESS. No physical device or signed-in live testing claimed."
       ],
       "ci_runs": [
         41422615087,
@@ -8825,15 +8905,30 @@
         41422614737,
         41422648541,
         41423064379,
-        41423064323
+        41423064323,
+        47456538136,
+        47456538122,
+        47456538125,
+        47456538096,
+        47469042824,
+        47469224514,
+        47469224487,
+        47469287887,
+        47469469334,
+        47469469284,
+        47469528479
       ],
       "blockers": [],
       "owner_source": "https://github.com/Schulzet3/The-Dial-In-Collective/issues/368",
-      "notes": "Issue #368 guard merged at 2c58c10ff16e81ebd38699eac3cf74881602b9f7, exact PR head six applicable checks SUCCESS; original merge auto-subject omitted [skip netlify] but body contains it, so continuity parser is being corrected to inspect actual full Git message. No app READY promotion or deployment.\nDec 4 owner final queue readiness approval: narrow compatible guard only, not revival of obsolete #368 alternate publisher.",
+      "notes": "Issue #368 guard merged at 2c58c10ff16e81ebd38699eac3cf74881602b9f7, exact PR head six applicable checks SUCCESS; original merge auto-subject omitted [skip netlify] but body contains it, so continuity parser is being corrected to inspect actual full Git message. No app READY promotion or deployment.\nDec 4 owner final queue readiness approval: narrow compatible guard only, not revival of obsolete #368 alternate publisher.\nProvider verified 6b137a7be8b148616a4c93f3 READY/current, release daf1ccfd94766fa78facb30aa237e86044bfd2ee, frozen 4e75d40f9e3a1e0472ee6fdae6fd607cbf507126, unique consumed DIC-20261205-READY3-R2, controller 47469224514 SUCCESS; main observer 47469224487 and 47469287887 SUCCESS, main read-only publisher parity 47469042824 SUCCESS for exact three selected IDs. All five native exact candidate jobs SUCCESS. Release tree differs only four controller metadata paths, five functions active, zero secret scan matches, data aggregates unchanged. Hosted strict manifest/credential-free browser postflight pending; no signed-in/device test claim.\nLive hosted Chromium postflight 47469469334 / 145514274490 COMPLETED SUCCESS: both primary and exact immutable deploy 6b137a7be8b148616a4c93f3 returned HTTP 200, application/manifest+json; charset=utf-8, correct manifest identity, signed-out member/login/Admin/assets at mobile 390x844 and desktop 1440x900, four contexts, no credentials or writes. Main backup pin 5e037c562d7c5c146b5872e84464d83ba5983e67 exact acceptance 47469469284 SUCCESS; source pin readback daf1ccfd94766fa78facb30aa237e86044bfd2ee. Development queue reconciliation f606b1d55f690c1c65984d8b24ec4648b8625477 exact approval 47469528479 and scoped R171 47469528416 SUCCESS. No physical device or signed-in live testing claimed.",
       "test_scope_paths": [
         "tests/netlify-credit-guard.test.mjs"
       ],
-      "updated_at": "2026-12-04T22:05:00Z"
+      "updated_at": "2026-12-05T02:46:18Z",
+      "delivered_release_sha": "daf1ccfd94766fa78facb30aa237e86044bfd2ee",
+      "delivered_netlify_deploy_id": "6b137a7be8b148616a4c93f3",
+      "delivered_release_id": "DIC-20261205-READY3-R2",
+      "delivered_tested_source_sha": "4e75d40f9e3a1e0472ee6fdae6fd607cbf507126"
     },
     {
       "id": "DIC-Q-33-original603-23-current-decaf-origin-conflict",
@@ -14271,7 +14366,7 @@
       "issue": 33,
       "pr": 2225,
       "title": "Preserve literal selected named island region in a multi-component coffee blend instead of losing all current origins",
-      "state": "READY",
+      "state": "DEPLOYED",
       "merged_source_sha": "91dbc9c324352ea419ccaa07bf46a7c63b53e98b",
       "scope_paths": [
         "src/server/coffee-blend-evidence.mjs"
@@ -14281,7 +14376,9 @@
         "First exact PR-head 43184830452 failed strictly real parser origin missing while official selected identity/roast/mixed process/tastes correct. Genuine region-not-country list rejection; no guessed Indonesia accepted.",
         "First corrective head 43185312664 FAILED 17/18 synthetic tests from accepting marketing Sumatra-style; official source downstream SKIPPED. Narrow generic source region prefix now excludes style/flavor/roast marketing.",
         "Corrected head 43185445259: guarded actual official page/current parser and afterproof SUCCESS with 19/19 focused positive/adversarial tests; HTML 182964 bytes SHA256 481d4b36711583c4e0b8a1b9e8f498f95fc79e26f05499b8e92f500443ca1e58; canonical current origin 'Colombia; Guatemala; Sumatra', no false Nicaragua/Indonesia, process Other/Unknown, no conflicts or SEO. Other exact-source code, app/security/approval CI and safe merge pending.",
-        "Dec 4 independently read actual exact merged PUSH: selected 43186465917, approval 43186466060, cloud 43186465998, Node 43186466084 and Python 43186465981 SUCCESS. Dev runtime 9b43b7ecbe129854ae4d4bd892c8e850527be33d and test 4bfcdcccac010814e906904e56a57e10b1888a02 match original 91dbc9c3; published blend 1fdf44b98c8d41616802690ba25f5efd5e4336ab lacks correction. No new official source fetch claimed."
+        "Dec 4 independently read actual exact merged PUSH: selected 43186465917, approval 43186466060, cloud 43186465998, Node 43186466084 and Python 43186465981 SUCCESS. Dev runtime 9b43b7ecbe129854ae4d4bd892c8e850527be33d and test 4bfcdcccac010814e906904e56a57e10b1888a02 match original 91dbc9c3; published blend 1fdf44b98c8d41616802690ba25f5efd5e4336ab lacks correction. No new official source fetch claimed.",
+        "Provider verified 6b137a7be8b148616a4c93f3 READY/current, release daf1ccfd94766fa78facb30aa237e86044bfd2ee, frozen 4e75d40f9e3a1e0472ee6fdae6fd607cbf507126, unique consumed DIC-20261205-READY3-R2, controller 47469224514 SUCCESS; main observer 47469224487 and 47469287887 SUCCESS, main read-only publisher parity 47469042824 SUCCESS for exact three selected IDs. All five native exact candidate jobs SUCCESS. Release tree differs only four controller metadata paths, five functions active, zero secret scan matches, data aggregates unchanged. Hosted strict manifest/credential-free browser postflight pending; no signed-in/device test claim.",
+        "Live hosted Chromium postflight 47469469334 / 145514274490 COMPLETED SUCCESS: both primary and exact immutable deploy 6b137a7be8b148616a4c93f3 returned HTTP 200, application/manifest+json; charset=utf-8, correct manifest identity, signed-out member/login/Admin/assets at mobile 390x844 and desktop 1440x900, four contexts, no credentials or writes. Main backup pin 5e037c562d7c5c146b5872e84464d83ba5983e67 exact acceptance 47469469284 SUCCESS; source pin readback daf1ccfd94766fa78facb30aa237e86044bfd2ee. Development queue reconciliation f606b1d55f690c1c65984d8b24ec4648b8625477 exact approval 47469528479 and scoped R171 47469528416 SUCCESS. No physical device or signed-in live testing claimed."
       ],
       "ci_runs": [
         43184830452,
@@ -14291,16 +14388,31 @@
         43186466060,
         43186465998,
         43186466084,
-        43186465981
+        43186465981,
+        47456538136,
+        47456538122,
+        47456538125,
+        47456538096,
+        47469042824,
+        47469224514,
+        47469224487,
+        47469287887,
+        47469469334,
+        47469469284,
+        47469528479
       ],
       "blockers": [],
       "owner_source": "https://github.com/Schulzet3/The-Dial-In-Collective/issues/33",
-      "notes": "New development-only scoped R141 correction/selected source evidence. Preserve existing 319 queue items and existing READY/DEPLOYED; Frozen603 603/201/1197 original oracle/scorer/CSV unchanged. Issue33 OPEN; #267 owns V2 literal audit, #96 authenticated security. No Netlify release or production/member/provider writes.",
-      "production_deployed": false,
+      "notes": "New development-only scoped R141 correction/selected source evidence. Preserve existing 319 queue items and existing READY/DEPLOYED; Frozen603 603/201/1197 original oracle/scorer/CSV unchanged. Issue33 OPEN; #267 owns V2 literal audit, #96 authenticated security. No Netlify release or production/member/provider writes.\nProvider verified 6b137a7be8b148616a4c93f3 READY/current, release daf1ccfd94766fa78facb30aa237e86044bfd2ee, frozen 4e75d40f9e3a1e0472ee6fdae6fd607cbf507126, unique consumed DIC-20261205-READY3-R2, controller 47469224514 SUCCESS; main observer 47469224487 and 47469287887 SUCCESS, main read-only publisher parity 47469042824 SUCCESS for exact three selected IDs. All five native exact candidate jobs SUCCESS. Release tree differs only four controller metadata paths, five functions active, zero secret scan matches, data aggregates unchanged. Hosted strict manifest/credential-free browser postflight pending; no signed-in/device test claim.\nLive hosted Chromium postflight 47469469334 / 145514274490 COMPLETED SUCCESS: both primary and exact immutable deploy 6b137a7be8b148616a4c93f3 returned HTTP 200, application/manifest+json; charset=utf-8, correct manifest identity, signed-out member/login/Admin/assets at mobile 390x844 and desktop 1440x900, four contexts, no credentials or writes. Main backup pin 5e037c562d7c5c146b5872e84464d83ba5983e67 exact acceptance 47469469284 SUCCESS; source pin readback daf1ccfd94766fa78facb30aa237e86044bfd2ee. Development queue reconciliation f606b1d55f690c1c65984d8b24ec4648b8625477 exact approval 47469528479 and scoped R171 47469528416 SUCCESS. No physical device or signed-in live testing claimed.",
+      "production_deployed": true,
       "test_scope_paths": [
         "tests/coffee-issue33-r141-119.test.mjs"
       ],
-      "updated_at": "2026-12-04T22:05:00Z"
+      "updated_at": "2026-12-05T02:46:18Z",
+      "delivered_release_sha": "daf1ccfd94766fa78facb30aa237e86044bfd2ee",
+      "delivered_netlify_deploy_id": "6b137a7be8b148616a4c93f3",
+      "delivered_release_id": "DIC-20261205-READY3-R2",
+      "delivered_tested_source_sha": "4e75d40f9e3a1e0472ee6fdae6fd607cbf507126"
     },
     {
       "id": "DIC-Q-33-r146-163-ironclad-selected-ea-decaf-method",
@@ -18978,7 +19090,7 @@
       "id": "DIC-Q-3992-manifest-json-content-type",
       "issue": 3992,
       "title": "Serve the install manifest with its JSON Content-Type",
-      "state": "READY",
+      "state": "DEPLOYED",
       "owner_source": "November 29 owner Finish everything please; verified closeout defect #3992. Development/testing/readiness only; new Publish required.",
       "merged_source_sha": "d463457c44036ce44f9b037f868e98c957dad163",
       "scope_paths": [
@@ -18990,17 +19102,89 @@
       "tests": [
         "8 focused/existing strict smoke assertions PASS/0 FAIL/0 SKIP on Node22.16",
         "Python tomllib exact JSON header and unchanged release guard PASS",
-        "PR3993 merged at d463457c; native approval 46298475142, cloud UX 46298475138, cloud app 46298475132 SUCCESS. Exact header blob 743a6d1649beaef2106b4218349f864ea725ab3f and regression 5eb7dce94118924d3e0b2a03a534b2bc3e089eb8. Main #3994 acceptance 46299372841 SUCCESS; stale precert fallback 46299372648 FAILED and #3995 repair main d499a81a exact controller 47434524618 and precert 47434524364 SUCCESS. Issue #3992 reopened."
+        "PR3993 merged at d463457c; native approval 46298475142, cloud UX 46298475138, cloud app 46298475132 SUCCESS. Exact header blob 743a6d1649beaef2106b4218349f864ea725ab3f and regression 5eb7dce94118924d3e0b2a03a534b2bc3e089eb8. Main #3994 acceptance 46299372841 SUCCESS; stale precert fallback 46299372648 FAILED and #3995 repair main d499a81a exact controller 47434524618 and precert 47434524364 SUCCESS. Issue #3992 reopened.",
+        "Provider verified 6b137a7be8b148616a4c93f3 READY/current, release daf1ccfd94766fa78facb30aa237e86044bfd2ee, frozen 4e75d40f9e3a1e0472ee6fdae6fd607cbf507126, unique consumed DIC-20261205-READY3-R2, controller 47469224514 SUCCESS; main observer 47469224487 and 47469287887 SUCCESS, main read-only publisher parity 47469042824 SUCCESS for exact three selected IDs. All five native exact candidate jobs SUCCESS. Release tree differs only four controller metadata paths, five functions active, zero secret scan matches, data aggregates unchanged. Hosted strict manifest/credential-free browser postflight pending; no signed-in/device test claim.",
+        "Live hosted Chromium postflight 47469469334 / 145514274490 COMPLETED SUCCESS: both primary and exact immutable deploy 6b137a7be8b148616a4c93f3 returned HTTP 200, application/manifest+json; charset=utf-8, correct manifest identity, signed-out member/login/Admin/assets at mobile 390x844 and desktop 1440x900, four contexts, no credentials or writes. Main backup pin 5e037c562d7c5c146b5872e84464d83ba5983e67 exact acceptance 47469469284 SUCCESS; source pin readback daf1ccfd94766fa78facb30aa237e86044bfd2ee. Development queue reconciliation f606b1d55f690c1c65984d8b24ec4648b8625477 exact approval 47469528479 and scoped R171 47469528416 SUCCESS. No physical device or signed-in live testing claimed."
       ],
       "ci_runs": [
         46298475142,
         46298475138,
-        46298475132
+        46298475132,
+        47456538136,
+        47456538122,
+        47456538125,
+        47456538096,
+        47469042824,
+        47469224514,
+        47469224487,
+        47469287887,
+        47469469334,
+        47469469284,
+        47469528479
       ],
       "blockers": [],
-      "updated_at": "2026-12-04T22:05:00Z",
-      "notes": "One exact-path static header only; manifest/application/smoke/guard bytes unchanged. No grant/provider/data/backup/publication action.",
-      "pr": 3993
+      "updated_at": "2026-12-05T02:46:18Z",
+      "notes": "One exact-path static header only; manifest/application/smoke/guard bytes unchanged. No grant/provider/data/backup/publication action.\nProvider verified 6b137a7be8b148616a4c93f3 READY/current, release daf1ccfd94766fa78facb30aa237e86044bfd2ee, frozen 4e75d40f9e3a1e0472ee6fdae6fd607cbf507126, unique consumed DIC-20261205-READY3-R2, controller 47469224514 SUCCESS; main observer 47469224487 and 47469287887 SUCCESS, main read-only publisher parity 47469042824 SUCCESS for exact three selected IDs. All five native exact candidate jobs SUCCESS. Release tree differs only four controller metadata paths, five functions active, zero secret scan matches, data aggregates unchanged. Hosted strict manifest/credential-free browser postflight pending; no signed-in/device test claim.\nLive hosted Chromium postflight 47469469334 / 145514274490 COMPLETED SUCCESS: both primary and exact immutable deploy 6b137a7be8b148616a4c93f3 returned HTTP 200, application/manifest+json; charset=utf-8, correct manifest identity, signed-out member/login/Admin/assets at mobile 390x844 and desktop 1440x900, four contexts, no credentials or writes. Main backup pin 5e037c562d7c5c146b5872e84464d83ba5983e67 exact acceptance 47469469284 SUCCESS; source pin readback daf1ccfd94766fa78facb30aa237e86044bfd2ee. Development queue reconciliation f606b1d55f690c1c65984d8b24ec4648b8625477 exact approval 47469528479 and scoped R171 47469528416 SUCCESS. No physical device or signed-in live testing claimed.",
+      "pr": 3993,
+      "delivered_release_sha": "daf1ccfd94766fa78facb30aa237e86044bfd2ee",
+      "delivered_netlify_deploy_id": "6b137a7be8b148616a4c93f3",
+      "delivered_release_id": "DIC-20261205-READY3-R2",
+      "delivered_tested_source_sha": "4e75d40f9e3a1e0472ee6fdae6fd607cbf507126"
+    },
+    {
+      "id": "DIC-Q-33-original603-residual-metadata-drift",
+      "issue": 33,
+      "title": "Original603 unrelated metadata insertions — named grower/team/station ownership",
+      "state": "IN_PROGRESS",
+      "merged_source_sha": null,
+      "scope_paths": [
+        "src/server/coffee-page-metadata.mjs"
+      ],
+      "owner_source": "Original #33 independent official source review; December 4 exact residual exclusion; no new owner approval to release these unrelated hunks.",
+      "tests": [
+        "Published metadata cdf1b661ad1176bf95e182133190bf9a5a7858cc versus pre-December-9 unready 491b42d8db03439ac3f9d61271b3eb542088618d retains three unrelated insertions. Exact unrelated development bytes preserved, candidate pins separate five-roaster source."
+      ],
+      "ci_runs": [],
+      "blockers": [
+        "Unrelated selected project-team name disagreement, named narrative grower, station ownership/leader conflict source acceptance remains unfinished; original603 independently incomplete."
+      ],
+      "notes": "Research-only; preserve original603 oracle, prior tests and all unready development bytes. Do not publish this scope as part of the five-roaster fixes."
+    },
+    {
+      "id": "DIC-Q-4001-walkthrough-v6",
+      "issue": 4001,
+      "title": "Approved V6 first-shot walkthrough and Getting Started guide",
+      "state": "READY",
+      "owner_source": "December 9 owner explicitly approved V6, Drive overwrite and ready-to-publish preparation; no publication.",
+      "merged_source_sha": "bffc6b2f9f1718d5fa56b81cb38b48eec91a904d",
+      "scope_paths": [
+        "site/cloud/help.js",
+        "site/cloud/main.js",
+        "site/visual.css",
+        "site/media/first-shot-walkthrough.mp4",
+        "site/media/first-shot.en.vtt",
+        "site/media/first-shot-transcript.txt",
+        "build_cloud.mjs"
+      ],
+      "test_scope_paths": [
+        "tests/issue37-in-app-help.test.mjs",
+        "tests/issue1596-onboarding-welcome.test.mjs",
+        "tests/issue37-beginner-guide-contract.test.mjs",
+        "tests/browser/cloud_owner_qa.py"
+      ],
+      "tests": [
+        "Exact approved MP4 hash, 130.60s, native local guide playback 390px and 1100px, full decode/visual QA; Drive readback exact. Isolated immutable Git blob transfer 48481179339 SUCCESS.",
+        "Corrected PR head 53c7d3174c8d756f0610e3d62a7cb237e45fade4: all five required jobs SUCCESS (four native runs); nonforce merge tree identical. Separate original241 fresh source probe blocked by source_access_challenge; its 16 parser regressions passed and original603 work remains excluded."
+      ],
+      "ci_runs": [
+        48482328088,
+        48482327839,
+        48482327860,
+        48482327885
+      ],
+      "blockers": [],
+      "notes": "Exact V6 bytes; optional captions off by default, transcript and native controls retained. Disclosed source replay accepted. No production writes or deployment. Provisional certification branch only until frozen five-check and publisher parity evidence is verified. Source merge bffc6b2f9f1718d5fa56b81cb38b48eec91a904d.",
+      "pr": 4006
     }
   ],
   "history": [
@@ -23318,8 +23502,75 @@
       "consolidated_into": "DIC-Q-33-original603-independent-source-review",
       "consolidation_reason": "Exact original R201 anonymous-family normalization hunk is present in published tested 341c4eec and actual release e124071d, metadata blob cdf1b661ad1176bf95e182133190bf9a5a7858cc. No distinct R201 release grant claimed. Exact R201 test 22b50e366468ba58bf757d1c575a77bdc98341df absent from published tree; preserve it, historical selected run 43609303347 SUCCESS and current #299 adjudication under #33. Dev metadata blob 491b42d8db03439ac3f9d61271b3eb542088618d has three unrelated unready insertions (project-team name disagreement, named narrative grower, station ownership/leader conflict). Transfer this file exclusion to parent; never include drift merely because R201 hunk exists.",
       "consolidated_at_utc": "2026-12-04T22:05:00Z"
+    },
+    {
+      "id": "DIC-Q-33-five-roaster-selected-product-extraction",
+      "issue": 33,
+      "pr": 4005,
+      "title": "PERC, The Picky Chemist, SEY, Hydrangea and Flower Child selected-product extraction",
+      "state": "CONSOLIDATED_RESEARCH",
+      "merged_source_sha": "4fa632f942ff4a27c03dd71fe6143626a52d1e42",
+      "scope_paths": [
+        "src/server/coffee-page-metadata.mjs",
+        "src/server/coffee-product-identity.mjs",
+        "src/server/coffee-selected-description-sensory.mjs"
+      ],
+      "test_scope_paths": [
+        "tests/coffee-issue33-perc-picky.test.mjs",
+        "tests/coffee-issue33-sey-hydrangea-flower-child.test.mjs"
+      ],
+      "owner_source": "Owner December 9 explicitly requests resolve SEY producer error and complete release certification for all five; nonpublishing only. DIC_PREFLIGHT_VERIFIED development_sha=f83ede7c98179500e08888fdebae34e3f5c905df preflight_blob_sha=c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f",
+      "tests": [
+        "Prior merged f83ede7c98179500e08888fdebae34e3f5c905df: approval 48474369120, validate 48474371893, cloud/mobile 48474369486 and imported-source regressions 48474369160 SUCCESS; six exact current official SEY/Hydrangea/Flower Child URLs in 48474371763 SUCCESS, SEY receiving station kept review-only.",
+        "Prior isolated PERC/Picky audit 48472716388: 16/16 current listed PERC whole-bean and 7/7 accessible Picky products passed asserted fields; unavailable sold-out Outpost historical product remains source-limited, full audit FAILURE (not PASS).",
+        "Isolated runtime/test bytes require the separate exact frozen candidate certificate; scoped live afterproof and five-job receipt must be independently read back before this provisional row may be promoted."
+      ],
+      "ci_runs": [
+        48474369120,
+        48474371893,
+        48474369486,
+        48474369160,
+        48474371763
+      ],
+      "blockers": [],
+      "production_deployed": false,
+      "notes": "Prospective frozen selection only until independently exact candidate CI/live source afterproof and READY certificate. Preserve Middle State frozen bytes, pin isolated metadata source, restore unfinished original603 runtime/workflows/tests, no production or grant.",
+      "previous_state": "READY",
+      "consolidated_into": "DIC-Q-33-eight-roaster-selected-product-extraction",
+      "consolidation_reason": "Owner requests all eight together. Actual publisher 48477995270 HOLD because separate shared-file metadata differs; consolidate exact tested scope; no release claimed."
+    },
+    {
+      "id": "DIC-Q-33-three-roaster-selected-storefront-extraction",
+      "issue": 33,
+      "title": "Prodigal, Caffè Lusso and Substance Café selected storefront extraction and bounded parser work",
+      "state": "CONSOLIDATED_RESEARCH",
+      "merged_source_sha": "628f05538009b2b23f1867e5eda63b6b3c6dc3a1",
+      "scope_paths": [
+        "src/server/coffee-page-metadata.mjs",
+        "src/server/coffee-selected-storefront-profile.mjs"
+      ],
+      "test_scope_paths": [
+        "tests/coffee-issue33-prodigal-lusso-substance.test.mjs"
+      ],
+      "owner_source": "Owner December 9 request to get all eight roaster extractor updates READY; nonpublishing #3347 scope. DIC_PREFLIGHT_VERIFIED development_sha=d47563545d58c0f3109a5de0e9b742ee910a067b preflight_blob_sha=c59d7d5097a2224fcd254d6a4133c2cf01ee3a0f",
+      "tests": [
+        "Exact isolated source a6a0df13b3834cf320be0f26c550832fc54b6032 run 48475365687 SUCCESS: 13/13 focused tests and 42/42 checked official current products (Prodigal 13, Caffè Lusso 11, Substance 18); selected conflict/missing-source limitations preserved.",
+        "Prospective isolated source pin 628f05538009b2b23f1867e5eda63b6b3c6dc3a1 adds request-local storefront prose reader and cache locality regression to address live integration job 148910855014 HTML-resource test timeout without relaxing existing timeout or assertions. Final frozen candidate CI and exact combined live afterproof required before live promotion."
+      ],
+      "ci_runs": [
+        48475365687,
+        48475529773,
+        48475529713,
+        48475532887
+      ],
+      "blockers": [],
+      "notes": "Prospective READY selection ONLY on preparation branch, not live promotion. Same-file dependency on earlier five-roaster frozen source; pin uniquely applies three-roaster original patch and bounded parser edits on top of five-roaster metadata without unrelated original603 hunks. Preserve existing Middle State and five-roaster selected bytes and all unfinished work. No production approval.",
+      "production_deployed": false,
+      "previous_state": "READY",
+      "consolidated_into": "DIC-Q-33-eight-roaster-selected-product-extraction",
+      "consolidation_reason": "Owner requests all eight together. Actual publisher 48477995270 HOLD because separate shared-file metadata differs; consolidate exact tested scope; no release claimed."
     }
   ],
   "publication_policy": "SINGLE_EXPLICIT_OWNER_APPROVED_RELEASE_ONLY",
-  "updated_at": "2026-12-04T22:05:00Z"
+  "updated_at": "2026-12-05T02:46:18Z"
 }

@@ -316,6 +316,59 @@ function iconLabeledFlavorRows(page,nodes,children,clean,covered){
  }
  return singles;
 }
+// Some storefronts print an unlabeled compact cup profile immediately
+// before the selected coffee's typed growing specifications. Require that
+// complete structural signature (or a complete percentage blend), not a
+// merchant name, guessed flavors, generic comma lists or adjacent prices.
+function selectedPreSpecFlavorProfile(page,nodes,clean){
+ const headings=nodes.filter(n=>n.tag==='h1');
+ if(headings.length!==1||!clean(page.slice(headings[0].headEnd,headings[0].contentEnd),180))return '';
+ const grouped=new Map();
+ for(const node of nodes){
+  if(node.start<headings[0].end||!['p','div','h2','h3','h4','h5','h6'].includes(node.tag)||
+     node.contentEnd-node.headEnd>4000)continue;
+  const raw=page.slice(node.headEnd,node.contentEnd);
+  if(/<(?:p|div|section|h[1-6]|ul|ol|li|table|form|button)\b/i.test(raw))continue;
+  const rows=raw.split(/<br\b[^<>]{0,2000}>/gi).slice(0,24)
+   .map(line=>clean(line,401)).filter(Boolean);
+  if(!rows.length)continue;
+  const group=grouped.get(node.parent)||[];
+  group.push(...rows);grouped.set(node.parent,group);
+ }
+ const found=new Map();
+ const sensory=/\b(?:fruity|lilac|pineapple|lemonade|kiwi|bergamot|candy|gelato|pomegranate|mandarin|rosehip|mulberry|watermelon|blossom|cookies?|cream|mango|taffy|crisp)\b/i;
+ const typed=/^(Producer|Location|Origin|Region|Varietal|Variety|Cultivar|Process|Elevation)\s*[:：]\s*(\S.{0,180})$/iu;
+ for(const rows of grouped.values()){
+  for(let i=0;i<rows.length;i++){
+   const literal=rows[i],parts=literal.split(/\s*,\s*/);
+   if(parts.length<3||parts.length>8||literal.length>240||
+      (!SENSORY_ROLE.test(literal)&&!sensory.test(literal))||
+      explicitCoffeeVarietyList(literal)||parts.some(part=>extractCoffeeTitleOrigin(part)))continue;
+   const notes=shortFlavorList(literal,clean);
+   if(!notes)continue;
+   const roles=new Set(),percentages=[];
+   for(let j=i+1;j<Math.min(rows.length,i+10);j++){
+    const match=typed.exec(rows[j]);
+    if(match){
+     const role=match[1].toLowerCase().replace(/^(?:varietal|cultivar)$/,'variety')
+      .replace(/^(?:origin|region)$/,'location');
+     if(roles.has(role))break;
+     roles.add(role);continue;
+    }
+    const component=/^(\d{1,3}(?:\.\d+)?)%\s+[\p{L}][\p{L}\p{M}\d .,'’/-]{2,120}$/u.exec(rows[j]);
+    if(!roles.size&&component&&Number(component[1])>0&&Number(component[1])<100){
+     percentages.push(Number(component[1]));continue;
+    }
+    break;
+   }
+   const blend=percentages.length>=2&&Math.abs(percentages.reduce((sum,n)=>sum+n,0)-100)<0.001;
+   if(roles.has('process')&&roles.has('elevation')&&roles.has('variety')&&
+      (roles.has('location')||blend))found.set(noteKey(notes),notes);
+  }
+ }
+ return found.size===1?[...found.values()][0]:'';
+}
+
 function productHeroFlavorProfiles(page,nodes,clean){
  // A merchant often presents an unlabeled sensory list in its product
  // subtitle or the first heading of the product description. Require that
@@ -909,6 +962,10 @@ export function extractProductFlavorProfileEvidence(html,{clean}={}){
  if(openingNotes)found.push({value:openingNotes,kind:'selected_direct_description'});
  for(const value of flavorProse(page,clean).explicit)found.push({value,kind:'explicit_label'});
  extendSelectedFlavorWithCorroboratedNamedNote(page,clean,found);
+ if(!found.length){
+  const preSpec=selectedPreSpecFlavorProfile(page,nodes,clean);
+  if(preSpec)found.push({value:preSpec,kind:'selected_direct_description'});
+ }
  if(!found.length)found.push(...productHeroFlavorProfiles(page,nodes,clean));
  if(!found.length)found.push(...lowPriority);
  const unique=new Map();

@@ -163,7 +163,7 @@ with sync_playwright() as p:
  assert page.locator('.recovery-options').count()==0;checks.append('Routine Recovery section removed as approved')
  assert page.locator('.settings-signout').count()==1;checks.append('Sign Out follows Cloud Sync in Settings')
  assert page.locator('#claude-key-options').count()==0;checks.append('Removed AI settings stay absent on mobile')
- # The real Settings modal routes to a self-hosted captioned video without autoplay.
+ # The real Settings modal routes to a self-hosted video with optional captions without autoplay.
  page.locator('#sheet [data-action="watch-walkthrough"]').click()
  video=page.locator('#sheet video[data-walkthrough-player]')
  assert video.count()==1
@@ -171,11 +171,17 @@ with sync_playwright() as p:
  assert video.get_attribute('autoplay') is None
  assert video.locator('source[type="video/mp4"]').get_attribute('src')=='/media/first-shot-walkthrough.mp4'
  assert video.locator('track[kind="captions"]').get_attribute('src')=='/media/first-shot.en.vtt'
+ assert video.locator('track[kind="captions"]').get_attribute('default') is None
  assert page.locator('#sheet .help-transcript').count()==1
  assert video.bounding_box()['width']<=page.locator('#sheet .sheet-content').bounding_box()['width']
  page.locator('#sheet [data-action="getting-started-guide"]').click()
  assert page.locator('#sheet-title').inner_text()=='Getting Started'
- assert page.locator('#sheet .help-steps li').count()==6
+ assert page.locator('#sheet .help-steps > li').count()==6
+ assert page.locator('#sheet .help-platform').count()==2
+ assert page.locator('#sheet video[data-guide-player]').count()==1
+ assert page.locator('#sheet video[data-guide-player]').get_attribute('autoplay') is None
+ assert page.locator('#sheet video[data-guide-player] track').get_attribute('default') is None
+ assert page.locator('#sheet .help-install').bounding_box()['y'] < page.locator('#sheet video[data-guide-player]').bounding_box()['y']
  assert 'Save Shot & Get Suggestion' in page.locator('#sheet .help-guide').inner_text()
  page.locator('#sheet [data-action="close"]').click()
  page.get_by_role('button',name='Settings',exact=True).click()
