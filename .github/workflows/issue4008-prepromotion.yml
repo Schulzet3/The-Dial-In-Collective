@@ -1,0 +1,80 @@
+name: Issue 4008 exact prepromotion publisher parity
+on:
+  push:
+    branches: [transfer/issue4008-certification]
+    paths: ['.github/workflows/issue4008-prepromotion.yml']
+permissions:
+  contents: read
+  actions: read
+  checks: read
+jobs:
+  exact-prepromotion:
+    if: github.ref == 'refs/heads/transfer/issue4008-certification'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: 81aaa92ae3b2ddc87b16edec0471eec89ff162d7
+          fetch-depth: 0
+          persist-credentials: true
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '22'
+      - name: Independent publisher gate against exact provisional queue, no production effects
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import {execFileSync} from 'node:child_process';
+          import {createHash} from 'node:crypto';
+          import {validateReadyOnlyCandidate,assertCandidateRelativeImports,assertCandidateStaticNamedExports} from './scripts/release/ready-only-candidate.mjs';
+          import {verifyReadyItems,githubReleaseReaders,localReadyGitReaders,certifiedFrozenCandidateRuns} from './scripts/release/ready-evidence-gate.mjs';
+          const candidate='c9aee8feac891e5c221ad9581740f69e19f09c87',anchor='5e7948b12db63491ebe8cb3a6f658247b3ceaf55',live='f7dc0a0181f7ef5403ca0587b16a9f213e9d3bd3',branch='release-candidates/ready3347-bb6ad02b6911bf708325',runs=[48571739113,48571738993,48571738964,48571739193];
+          const git=(args)=>execFileSync('git',args,{encoding:'utf8',maxBuffer:12000000}).trim();
+          const read=(sha,path)=>execFileSync('git',['show',sha+':'+path],{encoding:'utf8',maxBuffer:12000000});
+          const paths=(a,b)=>git(['diff','--name-only','--no-renames',a,b]).split(/\r?\n/).filter(Boolean);
+          const isAncestor=(a,b)=>{try{git(['merge-base','--is-ancestor',a,b]);return true}catch(e){if(e.status===1)return false;throw e}};
+          const {sourceObjectAt,mergeChangedPaths}=localReadyGitReaders();
+          assert.equal(git(['rev-parse','refs/remotes/origin/development/backend-foundation']),live);
+          assert.equal(git(['rev-parse','refs/remotes/origin/'+branch]),candidate);
+          assert.equal(git(['rev-parse',live+':docs/ai/PREFLIGHT.md']),'67e060f5f9542e4d786619ac700182ddc095e6d8');
+          const raw=read(candidate,'docs/RELEASE_QUEUE.json'),q=JSON.parse(raw),manifest=JSON.parse(read(candidate,'docs/RELEASE_CANDIDATE.json')),pub=q.published_base.tested_source_sha;
+          const row=q.items.find(x=>x.id==='DIC-Q-4008-admin-member-history');
+          assert.equal(git(['rev-parse','refs/remotes/origin/main']),'81aaa92ae3b2ddc87b16edec0471eec89ff162d7');
+          assert.equal(git(['rev-parse',candidate+'^{tree}']),'20a76dc0752ba4ec37f7888c8181ba4e4c4a2336');
+          assert.deepEqual(q.items.filter(x=>x.state==='READY').map(x=>x.id),[row.id]);
+          for(const path of [...row.scope_paths,...row.test_scope_paths]) assert.equal(sourceObjectAt(candidate,path),sourceObjectAt(live,path),path);
+          for(const path of manifest.restored_to_published_paths) assert.equal(sourceObjectAt(candidate,path),sourceObjectAt(pub,path),path);
+          for(const path of manifest.restored_unpublished_workflow_paths) assert.equal(sourceObjectAt(candidate,path),sourceObjectAt(pub,path),path);
+          for(const path of manifest.excluded_unready_test_paths) assert.equal(sourceObjectAt(candidate,path),sourceObjectAt(pub,path),path);
+          assert.equal(JSON.parse(read(q.published_base.release_sha,'docs/RELEASE_CONSUMPTION.json')).consumed.at(-1).tested_source_sha,pub);
+          assert.equal(git(['rev-parse','refs/remotes/origin/release/production']),q.published_base.release_sha);
+          assert.equal(read(anchor,'docs/RELEASE_QUEUE.json'),raw);
+          assert.equal(manifest.development_source_sha,anchor);
+          const liveQueue=JSON.parse(read(live,'docs/RELEASE_QUEUE.json'));
+          assert.equal(liveQueue.items.find(x=>x.id===row.id).state,'TESTING');
+          assert.deepEqual(liveQueue.published_base,q.published_base);
+          assert.deepEqual(liveQueue.items.filter(x=>x.id!==row.id),q.items.filter(x=>x.id!==row.id));
+          const gate=validateReadyOnlyCandidate(q,{manifest,publishedSourceSha:pub,developmentHead:anchor,candidateSha:candidate,candidateBranch:branch,actualParents:git(['rev-list','--parents','-n','1',candidate]).split(/\s+/),developmentChangedPaths:paths(pub,anchor),candidateChangedPaths:paths(pub,candidate),stagedCommitChangedPaths:paths(anchor,candidate),developmentDriftPaths:[],queueContentMatches:true,liveQueue:q,sourceObjectAt,isAncestor});
+          assert.equal(gate.ready,true);
+          assertCandidateRelativeImports(gate.deployable_paths,{readSource:p=>read(candidate,p),hasPath:p=>sourceObjectAt(candidate,p)!==null});
+          assertCandidateStaticNamedExports(gate.deployable_paths,{readSource:p=>read(candidate,p),hasPath:p=>sourceObjectAt(candidate,p)!==null});
+          const readers=await githubReleaseReaders(process.env.GITHUB_TOKEN);
+          for(let i=0;i<55;i++){
+           const observed=await Promise.all(runs.map(readers.loadRun));
+           assert.ok(observed.every(x=>x.head_sha===candidate&&x.head_branch===branch&&x.event==='push'));
+           if(observed.some(x=>x.status==='completed'&&x.conclusion!=='success'))throw Error('Candidate native CI failure '+JSON.stringify(observed.map(x=>[x.id,x.status,x.conclusion])));
+           if(observed.every(x=>x.status==='completed'&&x.conclusion==='success'))break;
+           if(i===54)throw Error('Native candidate jobs still pending');
+           await new Promise(r=>setTimeout(r,8000));
+          }
+          const report=await verifyReadyItems({queue:q,items:q.items.filter(x=>x.state==='READY'),...readers,sourceObjectAt,mergeChangedPaths,currentSourceSha:live,publishedSourceSha:pub,candidateSha:candidate,candidateChangedPaths:paths(pub,candidate),allowedPinnedPaths:gate.pinned_ready_paths||[],frozenCandidateRunIds:runs,frozenCandidateBranch:branch,isAncestor});
+          assert.equal(report.ready,true,report.errors.join('; '));
+          assert.equal(report.verified.length,1);
+          const canonical=v=>Array.isArray(v)?'['+v.map(canonical).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')+'}':JSON.stringify(v);
+          const cert={schema_version:1,kind:'DIC-PREVALIDATED-READY-BATCH-1',candidate_branch:branch,candidate_sha:candidate,run_ids:runs,ready_selection_sha256:createHash('sha256').update(canonical({published_base:q.published_base,selected_ready_records:q.items.filter(x=>x.state==='READY').sort((a,b)=>a.id.localeCompare(b.id))})).digest('hex')};
+          assert.deepEqual(certifiedFrozenCandidateRuns({queue:q,certificate:cert,candidateSha:candidate,candidateBranch:branch}),runs);
+          console.log('ADMIN_HISTORY_PREPROMOTION_PASS '+JSON.stringify({certificate:cert,verified:report.verified.map(x=>x.id),runtime:gate.deployable_paths}));
+          NODE
