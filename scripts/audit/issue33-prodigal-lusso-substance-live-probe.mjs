@@ -490,7 +490,7 @@ const aliases={Prodigal:/^prodigal(?: coffee)?$/,'Caffe Lusso':/^caffe lusso(?: 
 const roast=x=>norm(x).replace(/^light medium$/,'medium light').replace(/^dark medium$/,'medium dark');
 const clean=(x,max=20000)=>String(x||'').replace(/<[^>]+>/g,' ').replace(/&nbsp;|&#160;/gi,' ').replace(/\s+/g,' ').trim().slice(0,max);
 async function probe(t){
- const errors=[];let response,preview,sourceUrl=t.url,selectedProse=[];
+ const errors=[];let response,preview,sourceUrl=t.url,selectedProse=[],diagnostic={};
  try{
   const deadlineAt=Date.now()+25_000;
   if(!safeCoffeeUrl(t.url))throw Error('unsafe URL');
@@ -502,6 +502,9 @@ async function probe(t){
    const compact=compactCoffeeProductHtml(response.html);
    preview=extractPublicCoffeeFacts(compact||response.html,{source_url:sourceUrl});
    if(!preview?.ok&&compact&&compact!==response.html)preview=extractPublicCoffeeFacts(response.html,{source_url:sourceUrl});
+   const page=compact||response.html;
+   const h1=page.match(/<h1\b[^>]*>[\s\S]*?<\/h1>/i);
+   diagnostic={title:clean(page.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1]||'',500),meta:page.match(/<meta\b[^>]*(?:og:site_name|application-name|og:title)[^>]*>/gi)?.slice(0,12)||[],headings:productCoffeeProse(page,clean).filter(b=>/^h[1-6]$/.test(b.tag)).slice(0,20).map(b=>({tag:b.tag,text:b.text.slice(0,250)})),hero:h1?clean(page.slice(h1.index,h1.index+18000),2200):'',heroHtml:h1&&t.roaster==='Prodigal'?page.slice(h1.index,h1.index+6500).replace(/\s+/g,' '):'',siteNames:[...page.matchAll(/"(?:@type|name|url)"\s*:\s*"([^"]{1,170})"/g)].slice(0,45).map(m=>m[0])};
    selectedProse=productCoffeeProse(compact||response.html,clean).filter(b=>!b.educational&&/tast|when hot|when warm|when cold|notes|process|variet|producer/i.test(b.text)).slice(0,14).map(b=>({tag:b.tag,section:b.section,text:b.text.slice(0,400)}));
   }
   if(shopifyProductRequest(sourceUrl))preview=mergePublicProductPreview(preview,await extractShopifyProduct(sourceUrl,{deadlineAt}));
@@ -515,7 +518,7 @@ async function probe(t){
    if(t.roast_level&&roast(f.roast_level)!==roast(t.roast_level))errors.push('printed roast mismatch: '+t.roast_level);
   }
  }catch(e){errors.push(String(e));}
- return {expected:t,sourceUrl,fields:preview?.fields||{},conflicts:preview?.conflicts||[],source_facts:(preview?.source_facts||[]).filter(f=>['tasting_notes','roast_level','process','producer','variety','origin'].includes(f.field)).slice(0,16),selectedProse,html_sha256:response?.ok?createHash('sha256').update(response.html).digest('hex'):null,errors};
+ return {expected:t,sourceUrl,fields:preview?.fields||{},conflicts:preview?.conflicts||[],source_facts:(preview?.source_facts||[]).filter(f=>['tasting_notes','roast_level','process','producer','variety','origin'].includes(f.field)).slice(0,16),selectedProse,diagnostic,html_sha256:response?.ok?createHash('sha256').update(response.html).digest('hex'):null,errors};
 }
 const results=[];
 for(let i=0;i<targets.length;i+=3){
