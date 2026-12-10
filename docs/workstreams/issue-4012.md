@@ -35,3 +35,10 @@ Work-branch-only queue selects independently tested exact #4012 source, after co
 DIC_PREFLIGHT_VERIFIED development_sha=1b57e497e915c8656c83fe8301bc42cabe6d1d5c preflight_blob_sha=67e060f5f9542e4d786619ac700182ddc095e6d8
 
 Run the unchanged current main planner against exact provisional anchor 0068116310423059e7a6e9dce9a8a48fce59eaf1; no production changes, grants, deployment, provider writes or candidate ref writes by the workflow.
+
+
+## Actual publisher prepromotion (transfer only)
+
+DIC_PREFLIGHT_VERIFIED development_sha=1b57e497e915c8656c83fe8301bc42cabe6d1d5c preflight_blob_sha=67e060f5f9542e4d786619ac700182ddc095e6d8
+
+Canonical read-only planner 48629276238 SUCCESS, receipt tree bedfcb0581feb2bac08349083006306acf0cc973 exactly reconstructed (426 deltas, 3 restored unrelated runtime paths, 272 restored workflow paths, 149 excluded unready tests). Frozen candidate 8d9d91c3bfa81ee4c41317bb448561b2a98651c1, four native push workflows for five jobs running: 48629595356, 48629595327, 48629595284, 48629595197. Exact actual main read-only parity waits on their terminal success. No grants, release or provider writes.
