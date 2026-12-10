@@ -1,0 +1,26 @@
+name: DIC five-roaster nonpublishing publisher parity
+on:
+  push:
+    branches:
+      - audit/issue33-five-roasters-publisher-parity-20261209
+permissions:
+  contents: read
+  actions: read
+  checks: read
+jobs:
+  publisher-parity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: 5e037c562d7c5c146b5872e84464d83ba5983e67
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '22'
+      - name: Verify live source isolation and exact five candidate receipts with main publisher gates
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/release/verify-certified-ready-evidence.mjs d47563545d58c0f3109a5de0e9b742ee910a067b
