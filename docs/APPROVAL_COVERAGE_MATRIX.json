@@ -1070,6 +1070,35 @@
         }
       ],
       "delivery_evidence": "November 29 native Netlify READY/current 6b0c55e3dba4b0a6fb83a2fb exact release e124071d725c7d5719b95890051d41f1ac054757 from frozen 341c4eec33ac29f802c25d688ab1608b26e786d2. Sole consumed grant DIC-20261129-READY1AUTOFILL-01; controller46285433454 and acceptance46285433432/46285499378 SUCCESS. Exact five candidate and four applicable development checks SUCCESS; development SQL NOT_APPLICABLE. Read-only capture46297433740/artifact15324428716 SHA25601b4d7c849cba0620a2dcd8986969572029351e18fedc805b1361dfec1785bf5 verifies released JS/manifest bytes on both hosts. Full public smoke FAILS manifest Content-Type application/octet-stream, separately tracked #3992; not a PASS or another release authorization. No signed-in/device production acceptance claimed."
+    },
+    {
+      "id": "walkthrough_v6_4001",
+      "decision_key": "UX-WALKTHROUGH-V6-20261209",
+      "scope": "Owner-approved media, guide and captions off by default, welcome and settings placement retained.",
+      "implementation": "Source-integrated V6 exact hash, source and native browser checks required.",
+      "device_acceptance": "RETIRED_NOT_REQUIRED; physical-device acceptance optional and not performed. Local guide playback at 390 and 1100px passed; fresh signed-in production capture not performed. Hosted exact-source CI and source isolation required.",
+      "assertions": [
+        {
+          "path": "site/cloud/help.js",
+          "contains": "8fd97805543d28578ee7a0622c46b44fd3242b407745b6776d42dcec5126aec9"
+        },
+        {
+          "path": "site/cloud/help.js",
+          "contains": "automatically approved after duplicate and conflict checks"
+        },
+        {
+          "path": "site/cloud/help.js",
+          "contains": "Start here · Web App"
+        },
+        {
+          "path": "site/cloud/help.js",
+          "absent": " default>"
+        },
+        {
+          "path": "tests/issue37-in-app-help.test.mjs",
+          "contains": "approved V6 guide starts with Web App installation"
+        }
+      ]
     }
   ],
   "active_gap_flags": [
