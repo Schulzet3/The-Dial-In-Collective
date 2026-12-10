@@ -1,0 +1,24 @@
+name: DIC Issue33 PERC and Picky current product audit
+on:
+  push:
+    branches:
+      - audit/issue33-perc-picky-20261209
+    paths:
+      - 'scripts/audit/issue33-perc-picky-live-probe.mjs'
+      - '.github/workflows/issue33-perc-picky-live-probe.yml'
+      - 'src/server/**'
+permissions:
+  contents: read
+jobs:
+  current-official-products:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '22'
+      - name: Run all current whole-bean selected official pages
+        run: node scripts/audit/issue33-perc-picky-live-probe.mjs
