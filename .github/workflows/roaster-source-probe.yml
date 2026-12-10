@@ -235,3 +235,18 @@ jobs:
           path: ${{ runner.temp }}/dic33-original603-focused/
           if-no-files-found: error
           retention-days: 1
+  issue33-three-roasters-current-official:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[dic-three-roasters]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '22'
+      - name: Check selected current official SEY Hydrangea Flower Child coffees
+        run: node scripts/audit/issue33-three-roasters-live-probe.mjs
