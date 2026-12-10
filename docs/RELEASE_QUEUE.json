@@ -12,7 +12,7 @@
       "issue": 4010,
       "title": "Public setup guide and V6 video before account creation",
       "state": "TESTING",
-      "merged_source_sha": null,
+      "merged_source_sha": "42f61340d6a1451932360943fefa583bd64f1dbe",
       "scope_paths": [
         "site/cloud/main.js"
       ],
@@ -21,14 +21,22 @@
         "tests/browser/cloud_owner_qa.py"
       ],
       "tests": [
-        "Focused Node source and actual signed-out Chromium mobile/desktop assertions added; exact CI pending."
+        "Focused Node source and actual signed-out Chromium mobile/desktop assertions added; exact CI pending.",
+        "Exact corrected PR head 7d9eafc57757135117934a234471ac2ea071ab42: approval 48603190441/149354890468, validate 48603190553/149354890947, cloud 48603190708/149354892820, mobile-browser 48603190708/149354893572, isolated SQL 48603190624/149354891715 all completed SUCCESS. Three disjoint HIGH Node shards, lint, one packaged build/import graph, actual signed-out 390px/1100px Chromium public setup guide and V6 video before signup, no account or mutation, normal signup/back preserved; isolated schema, signed HTTP ownership and snapshot checks successful. Targeted cloud lane not applicable; original603 skipped, not PASS.",
+        "PR #4011 nonforce merge [skip netlify] 42f61340d6a1451932360943fefa583bd64f1dbe, first parent bbde6e8f934d3629ee70539b09667bd80e3ef59c, exact entire Git tree d5a0259b6d8bd1d75b17ed35c094ab685ac41d01 equals tested PR head. Exact merged PUSH approval 48607918525/149371922106, validate 48607920692/149371929993, cloud 48607918537/149371921025 and mobile 48607918537/149371921724 observed in progress, not PASS. No duplicate dispatch."
       ],
-      "ci_runs": [],
+      "ci_runs": [
+        48603190441,
+        48603190553,
+        48603190708,
+        48603190624
+      ],
       "blockers": [
-        "Exact merged-source CI, combined frozen candidate certification and actual publisher parity not yet verified."
+        "Exact merged-source PUSH jobs pending; combined frozen candidate certification and actual publisher parity not yet verified."
       ],
       "owner_source": "Owner December 10, 2026: add a link to the setup guide on the website home screen before account creation so visitors can view the video and guide before deciding to sign up.",
-      "notes": "No Auth, admission, data, media, provider or production changes. Preserve existing #4008 READY certificate."
+      "notes": "No Auth, admission, data, media, provider or production changes. Preserve existing #4008 READY certificate.",
+      "pr": 4011
     },
     {
       "id": "DIC-Q-4008-admin-member-history",

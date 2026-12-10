@@ -12,3 +12,13 @@ DIC_PREFLIGHT_VERIFIED development_sha=bbde6e8f934d3629ee70539b09667bd80e3ef59c 
 DIC_PREFLIGHT_VERIFIED development_sha=bbde6e8f934d3629ee70539b09667bd80e3ef59c preflight_blob_sha=67e060f5f9542e4d786619ac700182ddc095e6d8
 
 Initial 7ef9dc6e exact PR browser job 149353750725 / run 48602854031 cheap import/build graph PASS; queue schema HOLD because TESTING row omitted required nullable merged_source_sha. Correct to explicit null until actual integration; no source/test/check weakening, no READY. Repeat failed exact-head validation and verify actual browser. Container direct GitHub DNS unavailable; native Actions is available.
+
+## December 10 UTC — exact PR checks and nonforce integration (TESTING)
+
+DIC_PREFLIGHT_VERIFIED development_sha=42f61340d6a1451932360943fefa583bd64f1dbe preflight_blob_sha=67e060f5f9542e4d786619ac700182ddc095e6d8
+
+Exact corrected PR head 7d9eafc57757135117934a234471ac2ea071ab42: approval 48603190441/149354890468, validate 48603190553/149354890947, cloud 48603190708/149354892820, mobile-browser 48603190708/149354893572, isolated SQL 48603190624/149354891715 all completed SUCCESS. Three disjoint HIGH Node shards, lint, one packaged build/import graph, actual signed-out 390px/1100px Chromium public setup guide and V6 video before signup, no account or mutation, normal signup/back preserved; isolated schema, signed HTTP ownership and snapshot checks successful. Targeted cloud lane not applicable; original603 skipped, not PASS.
+
+PR #4011 nonforce merge [skip netlify] 42f61340d6a1451932360943fefa583bd64f1dbe, first parent bbde6e8f934d3629ee70539b09667bd80e3ef59c, exact entire Git tree d5a0259b6d8bd1d75b17ed35c094ab685ac41d01 equals tested PR head. Exact merged PUSH approval 48607918525/149371922106, validate 48607920692/149371929993, cloud 48607918537/149371921025 and mobile 48607918537/149371921724 observed in progress, not PASS. No duplicate dispatch.
+
+Initial schema HOLD preserved; corrected head passed. No production or provider changes. Prior #4008 READY and all unrelated queue rows unchanged. Next: read the actual merged jobs above, reconcile completed receipts, stage a provisional combined queue via canonical current-main read-only planner and require five frozen jobs, actual prepromotion parity, staging ancestry, integrated approval and final live parity before READY. No duplicate CI or release.
