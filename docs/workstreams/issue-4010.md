@@ -22,3 +22,11 @@ Exact corrected PR head 7d9eafc57757135117934a234471ac2ea071ab42: approval 48603
 PR #4011 nonforce merge [skip netlify] 42f61340d6a1451932360943fefa583bd64f1dbe, first parent bbde6e8f934d3629ee70539b09667bd80e3ef59c, exact entire Git tree d5a0259b6d8bd1d75b17ed35c094ab685ac41d01 equals tested PR head. Exact merged PUSH approval 48607918525/149371922106, validate 48607920692/149371929993, cloud 48607918537/149371921025 and mobile 48607918537/149371921724 observed in progress, not PASS. No duplicate dispatch.
 
 Initial schema HOLD preserved; corrected head passed. No production or provider changes. Prior #4008 READY and all unrelated queue rows unchanged. Next: read the actual merged jobs above, reconcile completed receipts, stage a provisional combined queue via canonical current-main read-only planner and require five frozen jobs, actual prepromotion parity, staging ancestry, integrated approval and final live parity before READY. No duplicate CI or release.
+
+## December 10 UTC — exact merged native CI complete (TESTING)
+
+DIC_PREFLIGHT_VERIFIED development_sha=182ef5f61b7a5798f006fb637ea76600099fbc15 preflight_blob_sha=67e060f5f9542e4d786619ac700182ddc095e6d8
+
+Exact merged PUSH 42f61340d6a1451932360943fefa583bd64f1dbe approval 48607918525/149371922106, validate 48607920692/149371929993, cloud 48607918537/149371921025, mobile-browser 48607918537/149371921724 completed SUCCESS. Three disjoint HIGH Node shards, one lint, one packaged build and import graph, actual Chromium signed-out 390px/1100px guide/V6 before signup, no account/mutation and normal signup/back preserved (browser log 17:45:59 UTC); 82 accessibility assertions and synthetic existing Admin acceptance. SQL exact PR head completed SUCCESS and complete merged tree identical; no duplicate SQL run. Unrelated #33 R171 and selected shared-dependency workflows completed SUCCESS, not #33 certification. No real production or physical-device testing.
+
+All #4008 READY source/certificate and #33 queue records unchanged; main and release/production refs verified unchanged. Next canonical nonpublishing combined source plan; five frozen jobs and actual publisher parity required. No publication or production/provider writes.
