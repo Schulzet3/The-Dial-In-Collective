@@ -507,3 +507,63 @@ export function refineSelectedCoordinatedFlavoredSubstances(html,{clean,notes}={
  }
  return found.size===1?[...found][0]:'';
 }
+
+
+// Recover a short literal list from a selected coffee's direct sensory sentence
+// when the generic prose parser has left it blank or retained only its prefix.
+// These are bounded grammatical forms, not merchant-name or coffee-name rules.
+export function selectedCurrentDescriptionLiteralProfile(html,{clean,name}={}){
+ if(typeof html!=='string'||html.length>2_000_000||typeof clean!=='function'||!name)return null;
+ const blocks=productCoffeeProse(html,clean),title=fold(name);
+ const heads=blocks.filter(b=>b.tag==='h1'&&!b.educational);
+ if(heads.length>1||heads.length===1&&fold(heads[0].text)!==title)return null;
+ const found=new Map();
+ const literal=raw=>{
+  const value=String(raw||'').trim().replace(/[, ]+$/,'');
+  const parts=value.split(/\s*(?:,|&|\band\b)\s*/iu).filter(Boolean);
+  if(parts.length<2||parts.length>6||parts.some(part=>part.length>50||
+    !/^[\p{L}\p{M}][\p{L}\p{M}'’ -]*$/u.test(part)||part.split(/\s+/).length>4||
+    /\b(?:coffee|bean|roast|process|brew|finish|texture|body|acidity|sweetness|producer|farm|variety|water|milk|syrup|ferment|cherries|dried seeds?|offers?|reveals?|brings?|supported|unfolds?|throughout)\b/iu.test(part)))return '';
+  return normalizeExplicitCoffeeTastingNotes(parts.join(', '));
+ };
+ for(const b of blocks){
+  if(!['p','div','span'].includes(b.tag)||b.educational||b.text.length>2200)continue;
+  const section=fold(b.section);
+  const story=/^(?:the deets|the story|coffee story|the details|about this coffee|about the coffee)$/u.test(section);
+  if(section&&section!==title&&!story&&!/^(?:product info|product information|product description|description|coffee description|coffee details|tasting notes|overview)$/u.test(section))continue;
+  const sentences=b.text.split(/(?<=[.!?])\s+/u).slice(0,24);
+  for(let i=0;i<sentences.length;i++){
+   const sentence=sentences[i].trim();
+   if(sentence.length>420)continue;
+   // Ignore any negative, historical, educational or hypothetical prefix.
+   // The bounded "and none of..." tail in a direct cup claim is not a flavor.
+   const positive=sentence.replace(/,\s*and none of [^.!?]+[.!?]?$/iu,'');
+   if(NONCURRENT_COFFEE_PROSE.test(positive)||/\b(?:if|unless|might|could|would|depending|previous|another|other coffees?|added|milk|prepared|served)\b/iu.test(positive))continue;
+   let match=positive.match(/^(?:vibrant|bright|delicate|distinct|clear|pronounced|expressive|rich|sweet|floral)\s+notes of\s+(.{3,160}?)\s+are supported by\b/iu);
+   let raw=match?.[1],method='';
+   if(!raw){
+    match=positive.match(/^As (filter coffee|espresso),\s+it reveals notes of\s+(.{3,160}?)(?:,\s*supported by\b|[.!?]?$)/iu);
+    if(match){method=match[1].toLowerCase();raw=match[2];}
+   }
+   if(!raw&&story){
+    match=positive.match(/^The result is [^.!?]{3,100}?\bcoffee with waves of\s+(.{3,160}?)[.!?]?$/iu);
+    if(match)raw=match[1];
+    if(!raw){
+     match=positive.match(/^The result is [^.!?]{3,100}?,\s*with ([\p{L}]+) notes,\s*hints of\s+(.{3,160}?),\s*(?:an?|the)\s+[^.!?]{1,30}\btexture\b/iu);
+     if(match)raw=match[1]+', '+match[2];
+    }
+    if(!raw){
+     match=positive.match(/^Look for (?:a|an) [^.!?]{0,65}?\bcup with (?:smooth|distinct|clear|rich|sweet) notes of\s+(.{3,160}?)[.!?]?$/iu);
+     if(match)raw=match[1];
+    }
+    if(!raw&&i>0&&/\bthis coffee focuses on (?:sweet,?\s+)?(?:baking )?spices[.!?]?$/iu.test(sentences[i-1])){
+     match=positive.match(/^Think\s+(.{3,100}?)[.!?]?$/iu);
+     if(match)raw=match[1];
+    }
+   }
+   const value=literal(raw);
+   if(value)found.set(fold(value),{value,method,section:b.section,quote:sentence.slice(0,420)});
+  }
+ }
+ return found.size===1?[...found.values()][0]:null;
+}

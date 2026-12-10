@@ -80,7 +80,7 @@ import {equivalentCoffeeProductNames,preferredCoffeeRoasterName,selectedCoffeeNa
 import {isolateCoffeeIdentityCohorts} from './coffee-source-identity-scope.mjs';
 import {extractCoffeeGeographyEntityRoles,cleanCoffeeGeographyEntityPrefix} from './coffee-geography-entity-roles.mjs';
 import {extractProductImageTextEvidence,extractProductFlavorEvidence,extractProductFlavorProfileEvidence,refineSelectedNamedTastingNotes,normalizeExplicitCoffeeTastingNotes,equivalentCoffeeTastingNotes,coffeeTastingNotesSubset} from './coffee-flavor-evidence.mjs';
-import {refineSelectedDescriptionSensory,refineSelectedCurrentLiteralFinish,refineSelectedCurrentCoordinatedFinish,refineSelectedCurrentTrailingFlavorNote,refineSelectedCurrentFlavorBase,refineSelectedCurrentSensoryArc,selectedCoffeeSupplementalTastingProse,selectedCurrentNarrativeAdditionalTastingNote,selectedCurrentMultiSentenceNarrativeNotes,selectedCurrentProductOvertone,selectedCurrentIntrinsicAromaContext,selectedCurrentUnlabeledFlavorPair,refineSelectedCoordinatedFlavoredSubstances} from './coffee-selected-description-sensory.mjs';
+import {refineSelectedDescriptionSensory,refineSelectedCurrentLiteralFinish,refineSelectedCurrentCoordinatedFinish,refineSelectedCurrentTrailingFlavorNote,refineSelectedCurrentFlavorBase,refineSelectedCurrentSensoryArc,selectedCoffeeSupplementalTastingProse,selectedCurrentNarrativeAdditionalTastingNote,selectedCurrentMultiSentenceNarrativeNotes,selectedCurrentProductOvertone,selectedCurrentIntrinsicAromaContext,selectedCurrentUnlabeledFlavorPair,refineSelectedCoordinatedFlavoredSubstances,selectedCurrentDescriptionLiteralProfile} from './coffee-selected-description-sensory.mjs';
 import {selectedCoffeeMilkSensoryContext} from './coffee-selected-milk-sensory-context.mjs';
 import {selectedFlavoredProductLiteralNotes,isCoarseFlavoredProductTaxonomy} from './coffee-selected-flavored-taxonomy.mjs';
 import {coffeeHtmlElements} from './coffee-html-structure.mjs';
@@ -227,7 +227,7 @@ function readableRoaster(s){
 }
 function publishedRoaster(value){
  const text=String(value||'').trim();
- if(!text||/^(?:my store|online store|store|shopify|home|products?|vendor[- _]?unknown|unknown|single[ -]origin(?:\s*[|:/-].*)?)$/i.test(text)||
+ if(!text||/https?:\/\//i.test(text)||/^(?:my store|online store|store|shopify|home|products?|vendor[- _]?unknown|unknown|single[ -]origin(?:\s*[|:/-].*)?)$/i.test(text)||
    /^[A-Z0-9_-]{2,12}\s+ONLINE$/.test(text)||ORIGIN_COUNTRIES.has(keyOf(text)))return '';
  return readableRoaster(text);
 }
@@ -393,6 +393,7 @@ function selectedDistrictLabelNarrativeDisagreement(product,clean,selectedName){
 
 const conflictsByFields=new WeakMap();
 const structuredFlavorByFields=new WeakMap();
+const selectedDescriptionProfileByFields=new WeakMap();
 // Public-only evidence for a member to compare.  Never submit these candidates
 // automatically; canonical fields still use the existing conflict gate.
 const reviewCandidatesByFields=new WeakMap();
@@ -1102,6 +1103,17 @@ function productDetails(fields,p){
  const rawDescription=String(p.description??'');
  const currentDescription=rawDescription&&rawDescription.length<=160000?canonicalIdentityScope(fields,rawDescription,'product_json'):'';
  const description=currentDescription?canonicalComponentScope(fields,currentDescription):'';
+ // Selected Product JSON descriptions are first-party product evidence, not
+ // generic SEO. Their plain-text blocks can be absent from the selected HTML
+ // view after storefront rendering. Preserve conflicting structured lists.
+ if(description){
+  const literal=selectedCurrentDescriptionLiteralProfile('<main><div>'+description+'</div></main>',{clean,name:fields.name});
+  if(literal){
+   const prior=selectedDescriptionProfileByFields.get(fields);
+   if(!selectedDescriptionProfileByFields.has(fields))selectedDescriptionProfileByFields.set(fields,literal);
+   else if(prior&&!equivalentCoffeeTastingNotes(prior.value,literal.value))selectedDescriptionProfileByFields.set(fields,null);
+  }
+ }
  rememberGeographyEntityRoles(fields,description);
  // Release descriptions must be tied to this EXACT selected Product, never
  // to storefront banners, related coffees, publish dates or URL slugs.
@@ -2307,6 +2319,36 @@ export function extractPublicCoffeeFacts(html,{source_url}={}){
       value:directSelected.explicit_tastes_like,source_url,source_type:'html',
       section:'Exact selected product literal tasting description'});
   }
+  // Recover a literal current product description list only if the stronger
+  // direct printed/structured profile is absent and any prior prose is a
+  // compatible subset. Keep the exact source and any brewing-method qualifier.
+  const literalStructuredPrior=structuredFlavorByFields.get(fields);
+  if(!printedNotes.length&&!conflicts.has('tasting_notes')&&
+     (!literalStructuredPrior||selectedDescriptionProfileByFields.get(fields))){
+   const visible=selectedCurrentDescriptionLiteralProfile(currentProduct,{clean,name:fields.name});
+   const structured=selectedDescriptionProfileByFields.get(fields);
+   const compatibleProfiles=!(selectedDescriptionProfileByFields.has(fields)&&!structured)&&
+    (!visible||!structured||equivalentCoffeeTastingNotes(visible.value,structured.value));
+   const profile=compatibleProfiles?(visible||structured):null;
+   const existing=fields.tasting_notes||'';
+   // A structured narrative is sometimes parsed as the entire "notes of X,
+   // supported by Y" sentence. Shorten only the SAME literal phrase from
+   // the exact description, never an independent labeled/structured list.
+   const supportedPrefix=existing.match(/^(.{3,160}?),\s*supported by\b[^.!?]{3,180}$/iu);
+   const exactProse=!!(profile&&supportedPrefix&&
+    equivalentCoffeeTastingNotes(supportedPrefix[1],profile.value)&&
+    keyOf(profile.quote).includes(keyOf(existing)));
+   const compatible=!existing||exactProse||existing.split(/\s*(?:,|&|\band\b)\s*/iu).filter(Boolean).every(part=>
+    keyOf(profile?.value||'').includes(keyOf(part)));
+   if(profile&&compatible&&(!literalStructuredPrior||exactProse&&
+      equivalentCoffeeTastingNotes(literalStructuredPrior,existing))){
+    fields.tasting_notes=profile.value;
+    seoFallbackByFields.get(fields)?.delete('tasting_notes');
+    if(source_facts.length<384)source_facts.push({field:'tasting_notes',
+     label:profile.method?'Selected '+profile.method+' tasting notes':'Selected direct tasting description',
+     value:profile.value,source_url,source_type:visible?'html':'product_json',section:profile.method?'Selected '+profile.method+' description':profile.section||'Selected product description'});
+   }
+  }
   // Current exact selected named flavor prose can add exactly one seller-
   // printed literal note only after ranked printed/current notes exist. Never
   // use SEO, another coffee, historical, conditional or unrelated description.
@@ -3477,6 +3519,24 @@ if(fields.origin&&!conflicts.has('origin')){
  }
 
  // An extracted value is a suggestion, never proof of an official source.
+ // A producer brand in the selected structured Product is not the
+ // storefront roaster. Replace it only when the published producer repeats
+ // that brand, and the exact product title suffix names a same-host merchant.
+ // This does not identify arbitrary sellers or infer names from domain text.
+ if(fields.roaster&&fields.producer){
+  const rawTitle=clean((html.match(/<title\b[^<>]{0,2000}>([\s\S]{1,500}?)<\/title>/i)||[])[1]||'',500);
+  const pieces=rawTitle.split(/\s+[|–—]\s+/),merchant=publishedRoaster(pieces.at(-1)||'');
+  const producerKey=keyOf(fields.producer),roasterKey=keyOf(fields.roaster);
+  let merchantMatchesHost=false;
+  try{
+   const hostname=new URL(source_url).hostname.toLowerCase();
+   merchantMatchesHost=hostname.split('.').slice(0,-1).some(part=>keyOf(part)===keyOf(merchant));
+  }catch{}
+  if(pieces.length>=2&&merchant&&merchantMatchesHost&&
+     keyOf(pieces.slice(0,-1).join(' '))===keyOf(fields.name)&&
+     (producerKey===roasterKey||producerKey.startsWith(roasterKey)&&roasterKey.length>=12)&&
+     (!siteName||keyOf(siteName)===keyOf(merchant)))fields.roaster=merchant;
+ }
  // Keep unexpected/absent facts blank instead of guessing.
  return {ok:true,source:'unverified_public_page',fields,available:Object.keys(fields),
   ...(explicitlyRotatingCoffeeOrigin(canonicalProduct)||explicitlyRotatingCoffeeOrigin(p?.description)?{origin_confirmation_required:true}:{}),
