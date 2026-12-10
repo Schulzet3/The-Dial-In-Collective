@@ -3382,6 +3382,10 @@ if(fields.origin&&!conflicts.has('origin')){
    })&&productCoffeeProse(canonicalProduct,clean).some(b=>
     /\b(?:small[ -]?holders?|farmers?|growers?)\b/iu.test(b.text)&&
     /\b(?:washing\s+station|processing\s+station|station\s+(?:process|receiv|collect))\b/iu.test(b.text));
+  // A selected unlabelled station phrase can also be overcaptured as the
+  // whole Producer value (for example "NAME washing station in REGION").
+  // The facility is still not an individually corroborated coffee grower.
+  const namedStationDescriptor=/\b(?:washing|processing)\s+(?:station|mill)\b/iu.test(person);
   const directProducerCaption=source_facts.some(f=>
    f.section!=='Different coffee in the source'&&f.field==='producer'&&
    /^(?:producer|grower|farmer)$/iu.test(String(f.label||'').trim())&&
@@ -3390,7 +3394,7 @@ if(fields.origin&&!conflicts.has('origin')){
    const s=normalized(b.text),name=normalized(person),at=s.indexOf(name);
    return at>=0&&/^(?:\s+(?:grows?|cultivates?|harvests?|farms?|produces?)\s+(?:(?:this|the|selected|our|their)\s+)?(?:coffee|cherries|beans)\b)/iu.test(s.slice(at+name.length));
   });
-  if((facilityOwner||namedReceivingStation)&&!directProducerCaption&&!currentGrowing){
+  if((facilityOwner||namedReceivingStation||namedStationDescriptor)&&!directProducerCaption&&!currentGrowing){
    const reason=facilityOwner
     ?'Selected processing-station owner, not independently verified coffee-growing producer'
     :'Selected named receiving station, not the smallholder coffee grower';
