@@ -19154,9 +19154,9 @@
       "id": "DIC-Q-4001-walkthrough-v6",
       "issue": 4001,
       "title": "Approved V6 first-shot walkthrough and Getting Started guide",
-      "state": "TESTING",
+      "state": "READY",
       "owner_source": "December 9 owner explicitly approved V6, Drive overwrite and ready-to-publish preparation; no publication.",
-      "merged_source_sha": null,
+      "merged_source_sha": "bffc6b2f9f1718d5fa56b81cb38b48eec91a904d",
       "scope_paths": [
         "site/cloud/help.js",
         "site/cloud/main.js",
@@ -19173,13 +19173,18 @@
         "tests/browser/cloud_owner_qa.py"
       ],
       "tests": [
-        "Exact approved MP4 hash, 130.60s, native local guide playback 390px and 1100px, full decode/visual QA; Drive readback exact. Isolated immutable Git blob transfer 48481179339 SUCCESS."
+        "Exact approved MP4 hash, 130.60s, native local guide playback 390px and 1100px, full decode/visual QA; Drive readback exact. Isolated immutable Git blob transfer 48481179339 SUCCESS.",
+        "Corrected PR head 53c7d3174c8d756f0610e3d62a7cb237e45fade4: all five required jobs SUCCESS (four native runs); nonforce merge tree identical. Separate original241 fresh source probe blocked by source_access_challenge; its 16 parser regressions passed and original603 work remains excluded."
       ],
-      "ci_runs": [],
-      "blockers": [
-        "Integrated-source CI and frozen READY batch certification required."
+      "ci_runs": [
+        48482328088,
+        48482327839,
+        48482327860,
+        48482327885
       ],
-      "notes": "Exact V6 bytes; optional captions off by default, transcript and native controls retained. Disclosed source replay accepted. No production writes or deployment."
+      "blockers": [],
+      "notes": "Exact V6 bytes; optional captions off by default, transcript and native controls retained. Disclosed source replay accepted. No production writes or deployment. Provisional certification branch only until frozen five-check and publisher parity evidence is verified. Source merge bffc6b2f9f1718d5fa56b81cb38b48eec91a904d.",
+      "pr": 4006
     }
   ],
   "history": [
