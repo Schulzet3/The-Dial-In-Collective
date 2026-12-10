@@ -3,7 +3,7 @@ import {secureOrigin,isAccessDenied} from '../cloud/client.js';
 import {e} from '../lib/ui.js';
 import {applyAppearance,readAppearance} from '../cloud/appearance.js';
 applyAppearance(readAppearance(),{remember:false});
-import {renderAdminDashboard,renderAdminDenied,renderAdminDeleteAccountPrompt} from './view.js';
+import {renderAdminDashboard,renderAdminDenied,renderAdminDeleteAccountPrompt,memberHistoryId,validateAdminMemberHistoryPage} from './view.js';
 import {enableAdminPush,disableAdminPush,getAdminPushStatus} from './push.js';
 
 const root=document.querySelector('#admin-root');
@@ -21,12 +21,15 @@ async function start(){
  let searchText='';
  let records={};
  let access=null;
+ let memberHistory=null;
+ const clearMemberHistory=()=>{memberHistory=null;root.querySelector('#admin-member-history')?.remove?.();};
+ const accountRows=()=>Array.isArray(records.accounts?.items)&&!records.accounts.error?records.accounts.items:(access?.members||[]);
  let signupRequests=null,signupOffset=0,lastAttentionCount=null;
  let pushStatus='unknown';
  const openSections=new Set();
  const openCoffeeGroups=new Set();
  const invalidate=message=>{
-  pendingAccountDelete=null;mergeChoices=Object.create(null);comparisons=Object.create(null);records={};access=null;pendingSectionRefresh=false;invalidated=true;root.innerHTML=renderAdminDenied(message);
+  pendingAccountDelete=null;mergeChoices=Object.create(null);comparisons=Object.create(null);records={};access=null;memberHistory=null;pendingSectionRefresh=false;invalidated=true;root.innerHTML=renderAdminDenied(message);
  };
  try {
   secureOrigin();
@@ -98,6 +101,12 @@ async function start(){
       pending_deletions:nextAccess?.pending_deletions||[]
     }:nextAccess):null;
      signupRequests=nextSignups;
+     const historyRequest=memberHistory;
+     if(historyRequest&&loadAccess&&openSections.has('accounts')&&accountRows().some(row=>row.id===historyRequest.id)){
+      const historyPages=await Promise.all(['coffees','shots'].map(async kind=>{try{const offset=historyRequest.offsets[kind];const data=await adminRpc('dic_admin_member_history',{p_member_id:historyRequest.id,p_kind:kind,p_offset:offset,p_limit:50});return [kind,validateAdminMemberHistoryPage(data,historyRequest.id,kind,offset)];}catch(error){if(isAccessDenied(error))throw error;return [kind,{error:true}];}}));
+      if(invalidated)return;
+      if(memberHistory===historyRequest&&openSections.has('accounts'))memberHistory={...historyRequest,pages:Object.fromEntries(historyPages)};
+     }else if(historyRequest)clearMemberHistory();
      const stats=dashboard?.counts||{};
      lastAttentionCount=['pending_verified_accounts','pending_coffees','conflicts','unfinished_account_deletions'].reduce((total,key)=>total+(Number.isSafeInteger(Number(stats[key]))?Number(stats[key]):0),0);
     // Keep the comparison scoped to a bounded, admin-authorized server search.
@@ -116,7 +125,7 @@ async function start(){
 
     pushStatus=await getAdminPushStatus().catch(()=> 'unknown');
     if(invalidated)return;
-    root.innerHTML=renderAdminDashboard(dashboard,access,null,mergeChoices,records,{openSections,openCoffeeGroups,searchText,comparisons,signupRequests,pushStatus});
+    root.innerHTML=renderAdminDashboard(dashboard,access,null,mergeChoices,records,{openSections,openCoffeeGroups,searchText,comparisons,signupRequests,pushStatus,memberHistory});
    }finally{if(trigger)trigger.disabled=false;}
   }
   function actionMessage(message){
@@ -197,7 +206,7 @@ async function start(){
     const newOpen=!openSections.has(kind);
     openSections.add(kind);
     if(newOpen&&kindsForSection(kind).length)requestSectionRefresh();
-   }else openSections.delete(kind);
+   }else{openSections.delete(kind);if(kind==='accounts')clearMemberHistory();}
   },true);
   root.addEventListener?.('change',event=>{
    if(event.target?.name!=='is_decaf')return;
@@ -214,7 +223,7 @@ async function start(){
     const term=String(event.target.elements?.namedItem?.('query')?.value||'').trim();
     if(term.length>80){actionMessage('Search must be 80 characters or fewer.');return;}
     guarded(async()=>{
-     searchText=term;recordPages=Object.fromEntries(RECORD_KINDS.map(k=>[k,0]));
+     clearMemberHistory();searchText=term;recordPages=Object.fromEntries(RECORD_KINDS.map(k=>[k,0]));
      await refresh();
     });return;
    }
@@ -254,12 +263,25 @@ async function start(){
    if(!button)return;
    const action=button.dataset.action||'refresh';
    if(action==='admin-search-clear'){
-    guarded(async()=>{searchText='';recordPages=Object.fromEntries(RECORD_KINDS.map(k=>[k,0]));await refresh();});return;
+    guarded(async()=>{clearMemberHistory();searchText='';recordPages=Object.fromEntries(RECORD_KINDS.map(k=>[k,0]));await refresh();});return;
+   }
+   if(action==='member-history-open'){
+    const id=button.dataset.id,row=accountRows().find(item=>item.id===id);
+    if(!memberHistoryId(id)||!row||!openSections.has('accounts'))return;
+    guarded(async()=>{clearMemberHistory();memberHistory={id,email:row.email,offsets:{coffees:0,shots:0},pages:{}};await refresh();root.querySelector('#admin-member-history')?.focus?.();});return;
+   }
+   if(action==='member-history-close'){
+    guarded(async()=>{const id=memberHistory?.id;clearMemberHistory();await refresh();Array.from(root.querySelectorAll('[data-action="member-history-open"]')).find(node=>node.dataset.id===id)?.focus?.();});return;
+   }
+   if(action==='member-history-page'){
+    const kind=button.dataset.kind,offset=Number(button.dataset.offset);
+    if(!memberHistory||!['coffees','shots'].includes(kind)||!Number.isSafeInteger(offset)||offset<0||offset>1000000)return;
+    guarded(async()=>{memberHistory={...memberHistory,offsets:{...memberHistory.offsets,[kind]:offset},pages:{}};root.querySelector('#admin-member-history')?.remove?.();await refresh();root.querySelector('#admin-member-history')?.focus?.();});return;
    }
    if(action==='record-page'){
     const kind=button.dataset.kind,offset=Number(button.dataset.offset);
     if(!RECORD_KINDS.includes(kind)||!Number.isSafeInteger(offset)||offset<0)return;
-    guarded(async()=>{recordPages[kind]=offset;const target=kind;openSections.add(target);await refresh();root.querySelector('#admin-'+target)?.scrollIntoView?.({block:'start'});});return;
+    guarded(async()=>{if(kind==='accounts')clearMemberHistory();recordPages[kind]=offset;const target=kind;openSections.add(target);await refresh();root.querySelector('#admin-'+target)?.scrollIntoView?.({block:'start'});});return;
    }
    if(action==='edit-toggle'){
     const form=Array.from(root.querySelectorAll('[data-record-form]')).find(f=>f.dataset.id===button.dataset.id);

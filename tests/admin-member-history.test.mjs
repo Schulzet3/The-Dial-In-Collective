@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {renderAdminAccessPanel,renderAdminMemberHistory,validateAdminMemberHistoryPage} from '../site/admin/view.js';
+const id='10000000-0000-4000-8000-000000000001',other='20000000-0000-4000-8000-000000000001';
+const page=(kind,items,total=items.length,offset=0)=>({member_id:id,kind,items,total,offset});
+test('admitted active, admin and removed accounts offer history without altering access actions',()=>{
+ const html=renderAdminAccessPanel({members:[{id,email:'<owner>',admin:true},{id:other,email:'member',enabled:false}]});
+ assert.equal((html.match(/data-action="member-history-open"/g)||[]).length,2);
+ assert.ok(html.includes('&lt;owner&gt;'));assert.ok(html.includes('Restore Access'));
+});
+test('exact identity and category, valid page size and owner on every row required',()=>{
+ const good=page('shots',[{id:other,owner_id:id}]);
+ assert.equal(validateAdminMemberHistoryPage(good,id,'shots',0),good);
+ for(const bad of [{...good,member_id:other},{...good,offset:50},{...good,total:-1},{...good,items:[{id:other,owner_id:other}]},{...good,items:Array(51).fill(good.items[0])}])assert.throws(()=>validateAdminMemberHistoryPage(bad,id,'shots',0));
+ assert.throws(()=>validateAdminMemberHistoryPage(good,id,'coffees',0));
+});
+test('history renders zero-shot coffees, shot metrics and ratings, never renders raw notes or edit controls',()=>{
+ const html=renderAdminMemberHistory({id,email:'<member>',pages:{coffees:page('coffees',[{id,owner_id:id,coffee_name:'<coffee>',shot_count:0,status:'verified'}]),shots:page('shots',[{id:other,owner_id:id,library_entry_id:id,coffee_name:'Fixture',dose_g:18,yield_g:36,time_s:25,clarity:5,notes:'PRIVATE'}])}});
+ for(const text of ['&lt;member&gt;','&lt;coffee&gt;','0 shots','18 g in / 36 g out','Clarity 5','Close History'])assert.ok(html.includes(text),text);
+ assert.ok(!html.includes('PRIVATE'));assert.ok(!html.includes('data-record-form'));
+ assert.ok(html.includes('id="admin-member-library-'+id+'"'));assert.ok(html.includes('href="#admin-member-library-'+id+'"'));
+ const offPage=renderAdminMemberHistory({id,pages:{coffees:page('coffees',[]),shots:page('shots',[{id:other,owner_id:id,library_entry_id:id}])}});
+ assert.ok(offPage.includes('Library entry: '+id));assert.ok(!offPage.includes('href="#admin-member-library-'));
+});
+test('empty pages, errors and independent pagination are distinguishable',()=>{
+ const html=renderAdminMemberHistory({id,pages:{coffees:page('coffees',[],75,50),shots:{error:true}}});
+ assert.ok(html.includes('No saved coffees on this page'));assert.ok(html.includes('History unavailable'));assert.ok(html.includes('data-kind="coffees"'));assert.ok(!html.includes('data-kind="shots"'));
+});

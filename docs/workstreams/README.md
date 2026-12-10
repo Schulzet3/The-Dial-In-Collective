@@ -1,5 +1,7 @@
 # Scoped GitHub Work Journals
 
+- [Issue #4008 Admin account coffee and shot history](issue-4008.md) — owner-authorized read-only account drilldown, TESTING; use live queue for readiness.
+
 - [Issue #33 December 9 eight-roaster frozen certification](ops-issue33-eight-roasters-certification-20261209.md) — exact combined candidate, 71/71 accessible product checks, resource repair and release isolation.
 
 - [Issue #33 Dec 9 Prodigal, Caffè Lusso, Substance Café selected-source repair](ops-issue33-prodigal-lusso-substance-20261209.md) — 42/42 checked current official products, 13/13 focused tests; native integration and frozen certification pending.

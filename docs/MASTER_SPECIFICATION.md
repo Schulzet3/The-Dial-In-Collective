@@ -1,3 +1,9 @@
+## December 10, 2026 — Owner-Locked Admin member history (#4008)
+
+**ADMIN-MEMBER-HISTORY-20261210 (Locked).** An admitted administrator can select an exact member UUID in the Accounts list to view their own saved coffees (including shared canonical coffees and zero-shot library entries) and logged shots, with separate bounded pages, counts, shot measurements and ratings. Include admitted removed-access accounts whose history is retained. Read-only, no new private note access, no Auth or approval changes, no other member's records in selected history, no Community or offline change. Existing separately authorized Admin record editing/notes remain unchanged. Development and nonpublishing READY preparation only; no production approval.
+
+---
+
 ## November 28, 2026 - Owner-Locked persistent shot defaults (#3987)
 
 **UX-SHOT-PERSISTENT-TEMPERATURE-DIALED-GRIND-20261128 (Locked).** For new shots with temperature tracking enabled, recall the latest valid saved actual temperature across all coffees and styles in the active setup version. Missing later temperatures do not erase it; leave blank only when no valid actual exists. Keep it editable and preserve exact Celsius storage and existing F/C display. For the same coffee and compatible active setup/version, calibration, basket, style and feed, prefer an actual all-five-green dialed-in grinder setting, respecting the selected successful recipe family and an eligible explicit Make Current favorite; later unsuccessful experiments do not replace it. Before a qualifying success, preserve the existing latest matching actual grind fallback. Never transfer grind across coffees or incompatible equipment. Preserve optional temperature tracking, dose behavior, blank new yield/time/ratings/notes, recommendations, private histories, account isolation and offline data. Historical edits retain their own original values.
