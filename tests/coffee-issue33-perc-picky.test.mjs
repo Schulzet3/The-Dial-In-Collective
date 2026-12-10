@@ -51,3 +51,12 @@ test('exact selected structured description preserves filter notes without inven
  assert.equal(result.fields.roast_level,undefined);
  assert.ok(result.source_facts?.some(f=>f.field==='tasting_notes'&&f.source_type==='product_json'&&f.label.includes('filter coffee')));
 });
+
+test('Explicit current selected notes outrank a different descriptive sentence',()=>{
+ const url='https://examplemerchant.com/product-page/estate-lot';
+ const page='<html><head><meta property="og:type" content="product"><meta property="og:title" content="Estate Lot"><meta property="og:site_name" content="Example Merchant"></head><body><main><h1>Estate Lot</h1><p>Tasting Notes: cherry, cocoa</p><p>Vibrant notes of stone fruit and ripe mango are supported by juicy citrus acidity.</p></main></body></html>';
+ const actual=extractPublicCoffeeFacts(page,{source_url:url});
+ assert.equal(actual.ok,true);
+ assert.match(actual.fields.tasting_notes||'',/cherry.*cocoa/i);
+ assert.doesNotMatch(actual.fields.tasting_notes||'',/mango/i);
+});
