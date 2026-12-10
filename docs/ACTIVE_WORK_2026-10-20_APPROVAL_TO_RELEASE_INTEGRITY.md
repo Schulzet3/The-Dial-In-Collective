@@ -1,6 +1,6 @@
 ## December 10 UTC — #4008 nonpublishing READY source certification [skip netlify]
 
-Exact merge f7dc0a0181f7ef5403ca0587b16a9f213e9d3bd3, frozen c9aee8feac891e5c221ad9581740f69e19f09c87, five native candidate jobs SUCCESS and actual unchanged main publisher parity 48572158632 SUCCESS. Exact queue blob a74450bf74a4b560ad9708826f24b2373a4cb279; only #4008 selected; no unready #33 drift. Integrated approval and live publisher readback pending before terminal completion. No publication or provider change. See [scoped journal](workstreams/issue-4008.md).
+Exact merge f7dc0a0181f7ef5403ca0587b16a9f213e9d3bd3, frozen c9aee8feac891e5c221ad9581740f69e19f09c87, five native candidate jobs SUCCESS and actual unchanged main publisher parity 48572158632 SUCCESS. Exact queue blob a74450bf74a4b560ad9708826f24b2373a4cb279; only #4008 selected; no unready #33 drift. Integrated approval 48573325613/job 149247008143 SUCCESS and final actual live publisher parity 48573440973/job 149247417886 SUCCESS at exact repaired development 56c043181e6fec28cdd220ea86eb9d773ac9f201. Development task complete at READY. No publication or provider change. See [scoped journal](workstreams/issue-4008.md).
 
 ## November 6, 2026 UTC — Issue #33 original603 #524/#80/#551 guarded current selected-source evidence VERIFIED; no parser fix (DEVELOPMENT ONLY) [skip netlify]
 
