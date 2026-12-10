@@ -556,7 +556,7 @@ class CloudApp {
    }
   if(this.authView==='check-email')return emailConfirmationView(this.confirmationEmail);
   const reset=this.authView==='reset',signup=this.authView==='signup';
-  return `<section class="welcome cloud-auth"><h2>${reset?'Reset Your Password':signup?'Create Your Account':'Welcome Back'}</h2><p class=helper>Your coffee, wherever you brew.</p><form id="auth-${this.authView}">${email()}${reset?'':password(signup)}${signup?freshHint:''}<button class="primary full space-top">${reset?'Send Recovery Email':signup?'Create Account':'Sign In'}</button></form><div class=row-actions>${button(signup||reset?'Back To Sign In':'Create An Account','auth-view',`data-view="${signup||reset?'signin':'signup'}"`,'text-button')}${!reset?button('Forgot Password?','auth-view','data-view="reset"','text-button'):''}</div></section>`;
+  return `<section class="welcome cloud-auth"><h2>${reset?'Reset Your Password':signup?'Create Your Account':'Welcome Back'}</h2><p class=helper>Your coffee, wherever you brew.</p><form id="auth-${this.authView}">${email()}${reset?'':password(signup)}${signup?freshHint:''}<button class="primary full space-top">${reset?'Send Recovery Email':signup?'Create Account':'Sign In'}</button></form>${!reset&&!signup?button('View Setup Guide &amp; Video','getting-started-guide','','secondary full space-top'):''}<div class=row-actions>${button(signup||reset?'Back To Sign In':'Create An Account','auth-view',`data-view="${signup||reset?'signin':'signup'}"`,'text-button')}${!reset?button('Forgot Password?','auth-view','data-view="reset"','text-button'):''}</div></section>`;
  }
  coffees(){
   const s=this.state,setup=M.activeSetup(s),w=M.workspace(s);

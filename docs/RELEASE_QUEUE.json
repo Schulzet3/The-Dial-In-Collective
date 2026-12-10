@@ -8,6 +8,29 @@
   },
   "items": [
     {
+      "id": "DIC-Q-4010-public-setup-guide",
+      "issue": 4010,
+      "title": "Public setup guide and V6 video before account creation",
+      "state": "TESTING",
+      "merged_source_sha": null,
+      "scope_paths": [
+        "site/cloud/main.js"
+      ],
+      "test_scope_paths": [
+        "tests/issue37-in-app-help.test.mjs",
+        "tests/browser/cloud_owner_qa.py"
+      ],
+      "tests": [
+        "Focused Node source and actual signed-out Chromium mobile/desktop assertions added; exact CI pending."
+      ],
+      "ci_runs": [],
+      "blockers": [
+        "Exact merged-source CI, combined frozen candidate certification and actual publisher parity not yet verified."
+      ],
+      "owner_source": "Owner December 10, 2026: add a link to the setup guide on the website home screen before account creation so visitors can view the video and guide before deciding to sign up.",
+      "notes": "No Auth, admission, data, media, provider or production changes. Preserve existing #4008 READY certificate."
+    },
+    {
       "id": "DIC-Q-4008-admin-member-history",
       "issue": 4008,
       "title": "Admin account-scoped coffee and shot history",

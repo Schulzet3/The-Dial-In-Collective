@@ -128,6 +128,33 @@ with sync_playwright() as p:
   print('BUNDLE START:',bundle()[:1000])
   raise
  checks.append('Sign-in view loads without local app state')
+ # #4010: public help is accessible before signup; no identity or mutation required.
+ for width in (390,1100):
+  page.set_viewport_size({'width':width,'height':844})
+  public_help=page.get_by_role('button',name='View Setup Guide & Video',exact=True)
+  assert public_help.is_visible()
+  assert public_help.bounding_box()['y'] < page.get_by_role('button',name='Create An Account',exact=True).bounding_box()['y']
+  public_help.click()
+  assert page.locator('#sheet-title').inner_text()=='Getting Started'
+  assert page.locator('#sheet .help-steps > li').count()==6
+  public_video=page.locator('#sheet video[data-guide-player]')
+  assert public_video.count()==1
+  assert public_video.get_attribute('controls') is not None
+  assert public_video.get_attribute('autoplay') is None
+  assert public_video.locator('source').get_attribute('src')=='/media/first-shot-walkthrough.mp4'
+  assert public_video.locator('track').get_attribute('default') is None
+  assert public_video.bounding_box()['width']<=page.locator('#sheet .sheet-content').bounding_box()['width']
+  assert page.evaluate('window.__who===null && window.__app.identity===null && window.__calls.length===0')
+  page.get_by_role('button',name='Close',exact=True).click()
+  assert page.get_by_role('button',name='Sign In',exact=True).is_visible()
+  assert page.locator('#sheet').is_hidden()
+ page.set_viewport_size({'width':390,'height':844})
+ page.get_by_role('button',name='Create An Account',exact=True).click()
+ assert page.get_by_role('heading',name='Create Your Account').is_visible()
+ assert page.get_by_role('button',name='View Setup Guide & Video',exact=True).count()==0
+ page.get_by_role('button',name='Back To Sign In',exact=True).click()
+ assert page.get_by_role('button',name='View Setup Guide & Video',exact=True).is_visible()
+ checks.append('Public 390px and 1100px setup guide and V6 video before signup; no account or mutation; normal signup/back preserved')
  page.locator('[name=email]').fill('owner@example.invalid');page.locator('[name=password]').fill('synthetic-password');page.get_by_role('button',name='Sign In',exact=True).click()
  page.get_by_role('heading',name='Account Approval Pending').wait_for()
  assert page.get_by_role('button',name='Check Approval Status').is_visible()
