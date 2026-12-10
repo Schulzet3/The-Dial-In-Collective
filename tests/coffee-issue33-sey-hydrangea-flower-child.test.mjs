@@ -113,3 +113,12 @@ test('Non-SEY selected coffee with source station is not subject to SEY exceptio
  assert.equal(actual.ok,true);
  assert.match(actual.fields.tasting_notes||'',/Huckleberry.*Sugar Cane.*Poppy/i);
 });
+
+test('Explicitly printed producer for another roaster remains eligible despite station context',()=>{
+ const url='https://flowerchildcoffee.com/products/las-perlitas-chiroso';
+ const actual=parse('Las Perlitas - Chiroso','Flower Child',
+  '<p>Producer: Worka Chelbessa</p><p>Worka Chelbessa washing station receives coffee from smallholder farmers.</p><p>Notes: Huckleberry, Sugar Cane, Poppy</p>',url);
+ assert.equal(actual.ok,true);
+ assert.equal(actual.fields.producer,'Worka Chelbessa');
+ assert.match(actual.fields.tasting_notes||'',/Huckleberry.*Sugar Cane.*Poppy/i);
+});
