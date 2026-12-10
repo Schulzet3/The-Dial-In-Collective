@@ -156,7 +156,7 @@ export function selectedCurrentNumberedCultivar(html,{name,clean}={}){
  const found=new Map();
  for(const b of exactBlocks(html,name,clean)){
   if(b.tag!=='p'||b.educational||!/^description$/iu.test(b.section)||b.text.length>900||NONCURRENT_COFFEE_PROSE.test(b.text))continue;
-  const m=b.text.match(/^Whole beans from [^.!?]{2,190}[.!?]\s*It is a\s+(\d{4,6})\s+variety\s+(?:natural|washed|honey)\s+processed\b/iu);
+  const m=b.text.match(/^Whole beans from [^.!?]{2,190}[,.!?]\s*It is a\s+(\d{4,6})\s+variety\s+(?:natural|washed|honey)\s+processed\b/iu);
   if(m)found.set(m[1],m[0]);
  }
  return found.size===1?{value:[...found.keys()][0],quote:[...found.values()][0]}:null;
@@ -180,7 +180,7 @@ export function selectedNumberedReserveNotes(html,{name,clean}={}){
 // Exact selected current growing roles, not exporters, unnamed families,
 // farm managers in general or the source's account of a different coffee.
 export function selectedDirectGrower(html,{name,clean}={}){
- const own=exactBlocks(html,name,clean).filter(b=>b.tag==='p'&&!b.educational&&b.text.length<=1500&&
+ const own=exactBlocks(html,name,clean).filter(b=>['p','div','span'].includes(b.tag)&&!b.educational&&b.text.length<=1500&&
    (key(b.section)===key(name)||/^description$/iu.test(b.section)||!b.section));
  const found=new Map(),antecedents=new Map();
  const person="([\\p{Lu}][\\p{L}\\p{M}'’-]{1,40}(?:\\s+[\\p{Lu}][\\p{L}\\p{M}'’-]{1,40}){1,4})";

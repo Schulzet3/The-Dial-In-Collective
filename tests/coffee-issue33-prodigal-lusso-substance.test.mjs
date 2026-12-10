@@ -66,3 +66,12 @@ test('whole-blend selected list description can establish washed components',()=
  const page='<main><h1>Classic Drip</h1><ul><li>Crafted with the timeless joy of a classic morning drip in mind, Classic Drip is a harmonious blend of washed Central American coffees, designed to offer a lively citrusy finish.</li></ul></main>';
  assert.match(selectedAllWashedBlend(page,{name:'Classic Drip',clean}),/washed/);
 });
+
+test('numbered cultivar comma clause and growing-effort sentence inside selected inline description',()=>{
+ const page='<main><h1>Hill Lot</h1><h2>Description</h2><p>Whole beans from Guji in Ethiopia, it is a 74140 variety natural processed. After a few hours after roasting, we can say the coffee tastes :</p><p>Variety: heirloom</p></main>';
+ assert.equal(selectedCurrentNumberedCultivar(page,{name,clean}).value,'74140');
+ assert.equal(extractPublicCoffeeFacts(page,{source_url}).fields.variety,'74140');
+ const grow='<main><h1>Hill Lot</h1><h2>Hill Lot</h2><div>Just seven years ago, the land where this coffee grew was partially abandoned. For the past three years, Tirso Castro has been spearheading the growing effort which resulted in this beautiful coffee. The property is quite large.</div></main>';
+ assert.equal(selectedDirectGrower(grow,{name,clean}).value,'Tirso Castro');
+ assert.equal(selectedDirectGrower(grow.replace('<h2>Hill Lot','<h2>Customer Reviews'),{name,clean}),null);
+});

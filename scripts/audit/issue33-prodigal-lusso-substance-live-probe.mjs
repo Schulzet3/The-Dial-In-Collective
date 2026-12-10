@@ -569,7 +569,7 @@ async function probe(t){
    const page=compact||response.html;
    const h1=page.match(/<h1\b[^>]*>[\s\S]*?<\/h1>/i);
    diagnostic={title:clean(page.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1]||'',500),meta:page.match(/<meta\b[^>]*(?:og:site_name|application-name|og:title)[^>]*>/gi)?.slice(0,12)||[],headings:productCoffeeProse(page,clean).filter(b=>/^h[1-6]$/.test(b.tag)).slice(0,20).map(b=>({tag:b.tag,text:b.text.slice(0,250)})),hero:h1?clean(page.slice(h1.index,h1.index+18000),2200):'',heroHtml:h1&&t.roaster==='Prodigal'?page.slice(h1.index,h1.index+6500).replace(/\s+/g,' '):'',siteNames:[...page.matchAll(/"(?:@type|name|url)"\s*:\s*"([^"]{1,170})"/g)].slice(0,45).map(m=>m[0])};
-   selectedProse=productCoffeeProse(compact||response.html,clean).filter(b=>!b.educational&&/tast|when hot|when warm|when cold|notes|process|variet|producer/i.test(b.text)).slice(0,14).map(b=>({tag:b.tag,section:b.section,text:b.text.slice(0,400)}));
+   selectedProse=productCoffeeProse(compact||response.html,clean).filter(b=>!b.educational&&/tast|when hot|when warm|when cold|notes|process|variet|producer|growing effort/i.test(b.text)).slice(0,14).map(b=>({tag:b.tag,section:b.section,text:b.text.slice(0,400)}));
   }
   if(shopifyProductRequest(sourceUrl))preview=mergePublicProductPreview(preview,await extractShopifyProduct(sourceUrl,{deadlineAt}));
   if(!preview?.ok)errors.push('UNPARSED: '+(response?.reason||preview?.reason||'unknown'));
