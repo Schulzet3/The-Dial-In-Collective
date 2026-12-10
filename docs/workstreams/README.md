@@ -1,6 +1,6 @@
 # Scoped GitHub Work Journals
 
-- [Issue #4008 Admin account coffee and shot history](issue-4008.md) — owner-authorized read-only account drilldown, TESTING; use live queue for readiness.
+- [Issue #4008 Admin account coffee and shot history](issue-4008.md) — owner-authorized read-only account drilldown, source-certified READY; no publication; use live queue for readiness.
 
 - [Issue #33 December 9 eight-roaster frozen certification](ops-issue33-eight-roasters-certification-20261209.md) — exact combined candidate, 71/71 accessible product checks, resource repair and release isolation.
 
