@@ -1,0 +1,24 @@
+name: DIC Issue33 eight-roaster actual publisher evidence parity
+on:
+  push:
+    branches:
+      - audit/issue33-eight-roasters-publisher-parity-20261209
+permissions:
+  contents: read
+  actions: read
+  checks: read
+jobs:
+  publisher-parity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: 5e037c562d7c5c146b5872e84464d83ba5983e67
+          fetch-depth: 0
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 22
+      - name: Read-only actual main publisher evidence verification
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/release/verify-certified-ready-evidence.mjs 2514db43f6414a2c1f4c9a6b5286eac8a5a42667
