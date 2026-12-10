@@ -2,16 +2,48 @@
   "schema_version": 1,
   "authority": "OPS-AUTONOMOUS-BUILD-TEST-QUEUE-20261022",
   "published_base": {
-    "tested_source_sha": "30949164547eb746dd261bac7c352659e0d4af36",
-    "release_sha": "573f0d60931b7adbf2c5851cc462925a1de1f12f",
-    "netlify_deploy_id": "6b1a43a16e191273730d705a"
+    "tested_source_sha": "19136ac62de7f4ffadc33252679e7183845e3216",
+    "release_sha": "3d3d29af9de74bb958a3231f54be3e97c64a6e99",
+    "netlify_deploy_id": "6b1af81db060a22a10b0fd53"
   },
   "items": [
+    {
+      "id": "DIC-Q-4012-one-click-signup-approval",
+      "issue": 4012,
+      "title": "One-click verified signup approval without popup",
+      "state": "READY",
+      "merged_source_sha": "63ac89be1e057eae0641030eab0358d4112f74c1",
+      "scope_paths": [
+        "site/admin/main.js"
+      ],
+      "test_scope_paths": [
+        "tests/admin-invitation-controls.test.mjs",
+        "tests/browser/admin_invitation_qa.py"
+      ],
+      "tests": [
+        "Initial PR security, SQL and cloud-tests SUCCESS; approval/validate/browser blocked by unsorted new owner-key inventory; metadata-only repair pending exact CI.",
+        "Repaired PR head 41c780f97ba542fc35d3788d65a055c25ed71dcc: approval 48626501315/149438556646, validate 48626501354/149438556133, SQL 48626501358/149438556024, cloud 48626501306/149438560687 and mobile 48626501306/149438560035 all SUCCESS; source security 48626501412 SUCCESS. Node shards, lint, browser-owned single build and synthetic admin_invitation_qa.py PASS; 101 isolated signed HTTP assertions PASS. Frozen original603 SKIPPED; unrelated #33 R171 live source unavailable at PR, separate from popup scope, passed merged run 48628420322.",
+        "Nonforce PR #4013 merge 63ac89be1e057eae0641030eab0358d4112f74c1, entire Git tree 472bfb0047d6956d3bd81354755451c8f01b1580 identical to tested PR head. Exact merged PUSH approval 48628420507/149445408835, validate 48628420229/149445404380, cloud 48628420366/149445404808 and mobile 48628420366/149445405365 SUCCESS; merged Chromium admin_invitation_qa.py and admin_records_qa.py PASS. Reuse exact identical-tree isolated SQL PASS; no duplicate SQL dispatch. No production member or physical-device tests."
+      ],
+      "ci_runs": [
+        48626501315,
+        48626501354,
+        48626501358,
+        48626501306,
+        48628420507,
+        48628420229,
+        48628420366
+      ],
+      "blockers": [],
+      "owner_source": "Owner December 10, 2026 MST: remove the account-approval popup.",
+      "notes": "No Publish. Preserve prior published #4008/#4010 exact source and existing server authorization.",
+      "pr": 4013
+    },
     {
       "id": "DIC-Q-4010-public-setup-guide",
       "issue": 4010,
       "title": "Public setup guide and V6 video before account creation",
-      "state": "READY",
+      "state": "DEPLOYED",
       "merged_source_sha": "42f61340d6a1451932360943fefa583bd64f1dbe",
       "scope_paths": [
         "site/cloud/main.js"
@@ -24,7 +56,9 @@
         "Focused Node source and actual signed-out Chromium mobile/desktop assertions added; exact CI pending.",
         "Exact corrected PR head 7d9eafc57757135117934a234471ac2ea071ab42: approval 48603190441/149354890468, validate 48603190553/149354890947, cloud 48603190708/149354892820, mobile-browser 48603190708/149354893572, isolated SQL 48603190624/149354891715 all completed SUCCESS. Three disjoint HIGH Node shards, lint, one packaged build/import graph, actual signed-out 390px/1100px Chromium public setup guide and V6 video before signup, no account or mutation, normal signup/back preserved; isolated schema, signed HTTP ownership and snapshot checks successful. Targeted cloud lane not applicable; original603 skipped, not PASS.",
         "PR #4011 nonforce merge [skip netlify] 42f61340d6a1451932360943fefa583bd64f1dbe, first parent bbde6e8f934d3629ee70539b09667bd80e3ef59c, exact entire Git tree d5a0259b6d8bd1d75b17ed35c094ab685ac41d01 equals tested PR head. Exact merged PUSH approval 48607918525/149371922106, validate 48607920692/149371929993, cloud 48607918537/149371921025 and mobile 48607918537/149371921724 observed in progress, not PASS. No duplicate dispatch.",
-        "Exact merged PUSH 42f61340d6a1451932360943fefa583bd64f1dbe approval 48607918525/149371922106, validate 48607920692/149371929993, cloud 48607918537/149371921025, mobile-browser 48607918537/149371921724 completed SUCCESS. Three disjoint HIGH Node shards, one lint, one packaged build and import graph, actual Chromium signed-out 390px/1100px guide/V6 before signup, no account/mutation and normal signup/back preserved (browser log 17:45:59 UTC); 82 accessibility assertions and synthetic existing Admin acceptance. SQL exact PR head completed SUCCESS and complete merged tree identical; no duplicate SQL run. Unrelated #33 R171 and selected shared-dependency workflows completed SUCCESS, not #33 certification. No real production or physical-device testing."
+        "Exact merged PUSH 42f61340d6a1451932360943fefa583bd64f1dbe approval 48607918525/149371922106, validate 48607920692/149371929993, cloud 48607918537/149371921025, mobile-browser 48607918537/149371921724 completed SUCCESS. Three disjoint HIGH Node shards, one lint, one packaged build and import graph, actual Chromium signed-out 390px/1100px guide/V6 before signup, no account/mutation and normal signup/back preserved (browser log 17:45:59 UTC); 82 accessibility assertions and synthetic existing Admin acceptance. SQL exact PR head completed SUCCESS and complete merged tree identical; no duplicate SQL run. Unrelated #33 R171 and selected shared-dependency workflows completed SUCCESS, not #33 certification. No real production or physical-device testing.",
+        "Provider verified 6b1af81db060a22a10b0fd53 READY/current, exact release 3d3d29af9de74bb958a3231f54be3e97c64a6e99, candidate 19136ac62de7f4ffadc33252679e7183845e3216, DIC-20261210-READY2-01 consumed once; controller 48623974289 SUCCESS, main acceptance 48623974283 and final observer 48624116455 SUCCESS. Five exact candidate jobs SUCCESS, actual publisher parity 48610243116 SUCCESS; 5410 Node PASS/0 FAIL/6 SKIP, 4 security PASS, lint, one build, Chromium, isolated SQL/101 signed HTTP assertions PASS; targeted cloud lane NOT_APPLICABLE. All four deployed feature blobs independently match exact frozen candidate. Five functions, zero provider scan matches. Exact additive read-only #4008 SQL applied once; provider ledger 20261210190440 (source filename 20261210111301); anon denied; admin guards preserved. Monitored pre/post data aggregate counts unchanged. Main backup source pin and hosted smoke receipt e63b9622211b1051036773cd6c03a91c22f16b46 pushed; hosted smoke 48624460726 and pin approval 48624460982 in progress, not PASS. No signed-in production or physical-device test. Two unfinished #33 scopes remain excluded.",
+        "Terminal postflight: exact main e63b9622211b1051036773cd6c03a91c22f16b46 acceptance 48624460982 SUCCESS, exact pinned backup ref verified; hosted Chromium smoke 48624460726/149431271965 completed SUCCESS at 19:09:19 UTC: live primary and immutable 6b1af81db060a22a10b0fd53 both manifest HTTP 200 application/manifest+json, signed-out member/login, Admin and assets 390x844 and 1440x900 (four contexts, no credentials or writes). Exact settlement fcf6c88095abb57358dbe013f53f64031ac70b39 approval 48624663660/149431989380 completed SUCCESS, docs-only HIGH runner steps skipped; unrelated #33 R171 48624663640 SUCCESS not original603 certification. Queue live readback 476 DEPLOYED / 0 READY / 2 IN_PROGRESS. Both selected scopes delivered, no second build/replay, no user record mutation. Signed-in production and physical-device sessions not verified. GitHub Free protection advisory; no universal enforcement claim."
       ],
       "ci_runs": [
         48603190441,
@@ -33,18 +67,35 @@
         48603190624,
         48607918525,
         48607920692,
-        48607918537
+        48607918537,
+        48608950827,
+        48608950956,
+        48608950945,
+        48608951017,
+        48610243116,
+        48623974289,
+        48623974283,
+        48624116455,
+        48624460982,
+        48624460726,
+        48624663660
       ],
       "blockers": [],
       "owner_source": "Owner December 10, 2026: add a link to the setup guide on the website home screen before account creation so visitors can view the video and guide before deciding to sign up.",
-      "notes": "No Auth, admission, data, media, provider or production changes. Preserve existing #4008 READY certificate. Exact merged source and applicable native jobs verified; retain TESTING until independent combined certification.",
-      "pr": 4011
+      "notes": "No Auth, admission, data, media, provider or production changes. Preserve existing #4008 READY certificate. Exact merged source and applicable native jobs verified; retain TESTING until independent combined certification.\nProvider verified 6b1af81db060a22a10b0fd53 READY/current, exact release 3d3d29af9de74bb958a3231f54be3e97c64a6e99, candidate 19136ac62de7f4ffadc33252679e7183845e3216, DIC-20261210-READY2-01 consumed once; controller 48623974289 SUCCESS, main acceptance 48623974283 and final observer 48624116455 SUCCESS. Five exact candidate jobs SUCCESS, actual publisher parity 48610243116 SUCCESS; 5410 Node PASS/0 FAIL/6 SKIP, 4 security PASS, lint, one build, Chromium, isolated SQL/101 signed HTTP assertions PASS; targeted cloud lane NOT_APPLICABLE. All four deployed feature blobs independently match exact frozen candidate. Five functions, zero provider scan matches. Exact additive read-only #4008 SQL applied once; provider ledger 20261210190440 (source filename 20261210111301); anon denied; admin guards preserved. Monitored pre/post data aggregate counts unchanged. Main backup source pin and hosted smoke receipt e63b9622211b1051036773cd6c03a91c22f16b46 pushed; hosted smoke 48624460726 and pin approval 48624460982 in progress, not PASS. No signed-in production or physical-device test. Two unfinished #33 scopes remain excluded.\nTerminal postflight: exact main e63b9622211b1051036773cd6c03a91c22f16b46 acceptance 48624460982 SUCCESS, exact pinned backup ref verified; hosted Chromium smoke 48624460726/149431271965 completed SUCCESS at 19:09:19 UTC: live primary and immutable 6b1af81db060a22a10b0fd53 both manifest HTTP 200 application/manifest+json, signed-out member/login, Admin and assets 390x844 and 1440x900 (four contexts, no credentials or writes). Exact settlement fcf6c88095abb57358dbe013f53f64031ac70b39 approval 48624663660/149431989380 completed SUCCESS, docs-only HIGH runner steps skipped; unrelated #33 R171 48624663640 SUCCESS not original603 certification. Queue live readback 476 DEPLOYED / 0 READY / 2 IN_PROGRESS. Both selected scopes delivered, no second build/replay, no user record mutation. Signed-in production and physical-device sessions not verified. GitHub Free protection advisory; no universal enforcement claim.",
+      "pr": 4011,
+      "production_deployed": true,
+      "delivered_release_sha": "3d3d29af9de74bb958a3231f54be3e97c64a6e99",
+      "delivered_netlify_deploy_id": "6b1af81db060a22a10b0fd53",
+      "delivered_release_id": "DIC-20261210-READY2-01",
+      "delivered_tested_source_sha": "19136ac62de7f4ffadc33252679e7183845e3216",
+      "updated_at": "2026-12-10T19:06:22.570Z"
     },
     {
       "id": "DIC-Q-4008-admin-member-history",
       "issue": 4008,
       "title": "Admin account-scoped coffee and shot history",
-      "state": "READY",
+      "state": "DEPLOYED",
       "merged_source_sha": "f7dc0a0181f7ef5403ca0587b16a9f213e9d3bd3",
       "scope_paths": [
         "site/admin/main.js",
@@ -61,18 +112,37 @@
       ],
       "tests": [
         "Exact merged PUSH 48548954390/149160468704 full Node shard SUCCESS; 48548954493/149160469602 disjoint cloud runner Node shard SUCCESS and 149160469179 single packaged build, import graph and Chromium SUCCESS; 48548954480/149160469405 approval, lint, third Node shard SUCCESS; 48548954429/149160468871 isolated schema, permissions, signed HTTP ownership and recovery snapshot SUCCESS. Python 48548954433 SUCCESS.",
-        "Exact PR head 7328b8007af706608cefc2d14594499058cc0329 security 48538956145 SUCCESS; SQL retry job 149159607689 SUCCESS after isolated Docker registry HTTP 500; original failure preserved. All eight feature/test blobs match merged source. Unrelated #33 R171 failure 48534817678 retained; later independent merged R171 SUCCESS does not certify #33."
+        "Exact PR head 7328b8007af706608cefc2d14594499058cc0329 security 48538956145 SUCCESS; SQL retry job 149159607689 SUCCESS after isolated Docker registry HTTP 500; original failure preserved. All eight feature/test blobs match merged source. Unrelated #33 R171 failure 48534817678 retained; later independent merged R171 SUCCESS does not certify #33.",
+        "Provider verified 6b1af81db060a22a10b0fd53 READY/current, exact release 3d3d29af9de74bb958a3231f54be3e97c64a6e99, candidate 19136ac62de7f4ffadc33252679e7183845e3216, DIC-20261210-READY2-01 consumed once; controller 48623974289 SUCCESS, main acceptance 48623974283 and final observer 48624116455 SUCCESS. Five exact candidate jobs SUCCESS, actual publisher parity 48610243116 SUCCESS; 5410 Node PASS/0 FAIL/6 SKIP, 4 security PASS, lint, one build, Chromium, isolated SQL/101 signed HTTP assertions PASS; targeted cloud lane NOT_APPLICABLE. All four deployed feature blobs independently match exact frozen candidate. Five functions, zero provider scan matches. Exact additive read-only #4008 SQL applied once; provider ledger 20261210190440 (source filename 20261210111301); anon denied; admin guards preserved. Monitored pre/post data aggregate counts unchanged. Main backup source pin and hosted smoke receipt e63b9622211b1051036773cd6c03a91c22f16b46 pushed; hosted smoke 48624460726 and pin approval 48624460982 in progress, not PASS. No signed-in production or physical-device test. Two unfinished #33 scopes remain excluded.",
+        "Terminal postflight: exact main e63b9622211b1051036773cd6c03a91c22f16b46 acceptance 48624460982 SUCCESS, exact pinned backup ref verified; hosted Chromium smoke 48624460726/149431271965 completed SUCCESS at 19:09:19 UTC: live primary and immutable 6b1af81db060a22a10b0fd53 both manifest HTTP 200 application/manifest+json, signed-out member/login, Admin and assets 390x844 and 1440x900 (four contexts, no credentials or writes). Exact settlement fcf6c88095abb57358dbe013f53f64031ac70b39 approval 48624663660/149431989380 completed SUCCESS, docs-only HIGH runner steps skipped; unrelated #33 R171 48624663640 SUCCESS not original603 certification. Queue live readback 476 DEPLOYED / 0 READY / 2 IN_PROGRESS. Both selected scopes delivered, no second build/replay, no user record mutation. Signed-in production and physical-device sessions not verified. GitHub Free protection advisory; no universal enforcement claim."
       ],
       "ci_runs": [
         48548954390,
         48548954493,
         48548954480,
-        48548954429
+        48548954429,
+        48608950827,
+        48608950956,
+        48608950945,
+        48608951017,
+        48610243116,
+        48623974289,
+        48623974283,
+        48624116455,
+        48624460982,
+        48624460726,
+        48624663660
       ],
       "blockers": [],
       "owner_source": "Owner December 10 2026: click each user in Admin to see coffees and shots logged by them.",
-      "notes": "Read-only current admitted administrator RPC; exact owner scope, existing note permissions and member isolation unchanged. No production approval. Nonpublishing frozen certificate and actual publisher parity must be independently verified before integrating this provisional selection into the live queue.",
-      "pr": 4009
+      "notes": "Read-only current admitted administrator RPC; exact owner scope, existing note permissions and member isolation unchanged. No production approval. Nonpublishing frozen certificate and actual publisher parity must be independently verified before integrating this provisional selection into the live queue.\nProvider verified 6b1af81db060a22a10b0fd53 READY/current, exact release 3d3d29af9de74bb958a3231f54be3e97c64a6e99, candidate 19136ac62de7f4ffadc33252679e7183845e3216, DIC-20261210-READY2-01 consumed once; controller 48623974289 SUCCESS, main acceptance 48623974283 and final observer 48624116455 SUCCESS. Five exact candidate jobs SUCCESS, actual publisher parity 48610243116 SUCCESS; 5410 Node PASS/0 FAIL/6 SKIP, 4 security PASS, lint, one build, Chromium, isolated SQL/101 signed HTTP assertions PASS; targeted cloud lane NOT_APPLICABLE. All four deployed feature blobs independently match exact frozen candidate. Five functions, zero provider scan matches. Exact additive read-only #4008 SQL applied once; provider ledger 20261210190440 (source filename 20261210111301); anon denied; admin guards preserved. Monitored pre/post data aggregate counts unchanged. Main backup source pin and hosted smoke receipt e63b9622211b1051036773cd6c03a91c22f16b46 pushed; hosted smoke 48624460726 and pin approval 48624460982 in progress, not PASS. No signed-in production or physical-device test. Two unfinished #33 scopes remain excluded.\nTerminal postflight: exact main e63b9622211b1051036773cd6c03a91c22f16b46 acceptance 48624460982 SUCCESS, exact pinned backup ref verified; hosted Chromium smoke 48624460726/149431271965 completed SUCCESS at 19:09:19 UTC: live primary and immutable 6b1af81db060a22a10b0fd53 both manifest HTTP 200 application/manifest+json, signed-out member/login, Admin and assets 390x844 and 1440x900 (four contexts, no credentials or writes). Exact settlement fcf6c88095abb57358dbe013f53f64031ac70b39 approval 48624663660/149431989380 completed SUCCESS, docs-only HIGH runner steps skipped; unrelated #33 R171 48624663640 SUCCESS not original603 certification. Queue live readback 476 DEPLOYED / 0 READY / 2 IN_PROGRESS. Both selected scopes delivered, no second build/replay, no user record mutation. Signed-in production and physical-device sessions not verified. GitHub Free protection advisory; no universal enforcement claim.",
+      "pr": 4009,
+      "production_deployed": true,
+      "delivered_release_sha": "3d3d29af9de74bb958a3231f54be3e97c64a6e99",
+      "delivered_netlify_deploy_id": "6b1af81db060a22a10b0fd53",
+      "delivered_release_id": "DIC-20261210-READY2-01",
+      "delivered_tested_source_sha": "19136ac62de7f4ffadc33252679e7183845e3216",
+      "updated_at": "2026-12-10T19:06:22.570Z"
     },
     {
       "id": "DIC-Q-33-eight-roaster-selected-product-extraction",
@@ -23699,5 +23769,5 @@
     }
   ],
   "publication_policy": "SINGLE_EXPLICIT_OWNER_APPROVED_RELEASE_ONLY",
-  "updated_at": "2026-12-10T06:16:22.281Z"
+  "updated_at": "2026-12-10T19:06:22.570Z"
 }

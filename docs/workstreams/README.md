@@ -1,5 +1,7 @@
 # Scoped GitHub Work Journals
 
+- [Issue #4012 one-click signup approval](issue-4012.md) — owner request; TESTING, preserve separate release closeout.
+
 - [Issue #4010 public setup guide before account creation](issue-4010.md) — owner-authorized source and responsive acceptance; TESTING, no publication.
 
 - [Issue #4008 Admin account coffee and shot history](issue-4008.md) — owner-authorized read-only account drilldown, source-certified READY; no publication; use live queue for readiness.

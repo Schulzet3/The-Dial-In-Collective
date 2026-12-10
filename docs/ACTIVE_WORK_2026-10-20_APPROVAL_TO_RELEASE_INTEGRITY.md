@@ -586,6 +586,6 @@ DIC_PREFLIGHT_VERIFIED development_sha=112f31c48bf341cf2d915f3cf9c3f4267798d528 
 - This commit intentionally retains the entire first-parent development Git tree byte-for-byte for application/runtime/tests/workflows and adds only this documentation journal entry. Second parent links the prior published, CI-tested isolated source 0c320602bc1c979877259a6f34de0aaa61428fe3 into ancestry; it does NOT import its older application tree or deploy.
 - Previous repo-prescribed #28 published ancestry repair 67c748f34ed50a7c7b2382d3734684a99debd26b is precedent. Result remains BATCH_PREPARING; safe candidate isolation, dependencies and five exact candidate CI jobs required before a one-use grant and main request.
 
-## Release controller claim — 2026-12-10T19:05:58.710Z
-- Approved release DIC-20261210-READY2-01 from tested application SHA 19136ac62de7f4ffadc33252679e7183845e3216 claimed exactly once against previous release ref 573f0d60931b7adbf2c5851cc462925a1de1f12f. Five GitHub CI checks passed and one-use authorization ledger was written.
+## Release controller claim — 2026-12-10T20:14:52.349Z
+- Approved release DIC-20261210-READY1-4012-01 from tested application SHA 8d9d91c3bfa81ee4c41317bb448561b2a98651c1 claimed exactly once against previous release ref 3d3d29af9de74bb958a3231f54be3e97c64a6e99. Five GitHub CI checks passed and one-use authorization ledger was written.
 - **Not yet a Netlify publication receipt:** independently check READY/current deployed SHA before marking Deployed.
