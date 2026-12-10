@@ -22,3 +22,18 @@ Repaired PR head 41c780f97ba542fc35d3788d65a055c25ed71dcc: approval 48626501315/
 Nonforce PR #4013 merge 63ac89be1e057eae0641030eab0358d4112f74c1, entire Git tree 472bfb0047d6956d3bd81354755451c8f01b1580 identical to tested PR head. Exact merged PUSH approval 48628420507/149445408835, validate 48628420229/149445404380, cloud 48628420366/149445404808 and mobile 48628420366/149445405365 SUCCESS; merged Chromium admin_invitation_qa.py and admin_records_qa.py PASS. Reuse exact identical-tree isolated SQL PASS; no duplicate SQL dispatch. No production member or physical-device tests.
 
 Owner requests completion and update. Live queue #4012 remains TESTING; prior release 3d3d29af9de74bb958a3231f54be3e97c64a6e99 / Netlify 6b1af81db060a22a10b0fd53 read back ready; no new provider writes, grants or publication. Remaining: canonical main read-only source plan, exact frozen five jobs, actual publisher prepromotion/live parity and integrated approval. Existing enabled Finish One-Click Approval automation owns continuation; no duplicate job or task. Preserve unrelated #33 and published #4008/#4010.
+
+## Provisional single-item candidate staging anchor (NOT live READY)
+
+DIC_PREFLIGHT_VERIFIED development_sha=1b57e497e915c8656c83fe8301bc42cabe6d1d5c preflight_blob_sha=67e060f5f9542e4d786619ac700182ddc095e6d8
+
+Work-branch-only queue selects independently tested exact #4012 source, after completed repaired and merged CI. Only this row's state/blockers differ from live TESTING; published base and other queue records unchanged. Canonical actual-main read-only source planner, five exact frozen jobs, actual publisher prepromotion and integrated parity required; no grant, publication or provider writes.
+
+
+## December 10 UTC — frozen candidate and actual publisher parity PASS; integrate certified queue
+
+DIC_PREFLIGHT_VERIFIED development_sha=1b57e497e915c8656c83fe8301bc42cabe6d1d5c preflight_blob_sha=67e060f5f9542e4d786619ac700182ddc095e6d8
+
+Canonical planner 48629276238/job149448440397 SUCCESS; exact frozen candidate 8d9d91c3bfa81ee4c41317bb448561b2a98651c1 tree bedfcb0581feb2bac08349083006306acf0cc973 on release-candidates/ready3347-b67386c76fdb17c35a7e; 426 exact deltas, 3 unrelated runtime paths and 272 workflows restored from published source, 149 unrelated unready tests excluded. Canonical queue blob 79e88c0994e598b051e2db0a96655b6705c1107f. All five native exact candidate jobs completed SUCCESS: approval 48629595284/149449573359, validate 48629595356/149449571428 (5411 Node PASS, 0 FAIL, 6 SKIP; 4 security PASS and lint PASS), SQL 48629595327/149449572605 (101 isolated signed HTTP assertions PASS), cloud 48629595197/149449571292 (targeted cloud-specific lane NOT_APPLICABLE; full Node in validate), mobile-browser 48629595197/149449571903 (single packaged build, transitive imports, Chromium Admin invitation and records, offline and accessibility PASS). Actual unchanged main publisher prepromotion parity 48629744068/149450106665 SUCCESS at 19:36:59 UTC; exact queue/candidate/selected ID and runtime site/admin/main.js only; fingerprint 0b579fa30b4b53c2d6048cc27ec9dc4c84f4a878386266d76f47025fe5331b0d. Initial candidate journal reconstruction corrected trimEnd before ref creation; no erroneous tree was promoted. No signed-in production or physical-device tests, no production writes or publication.
+
+Integrate actual staging anchor 0068116310423059e7a6e9dce9a8a48fce59eaf1 as second parent, retain exact candidate queue and certificate. Await exact integrated approval and final live read-only publisher parity before terminal READY claim. Prior release untouched. No new owner Publish.
