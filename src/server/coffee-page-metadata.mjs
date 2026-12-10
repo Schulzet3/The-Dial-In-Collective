@@ -2322,15 +2322,26 @@ export function extractPublicCoffeeFacts(html,{source_url}={}){
   // Recover a literal current product description list only if the stronger
   // direct printed/structured profile is absent and any prior prose is a
   // compatible subset. Keep the exact source and any brewing-method qualifier.
-  if(!printedNotes.length&&!structuredFlavorByFields.get(fields)&&!conflicts.has('tasting_notes')){
+  const literalStructuredPrior=structuredFlavorByFields.get(fields);
+  if(!printedNotes.length&&!conflicts.has('tasting_notes')&&
+     (!literalStructuredPrior||selectedDescriptionProfileByFields.get(fields))){
    const visible=selectedCurrentDescriptionLiteralProfile(currentProduct,{clean,name:fields.name});
    const structured=selectedDescriptionProfileByFields.get(fields);
-   const compatibleProfiles=!visible||!structured||equivalentCoffeeTastingNotes(visible.value,structured.value);
+   const compatibleProfiles=!(selectedDescriptionProfileByFields.has(fields)&&!structured)&&
+    (!visible||!structured||equivalentCoffeeTastingNotes(visible.value,structured.value));
    const profile=compatibleProfiles?(visible||structured):null;
    const existing=fields.tasting_notes||'';
-   const compatible=!existing||existing.split(/\s*(?:,|&|\band\b)\s*/iu).filter(Boolean).every(part=>
+   // A structured narrative is sometimes parsed as the entire "notes of X,
+   // supported by Y" sentence. Shorten only the SAME literal phrase from
+   // the exact description, never an independent labeled/structured list.
+   const supportedPrefix=existing.match(/^(.{3,160}?),\s*supported by\b[^.!?]{3,180}$/iu);
+   const exactProse=!!(profile&&supportedPrefix&&
+    equivalentCoffeeTastingNotes(supportedPrefix[1],profile.value)&&
+    keyOf(profile.quote).includes(keyOf(existing)));
+   const compatible=!existing||exactProse||existing.split(/\s*(?:,|&|\band\b)\s*/iu).filter(Boolean).every(part=>
     keyOf(profile?.value||'').includes(keyOf(part)));
-   if(profile&&compatible){
+   if(profile&&compatible&&(!literalStructuredPrior||exactProse&&
+      equivalentCoffeeTastingNotes(literalStructuredPrior,existing))){
     fields.tasting_notes=profile.value;
     seoFallbackByFields.get(fields)?.delete('tasting_notes');
     if(source_facts.length<384)source_facts.push({field:'tasting_notes',
