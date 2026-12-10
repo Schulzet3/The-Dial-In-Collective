@@ -1,0 +1,37 @@
+name: Issue 4010 canonical nonpublishing combined source receipt
+on:
+  push:
+    branches: [transfer/issue4010-certification]
+    paths: ['.github/workflows/issue4010-candidate-receipt.yml']
+permissions:
+  contents: read
+  actions: read
+  checks: read
+jobs:
+  receipt:
+    if: github.ref == 'refs/heads/transfer/issue4010-certification'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: 81aaa92ae3b2ddc87b16edec0471eec89ff162d7
+          fetch-depth: 0
+          persist-credentials: true
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '22'
+      - name: Canonical read-only combined frozen source receipt (no refs or publication)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = '81aaa92ae3b2ddc87b16edec0471eec89ff162d7'
+          git fetch --no-tags origin work/issue4010-certification development/backend-foundation release/production
+          test "$(git rev-parse refs/remotes/origin/work/issue4010-certification)" = '9562d614c38c5434ef90673364a86e02b8ab2daf'
+          test "$(git rev-parse refs/remotes/origin/development/backend-foundation)" = '62d118f65fd10d7939679581e240b1e7483d4d56'
+          test "$(git rev-parse refs/remotes/origin/main)" = '81aaa92ae3b2ddc87b16edec0471eec89ff162d7'
+          test "$(git rev-parse refs/remotes/origin/release/production)" = '573f0d60931b7adbf2c5851cc462925a1de1f12f'
+          test "$(git rev-parse '9562d614c38c5434ef90673364a86e02b8ab2daf:docs/ai/PREFLIGHT.md')" = '67e060f5f9542e4d786619ac700182ddc095e6d8'
+          test "$(git rev-parse '9562d614c38c5434ef90673364a86e02b8ab2daf:docs/RELEASE_QUEUE.json')" = '1ca10445a3eb0fce3cd1a74a7ce7722c2f1e9d44'
+          node scripts/release/precertify-ready-source.mjs '9562d614c38c5434ef90673364a86e02b8ab2daf' --receipt
