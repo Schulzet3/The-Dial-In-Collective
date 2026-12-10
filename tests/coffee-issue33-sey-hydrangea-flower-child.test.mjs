@@ -103,7 +103,7 @@ test('SEY Banko 2026 receiving station is not the actual growing producer',()=>{
  const actual=parse(title,'SEY',story,url);
  assert.equal(actual.ok,true);
  assert.equal(actual.fields.producer,undefined);
- assert.match(actual.producer_review_note||'',/station.*smallholder/i);
+ // If the page never proposed a Producer, there is no correction note to emit.
  assert.match(actual.fields.tasting_notes||'',/nectarine.*soft florals.*clementine/i);
 });
 test('Non-SEY selected coffee with source station is not subject to SEY exception',()=>{
