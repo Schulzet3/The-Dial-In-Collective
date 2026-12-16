@@ -111,8 +111,8 @@ async function start(){
      // One aggregate-only request for this exact visible page, never N+1 history reads.
      // Errors and incomplete identities render unavailable, not misleading zero counts.
      let memberCounts=Object.create(null);
-     const memberIds=loadAccess?accountRows().map(row=>row.id).filter(memberHistoryId):[];
-     if(memberIds.length){
+     const memberIds=loadAccess&&openSections.has('accounts')?accountRows().map(row=>row.id):[];
+     if(memberIds.length>0&&memberIds.length<=50&&memberIds.every(memberHistoryId)&&new Set(memberIds).size===memberIds.length){
       try{
        memberCounts=validateAdminMemberCounts(await adminRpc('dic_admin_member_counts',{p_member_ids:memberIds}),memberIds);
       }catch(error){if(isAccessDenied(error))throw error;}
