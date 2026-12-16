@@ -12,7 +12,7 @@
       "issue": 4017,
       "title": "Admin per-account saved coffee and logged shot totals; simplified inline history",
       "state": "TESTING",
-      "merged_source_sha": null,
+      "merged_source_sha": "43e8b2b3cdc2c303584eea59a5ffa9acf63bcee8",
       "scope_paths": [
         "site/admin/view.js",
         "site/admin/main.js",
@@ -28,11 +28,17 @@
       ],
       "tests": [
         "Initial integrated SQL 49912228323 SUCCESS; admin_records_qa.py PASS; visual_review.py failed stale read-only RPC fixture; repaired exact mock/allowlist and pre-request bounded identity guard. Repaired source native CI pending.",
-        "Initial validate 49912228264 failed obsolete permanent-access label assertion; corrected to stronger protected-row checks and added exact expanded history count consistency regression. Repaired source CI pending."
+        "Initial validate 49912228264 failed obsolete permanent-access label assertion; corrected to stronger protected-row checks and added exact expanded history count consistency regression. Repaired source CI pending.",
+        "Repaired exact development source 43e8b2b3: validate 49912944335/job153830819322, approval 49912944300/job153830818172, cloud-tests and mobile-browser-qa 49912944392/jobs153830818465,153830818808 SUCCESS. Actual Node 6518 passed, 0 failed, 6 skipped; isolated browser acceptances PASS. Initial SQL 49912228323/job153828255078 SUCCESS with 107 signed HTTP assertions; exact unchanged migration, SQL test and signed HTTP harness blobs verified at repaired source. Frozen candidate certification pending."
       ],
-      "ci_runs": [],
+      "ci_runs": [
+        49912944335,
+        49912944300,
+        49912944392,
+        49912228323
+      ],
       "blockers": [
-        "Exact source integration and applicable CI, frozen candidate five jobs and actual publisher parity pending."
+        "Frozen exact source candidate five SUCCESS jobs and actual publisher parity pending."
       ],
       "owner_source": "December 16, 2026 owner approved the annotated account layout and instructed implementation and readiness, not publication.",
       "notes": "Additive aggregate-only read-only migration source; preserve all data, administrator role/admission and account controls; exclude both unfinished #33 scopes."
@@ -23860,5 +23866,5 @@
     }
   ],
   "publication_policy": "SINGLE_EXPLICIT_OWNER_APPROVED_RELEASE_ONLY",
-  "updated_at": "2026-12-16T21:40:34Z"
+  "updated_at": "2026-12-16T21:50:07.704Z"
 }
