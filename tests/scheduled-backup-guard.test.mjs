@@ -46,7 +46,7 @@ test('expired, empty, or wrongly named archive never suppresses a backup', async
 test('a previous scheduled failed run does not suppress a fresh try', async () => {
   const mock = api({ runs: [run({ conclusion: 'failure' })] });
   assert.equal((await findCompletedBackup({ repository: env.GITHUB_REPOSITORY, token: env.GH_TOKEN, currentRunId: env.GITHUB_RUN_ID, now, fetcher: mock.fetcher })), null);
-  assert.equal(mock.calls.length, 1);
+  assert.equal(mock.calls.length, 2);
 });
 test('push/manual always preserve the original backup regardless of API state', async () => {
   for (const trigger of ['push', 'workflow_dispatch']) {
@@ -55,7 +55,7 @@ test('push/manual always preserve the original backup regardless of API state', 
   }
 });
 test('API outage, absent token, and incomplete listing fail open to preserve backup availability', async () => {
-  for (const config of [{ runCode: 403 }, { artifactCode: 500 }, { total: 101 }]) {
+  for (const config of [{ runCode: 403 }, { artifactCode: 500 }, { total: 101, artifacts: [] }]) {
     const mock = api(config);
     assert.equal((await decideScheduledBackup(env, { now, fetcher: mock.fetcher })).runBackup, true);
   }
@@ -65,4 +65,77 @@ test('a later backup succeeds if an earlier successful fallback had no ciphertex
   const mock = api({ runs: [run({ id: 1001 }), run({ id: 1002 })], artifacts: [ciphertext(1002)] });
   const result = await findCompletedBackup({ repository: env.GITHUB_REPOSITORY, token: env.GH_TOKEN, currentRunId: env.GITHUB_RUN_ID, now, fetcher: mock.fetcher });
   assert.equal(result?.runId, 1002);
+});
+
+test('December 16 incident replay: unfiltered history finds a completed archive omitted by filtered lookup', async () => {
+  const at = new Date('2026-12-16T18:58:32Z');
+  const previous = run({ id: 49872516890, created_at: '2026-12-16T18:30:00Z' });
+  const current = run({ id: 49878427425, created_at: '2026-12-16T18:58:18Z', conclusion: null });
+  const archive = { ...ciphertext(previous.id), id: 17034921653, size_in_bytes: 43989986 };
+  const calls = [];
+  const fetcher = async url => {
+    calls.push(url);
+    const query = new URL(url).searchParams;
+    const data = url.includes('/artifacts?') ? { total_count: 1, artifacts: [archive] }
+      : query.has('created') ? { total_count: 0, workflow_runs: [] }
+      : { total_count: 600, workflow_runs: [current, previous] };
+    return { ok: true, json: async () => data };
+  };
+  const decision = await decideScheduledBackup({ ...env, GITHUB_RUN_ID: String(current.id) }, { now: at, fetcher });
+  assert.equal(decision.runBackup, false);
+  assert.match(decision.reason, /49872516890.*17034921653/);
+  assert.equal(calls.length, 3);
+  assert.equal(new URL(calls[1]).search, '?per_page=100');
+});
+
+test('unfiltered fallback never suppresses wrong-day, push, self, failed, or empty success', async () => {
+  const candidates = [run({ created_at: '2026-11-01T18:30:00Z' }), run({ event: 'push' }),
+    run({ id: 1003 }), run({ conclusion: 'failure' }), run({ head_branch: 'other' }), run()];
+  const fetcher = async url => {
+    const data = url.includes('/artifacts?') ? { total_count: 0, artifacts: [] }
+      : new URL(url).searchParams.has('created') ? { total_count: 0, workflow_runs: [] }
+      : { total_count: 600, workflow_runs: candidates };
+    return { ok: true, json: async () => data };
+  };
+  assert.equal((await decideScheduledBackup(env, { now, fetcher })).runBackup, true);
+});
+
+test('filtered outage can be recovered only by exact unfiltered ciphertext proof', async () => {
+  for (const proof of [true, false]) {
+    const fetcher = async url => {
+      if (new URL(url).searchParams.has('created')) return { ok: false, status: 503 };
+      const data = url.includes('/artifacts?') ? { total_count: Number(proof), artifacts: proof ? [ciphertext()] : [] }
+        : { total_count: 600, workflow_runs: [run()] };
+      return { ok: true, json: async () => data };
+    };
+    const decision = await decideScheduledBackup(env, { now, fetcher });
+    assert.equal(decision.runBackup, !proof);
+    if (!proof) assert.match(decision.reason, /fail open/);
+  }
+});
+
+test('unfiltered lookup failure after filtered omission fails open', async () => {
+  const fetcher = async url => new URL(url).searchParams.has('created')
+    ? { ok: true, json: async () => ({ total_count: 0, workflow_runs: [] }) }
+    : { ok: false, status: 503 };
+  const decision = await decideScheduledBackup(env, { now, fetcher });
+  assert.equal(decision.runBackup, true);
+  assert.match(decision.reason, /fail open/);
+});
+
+test('artifact listing omission is retried before declaring no prior archive', async () => {
+  let artifactCalls = 0;
+  const fetcher = async url => {
+    const data = url.includes('/artifacts?')
+      ? { total_count: Number(++artifactCalls > 1), artifacts: artifactCalls > 1 ? [ciphertext()] : [] }
+      : { total_count: 1, workflow_runs: [run()] };
+    return { ok: true, json: async () => data };
+  };
+  const diagnostics = [];
+  const decision = await decideScheduledBackup(env, { now, fetcher, diagnostic: message => diagnostics.push(message) });
+  assert.equal(decision.runBackup, false);
+  assert.equal(artifactCalls, 2);
+  assert.ok(diagnostics.some(message => message.includes('qualifying ciphertext false')));
+  assert.ok(diagnostics.some(message => message.includes('qualifying ciphertext true')));
+  assert.ok(diagnostics.every(message => !message.includes(env.GH_TOKEN)));
 });
