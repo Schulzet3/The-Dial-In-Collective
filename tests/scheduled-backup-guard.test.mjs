@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { sameDayScheduledRun, findCompletedBackup, decideScheduledBackup } from '../scripts/backups/scheduled-backup-guard.mjs';
+import { backupCycle, sameDayScheduledRun, findCompletedBackup, decideScheduledBackup } from '../scripts/backups/scheduled-backup-guard.mjs';
 
 const now = new Date('2026-11-02T14:20:00Z');
 const env = { GITHUB_EVENT_NAME: 'schedule', GITHUB_REPOSITORY: 'Schulzet3/The-Dial-In-Collective', GH_TOKEN: 'test-only', GITHUB_RUN_ID: '1003' };
@@ -21,7 +21,7 @@ function api({ runs = [run()], artifacts = [ciphertext()], runCode = 200, artifa
   return { fetcher, calls };
 }
 
-test('only a successful schedule on main in the current UTC 08:00+ window qualifies', () => {
+test('only a successful schedule on main in the current continuous 08:00-to-08:00 UTC cycle qualifies', () => {
   assert.equal(sameDayScheduledRun(run(), '2026-11-02', 1003), true);
   for (const change of [{ event: 'push' }, { head_branch: 'release/production' }, { conclusion: 'failure' }, { id: 1003 }, { created_at: '2026-11-01T23:40:00Z' }, { created_at: '2026-11-02T07:59:59Z' }]) {
     assert.equal(sameDayScheduledRun(run(change), '2026-11-02', 1003), false);
@@ -138,4 +138,69 @@ test('artifact listing omission is retried before declaring no prior archive', a
   assert.ok(diagnostics.some(message => message.includes('qualifying ciphertext false')));
   assert.ok(diagnostics.some(message => message.includes('qualifying ciphertext true')));
   assert.ok(diagnostics.every(message => !message.includes(env.GH_TOKEN)));
+});
+
+test('08:00 UTC anchors contiguous exactly 24-hour cycles across midnight, leap day, month and year boundaries', () => {
+  for (const [instant, start, end] of [
+    ['2026-12-16T07:59:59.999Z', '2026-12-15T08:00:00Z', '2026-12-16T08:00:00Z'],
+    ['2026-12-16T08:00:00Z', '2026-12-16T08:00:00Z', '2026-12-17T08:00:00Z'],
+    ['2026-12-16T00:00:00Z', '2026-12-15T08:00:00Z', '2026-12-16T08:00:00Z'],
+    ['2027-01-01T02:00:00Z', '2026-12-31T08:00:00Z', '2027-01-01T08:00:00Z'],
+    ['2024-03-01T02:00:00Z', '2024-02-29T08:00:00Z', '2024-03-01T08:00:00Z'],
+  ]) {
+    const cycle = backupCycle(new Date(instant));
+    assert.equal(cycle.start, start);
+    assert.equal(cycle.end, end);
+    assert.equal(Date.parse(end) - Date.parse(start), 86400000);
+  }
+});
+
+test('cycle uses inclusive start and exclusive end; invalid or old timestamps cannot suppress a backup', () => {
+  for (const [created_at, eligible] of [
+    ['2026-12-15T07:59:59.999Z', false], ['2026-12-15T08:00:00Z', true],
+    ['2026-12-15T23:59:59.999Z', true], ['2026-12-16T00:00:00Z', true],
+    ['2026-12-16T07:59:59.999Z', true], ['2026-12-16T08:00:00Z', false],
+    ['not-a-timestamp', false],
+  ]) {
+    assert.equal(sameDayScheduledRun(run({ created_at }), '2026-12-15', 1003), eligible);
+  }
+});
+
+test('December 16 pre-08:00 duplicates are suppressed by a valid prior-day or same-cycle overnight archive', async () => {
+  const overnight = new Date('2026-12-16T05:53:55Z');
+  for (const previous of [
+    run({ id: 49513844572, created_at: '2026-12-15T10:00:48Z' }),
+    run({ id: 49718701814, created_at: '2026-12-16T04:29:59Z' }),
+  ]) {
+    const mock = api({ runs: [previous], artifacts: [ciphertext(previous.id)] });
+    const decision = await decideScheduledBackup(env, { now: overnight, fetcher: mock.fetcher });
+    assert.equal(decision.runBackup, false);
+    const query = new URL(mock.calls[0]).searchParams;
+    assert.equal(query.get('created'), '2026-12-15T08:00:00Z..2026-12-16T08:00:00Z');
+  }
+});
+
+test('new 08:00 cycle, missing overnight archive, or API error still permit an actual backup', async () => {
+  const prior = run({ created_at: '2026-12-16T07:59:59Z' });
+  const next = new Date('2026-12-16T08:00:00Z');
+  assert.equal((await decideScheduledBackup(env, { now: next, fetcher: api({ runs: [prior] }).fetcher })).runBackup, true);
+  const overnight = new Date('2026-12-16T05:53:55Z');
+  const inCycle = run({ created_at: '2026-12-16T04:29:59Z' });
+  for (const config of [{ runs: [inCycle], artifacts: [] }, { runs: [inCycle], runCode: 503 }, { runs: [inCycle], artifactCode: 503 }]) {
+    assert.equal((await decideScheduledBackup(env, { now: overnight, fetcher: api(config).fetcher })).runBackup, true);
+  }
+  // A future timestamp cannot be positive evidence at the current decision instant.
+  assert.equal((await decideScheduledBackup(env, { now: overnight, fetcher: api({ runs: [prior] }).fetcher })).runBackup, true);
+});
+
+test('cross-midnight unfiltered fallback still recovers omitted positive evidence', async () => {
+  const previous = run({ created_at: '2026-12-15T23:58:00Z' });
+  const overnight = new Date('2026-12-16T00:05:00Z');
+  const fetcher = async url => {
+    const data = url.includes('/artifacts?') ? { total_count: 1, artifacts: [ciphertext()] }
+      : new URL(url).searchParams.has('created') ? { total_count: 0, workflow_runs: [] }
+      : { total_count: 600, workflow_runs: [previous] };
+    return { ok: true, json: async () => data };
+  };
+  assert.equal((await decideScheduledBackup(env, { now: overnight, fetcher })).runBackup, false);
 });
