@@ -5095,7 +5095,27 @@
     ],
     "target": "Under 15 minutes end to end for ordinary changes; best-effort engineering objective, not a claim of universal GitHub/provider performance."
   },
-  "current_owner_background_admission_20261122": {"decision_id":"UX-RETURNING-SESSION-BACKGROUND-ADMISSION-20261122","status":"Locked owner supersession; development only","date":"2026-11-22","issue":3781,"owner_source":"Direct owner November 22 2026 request to open returning member's app immediately, run access check in background and revoke if required","approved":["Valid unexpired persisted Supabase session and previous same-owner server-admitted workspace may render saved coffees/history immediately while new server admission executes asynchronously","Read-only local preview until fresh server admission; no mutating, flushing, Community, Admin or cloud private reads before confirmation","On server denial immediately remove private UI and local cache; retain owner-bound unsynced outbox/receipts and revocation marker; periodically retry temporary network check failures"],"supersedes_only":["Previously required await fresh dic_session_status before painting locally saved same-owner admitted workspace on online returning launch"],"preserves":["Initial sign-in, invalid/expired session, pending/rejected/previously denied owner, cross-account and password-recovery gate; offline cached-use rules","Server checks of current Auth/admission, RLS/roles on every protected endpoint; no cached status authorizes cloud operations","Private notes/history/shots, account switching, durable unsynced work, Community and Log Shot to Rate to Recommendation","No publication without NEW explicit owner Publish, source-bound tests, certified READY candidate and a one-use release"]},
+  "current_owner_background_admission_20261122": {
+    "decision_id": "UX-RETURNING-SESSION-BACKGROUND-ADMISSION-20261122",
+    "status": "Locked owner supersession; development only",
+    "date": "2026-11-22",
+    "issue": 3781,
+    "owner_source": "Direct owner November 22 2026 request to open returning member's app immediately, run access check in background and revoke if required",
+    "approved": [
+      "Valid unexpired persisted Supabase session and previous same-owner server-admitted workspace may render saved coffees/history immediately while new server admission executes asynchronously",
+      "Read-only local preview until fresh server admission; no mutating, flushing, Community, Admin or cloud private reads before confirmation",
+      "On server denial immediately remove private UI and local cache; retain owner-bound unsynced outbox/receipts and revocation marker; periodically retry temporary network check failures"
+    ],
+    "supersedes_only": [
+      "Previously required await fresh dic_session_status before painting locally saved same-owner admitted workspace on online returning launch"
+    ],
+    "preserves": [
+      "Initial sign-in, invalid/expired session, pending/rejected/previously denied owner, cross-account and password-recovery gate; offline cached-use rules",
+      "Server checks of current Auth/admission, RLS/roles on every protected endpoint; no cached status authorizes cloud operations",
+      "Private notes/history/shots, account switching, durable unsynced work, Community and Log Shot to Rate to Recommendation",
+      "No publication without NEW explicit owner Publish, source-bound tests, certified READY candidate and a one-use release"
+    ]
+  },
   "UX-WALKTHROUGH-V6-20261209": {
     "status": "Locked; approved for development/readiness, not publication",
     "issue": 4001,
@@ -5143,6 +5163,6 @@
     "issue": 4015,
     "owner_source": "Owner December 16: move account history inline beneath account; get it ready to publish.",
     "decision": "Existing administrator-only member history opens directly beneath its selected account within the account list, with a single expanded account at a time. Clicking the same account collapses it; switching accounts replaces the prior history. Preserve independently paginated read-only coffee/shot history, exact member ownership checks, counts, ratings, linkage, search/reset/revocation, existing account actions, Auth, private notes, Community and offline data. No change to RPCs, schema, data or publication authority.",
-    "implementation_status": "TESTING; exact CI, frozen candidate and publisher parity required."
+    "implementation_status": "Frozen candidate certified; exact integrated approval and live publisher parity pending. No publication."
   }
 }
