@@ -164,9 +164,15 @@ export function renderAdminAccessPanel(access={},accountPage=null,memberHistory=
   const admin=row.admin===true,enabled=row.enabled===true;
   const expanded=memberHistoryId(row.id)&&memberHistory?.id===row.id;
   const counts=memberHistoryId(row.id)&&Object.hasOwn(memberCounts,row.id)?memberCounts[row.id]:null;
+  // A successfully loaded history page is newer than the aggregate request.
+  // Keep the selected row consistent with its exact current history totals.
+  const historyTotal=kind=>{
+   const page=expanded?memberHistory.pages?.[kind]:null;
+   return page&&page.member_id===row.id&&page.kind===kind&&!page.error&&Number.isSafeInteger(page.total)&&page.total>=0?page.total:undefined;
+  };
   return `<li class="admin-member-row admin-account-row">
    <div class="admin-member-main">${memberHistoryId(row.id)?'<button type="button" class="ghost compact admin-history-toggle" data-action="member-history-open" data-id="'+e(String(row.id))+'" aria-expanded="'+String(expanded)+'"'+(expanded?' aria-controls="admin-member-history"':'')+'><span class="admin-history-email">'+e(String(row.email||'Account email unavailable'))+'</span></button>':'<strong>'+e(String(row.email||'Account email unavailable'))+'</strong>'}
-    <p class="helper admin-member-counts">Saved Coffees: ${formatCount(counts?.saved_coffees)}<br>Logged Shots: ${formatCount(counts?.logged_shots)}</p>${!admin&&!enabled?'<p class="helper">Access removed · Personal history retained</p>':''}</div>
+    <p class="helper admin-member-counts">Saved Coffees: ${formatCount(historyTotal('coffees')??counts?.saved_coffees)}<br>Logged Shots: ${formatCount(historyTotal('shots')??counts?.logged_shots)}</p>${!admin&&!enabled?'<p class="helper">Access removed · Personal history retained</p>':''}</div>
    ${admin?'<span class="admin-protected">Protected</span>':`<div class="admin-member-actions"><button type="button" class="ghost compact" data-action="${enabled?'remove-member':'restore-member'}" data-id="${e(String(row.id||''))}">${enabled?'Remove Access':'Restore Access'}</button><button type="button" class="ghost compact admin-delete-action" data-action="delete-account" data-id="${e(String(row.id||''))}">Delete Account</button></div>`}
    ${expanded?renderAdminMemberHistory(memberHistory):''}
   </li>`;

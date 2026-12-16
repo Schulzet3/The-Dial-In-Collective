@@ -68,3 +68,14 @@ test('aggregate identity, completeness and numeric counts fail closed',()=>{
  assert.throws(()=>validateAdminMemberCounts({items:[]},[]));
  assert.throws(()=>validateAdminMemberCounts({items:[]},Array(51).fill(id)));
 });
+
+test('selected row uses its newer verified history total without mixing another member or unavailable page',()=>{
+ const members=[{id,email:'First',enabled:true},{id:other,email:'Second',enabled:true}];
+ const counts=validateAdminMemberCounts({items:[{member_id:id,saved_coffees:4,logged_shots:7},{member_id:other,saved_coffees:2,logged_shots:3}]},[id,other]);
+ const history={id,pages:{coffees:page('coffees',[],5),shots:{...page('shots',[],99),member_id:other}}};
+ const rows=renderAdminAccessPanel({members},null,history,counts).split('<li class="admin-member-row admin-account-row">');
+ assert.match(rows[1],/Saved Coffees: 5<br>Logged Shots: 7/);
+ assert.match(rows[2],/Saved Coffees: 2<br>Logged Shots: 3/);
+ const fallback=renderAdminAccessPanel({members},null,{id,pages:{coffees:{error:true},shots:page('shots',[],0)}},{});
+ assert.match(fallback,/Saved Coffees: —<br>Logged Shots: 0/);
+});
