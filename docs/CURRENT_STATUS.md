@@ -1,3 +1,7 @@
+## December 16 UTC — #4015 inline Admin account history (TESTING, no publication)
+
+Owner-authorized inline single-account disclosure. Source moves history under the selected account and toggles on repeated click; preserves existing #4008 permissions, independent paging and #4012 one-click approvals. Node and synthetic Chromium assertions added; exact merged CI, frozen candidate and actual publisher parity pending. No production, SQL or provider changes. [Scoped journal](workstreams/issue-4015.md).
+
 ## December 10 UTC — DIC-20261210-READY1-4012-01 DEPLOYED / terminal postflight VERIFIED
 
 DIC_PREFLIGHT_VERIFIED development_sha=41ec42017d80c47046bb59ac13168db6c047437f preflight_blob_sha=67e060f5f9542e4d786619ac700182ddc095e6d8

@@ -26,3 +26,22 @@ test('empty pages, errors and independent pagination are distinguishable',()=>{
  const html=renderAdminMemberHistory({id,pages:{coffees:page('coffees',[],75,50),shots:{error:true}}});
  assert.ok(html.includes('No saved coffees on this page'));assert.ok(html.includes('History unavailable'));assert.ok(html.includes('data-kind="coffees"'));assert.ok(!html.includes('data-kind="shots"'));
 });
+
+test('selected history is inline in exactly one account row and unlisted selections cannot render',()=>{
+ const members=[{id,email:'First',enabled:true},{id:other,email:'Second',enabled:false}];
+ const history={id,email:'First',pages:{coffees:page('coffees',[{id,owner_id:id,coffee_name:'Inline fixture'}]),shots:page('shots',[])}};
+ const html=renderAdminAccessPanel({members},null,history);
+ const rows=html.split('<li class="admin-member-row admin-account-row">');
+ assert.equal(rows.length,3);
+ assert.match(rows[1],/aria-expanded="true" aria-controls="admin-member-history"/);
+ assert.ok(rows[1].includes('data-member-id="'+id+'"'));
+ assert.ok(rows[1].includes('Inline fixture'));
+ assert.match(rows[2],/aria-expanded="false"/);
+ assert.ok(!rows[2].includes('admin-member-history'));
+ assert.equal((html.match(/id="admin-member-history"/g)||[]).length,1);
+ assert.ok(!renderAdminAccessPanel({members:[members[1]]},null,history).includes('id="admin-member-history"'));
+ assert.ok(!renderAdminAccessPanel({members}).includes('id="admin-member-history"'));
+ const switched=renderAdminAccessPanel({members},null,{id:other,email:'Second',pages:{}});
+ assert.ok(!switched.split('<li class="admin-member-row admin-account-row">')[1].includes('admin-member-history'));
+ assert.ok(switched.includes('data-member-id="'+other+'"'));
+});

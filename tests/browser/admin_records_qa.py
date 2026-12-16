@@ -226,6 +226,23 @@ with sync_playwright() as p:
     panel=page.locator('#admin-member-history')
     panel.get_by_text("History Coffee 1",exact=True).wait_for()
     panel.get_by_text("History Shot",exact=True).wait_for()
+    member_button=page.get_by_role("button",name="member@synthetic.invalid",exact=True)
+    other_button=page.get_by_role("button",name="other@synthetic.invalid",exact=True)
+    assert member_button.get_attribute("aria-expanded")=="true"
+    assert member_button.get_attribute("aria-controls")=="admin-member-history"
+    assert other_button.get_attribute("aria-expanded")=="false"
+    assert panel.evaluate("(node)=>node.parentElement.matches('.admin-account-row') && node.parentElement.querySelector('[data-action=member-history-open]').dataset.id===node.dataset.memberId && node.parentElement.nextElementSibling.matches('.admin-account-row')")
+    for width in (390,1280):
+      page.set_viewport_size({"width":width,"height":844})
+      assert panel.bounding_box()["y"] >= member_button.bounding_box()["y"]+member_button.bounding_box()["height"]-1
+      assert other_button.bounding_box()["y"] >= panel.bounding_box()["y"]+panel.bounding_box()["height"]-1
+      assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 8"),"Inline history overflows viewport"
+    member_button.press("Enter")
+    panel.wait_for(state="detached")
+    page.wait_for_function("document.activeElement?.dataset?.action==='member-history-open' && document.activeElement.getAttribute('aria-expanded')==='false' && !document.querySelector('#admin-refresh')?.disabled")
+    assert member_button.get_attribute("aria-controls") is None
+    member_button.press("Enter")
+    panel.get_by_text("History Shot",exact=True).wait_for()
     library_link=panel.locator('a[href^="#admin-member-library-"]')
     assert library_link.count()==1
     assert panel.locator(library_link.get_attribute('href')).count()==1
@@ -236,6 +253,10 @@ with sync_playwright() as p:
     page.get_by_role("button",name="other@synthetic.invalid",exact=True).click()
     panel.get_by_text("No saved coffees on this page.",exact=True).wait_for()
     assert "History Shot" not in panel.inner_text()
+    assert panel.count()==1
+    assert member_button.get_attribute("aria-expanded")=="false"
+    assert other_button.get_attribute("aria-expanded")=="true"
+    assert panel.evaluate("(node)=>node.parentElement.querySelector('[data-action=member-history-open]').dataset.id===node.dataset.memberId")
     panel.get_by_role("button",name="Close History").click()
     panel.wait_for(state="detached")
     page.get_by_role("button",name="member@synthetic.invalid",exact=True).click()

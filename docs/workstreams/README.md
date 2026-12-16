@@ -97,3 +97,5 @@ After the mandatory [PREFLIGHT](../ai/PREFLIGHT.md), the central [active work ch
 
 - [Issue #3987 persistent shot temperature and dialed-in grind](ops-shot-autofill-20261128.md) - DEPLOYED November29; separate manifest MIME postflight defect #3992 remains open.
 - [Issue #3992 manifest JSON Content-Type](issue-3992.md) - exact-path header repair TESTING; no new publication.
+
+- [Issue #4015 inline Admin account history](issue-4015.md) — owner-authorized development and nonpublishing READY preparation.

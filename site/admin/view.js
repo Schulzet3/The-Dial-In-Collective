@@ -134,7 +134,7 @@ export function renderAdminMemberHistory(history){
   const button=(label,offset,disabled)=>'<button type="button" class="ghost compact" data-action="member-history-page" data-kind="'+kind+'" data-offset="'+offset+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
   return '<h3>'+title+' ('+formatCount(page.total)+')</h3><ul class="admin-member-list">'+(items||'<li class="helper">No '+(kind==='coffees'?'saved coffees':'logged shots')+' on this page.</li>')+'</ul>'+((page.offset>0||page.offset+page.items.length<page.total)?'<div class="admin-pagination">'+button('Previous',Math.max(0,page.offset-50),page.offset===0)+button('Next',page.offset+50,page.offset+page.items.length>=page.total)+'</div>':'');
  };
- return '<section id="admin-member-history" class="admin-panel" tabindex="-1" aria-label="Member history"><h2>'+value(history.email||'Member')+' — History</h2><button type="button" class="ghost compact" data-action="member-history-close">Close History</button>'+list('coffees')+list('shots')+'</section>';
+ return '<section id="admin-member-history" class="admin-panel admin-inline-history" data-member-id="'+value(history.id)+'" tabindex="-1" aria-label="Member history"><h2>'+value(history.email||'Member')+' — History</h2><button type="button" class="ghost compact" data-action="member-history-close">Close History</button>'+list('coffees')+list('shots')+'</section>';
 }
 /** Strictly administrator-only member access projection. */
 export function renderAdminAccessPanel(access={},accountPage=null,memberHistory=null){
@@ -151,10 +151,12 @@ export function renderAdminAccessPanel(access={},accountPage=null,memberHistory=
   ?'<p class="helper" role="status">Complete account listing is temporarily unavailable. Showing '+e(String(members.length))+' most recent accounts.</p>':'';
  const memberRows=members.map(row=>{
   const admin=row.admin===true,enabled=row.enabled===true;
-  return `<li class="admin-member-row">
-   <div class="admin-member-main">${memberHistoryId(row.id)?'<button type="button" class="ghost compact" data-action="member-history-open" data-id="'+e(String(row.id))+'" aria-expanded="'+String(memberHistory?.id===row.id)+'">'+e(String(row.email||'Account email unavailable'))+'</button>':'<strong>'+e(String(row.email||'Account email unavailable'))+'</strong>'}
+  const expanded=memberHistoryId(row.id)&&memberHistory?.id===row.id;
+  return `<li class="admin-member-row admin-account-row">
+   <div class="admin-member-main">${memberHistoryId(row.id)?'<button type="button" class="ghost compact admin-history-toggle" data-action="member-history-open" data-id="'+e(String(row.id))+'" aria-expanded="'+String(expanded)+'"'+(expanded?' aria-controls="admin-member-history"':'')+'><span class="admin-history-email">'+e(String(row.email||'Account email unavailable'))+'</span></button>':'<strong>'+e(String(row.email||'Account email unavailable'))+'</strong>'}
     <p class="helper">${admin?'Administrator · Permanent access':enabled?'Active · No automatic expiration':'Access removed · Personal history retained'}</p></div>
    ${admin?'<span class="admin-protected">Protected</span>':`<div class="admin-member-actions"><button type="button" class="ghost compact" data-action="${enabled?'remove-member':'restore-member'}" data-id="${e(String(row.id||''))}">${enabled?'Remove Access':'Restore Access'}</button><button type="button" class="ghost compact admin-delete-action" data-action="delete-account" data-id="${e(String(row.id||''))}">Delete Account</button></div>`}
+   ${expanded?renderAdminMemberHistory(memberHistory):''}
   </li>`;
  }).join('');
  const unfinished=Array.isArray(access?.pending_deletions)?access.pending_deletions:[];
@@ -170,7 +172,6 @@ export function renderAdminAccessPanel(access={},accountPage=null,memberHistory=
   <p class="helper">No automatic account expiration. Remove or restore access without deleting saved shots and notes. Administrator accounts cannot be removed here.</p>
   <ul class="admin-member-list">${memberRows||'<li class="helper">No admitted members yet.</li>'}</ul>
   ${fallbackNotice}
-  ${renderAdminMemberHistory(memberHistory)}
   ${unfinishedHtml}
   ${hasAccountPage&&(offset>0||offset+members.length<total)?`<div class="admin-pagination"><span class="helper">${e(accountRange)}</span><button type="button" class="ghost compact" data-action="record-page" data-kind="accounts" data-offset="${Math.max(0,offset-50)}" ${offset===0?'disabled':''}>Previous</button><button type="button" class="ghost compact" data-action="record-page" data-kind="accounts" data-offset="${offset+50}" ${offset+members.length>=total?'disabled':''}>Next</button></div>`:''}
  </section>`;

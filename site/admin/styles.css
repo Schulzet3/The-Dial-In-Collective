@@ -126,3 +126,12 @@
 #admin-new-members .admin-member-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 #admin-new-members button:disabled{opacity:.58;cursor:not-allowed}
 @media(max-width:540px){#admin-new-members .admin-member-row{display:flex;flex-direction:column;align-items:stretch;gap:10px}}
+
+/* Account history stays in the selected list row, including on narrow screens. */
+.admin-account-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start}
+.admin-account-row .admin-history-toggle{display:inline-flex;align-items:center;gap:8px;text-align:left;white-space:normal;max-width:100%}
+.admin-history-email{min-width:0;overflow-wrap:anywhere}
+.admin-history-toggle::before{content:'';flex:none;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg)}
+.admin-history-toggle[aria-expanded="true"]::before{transform:rotate(45deg)}
+.admin-account-row>.admin-inline-history{grid-column:1/-1;width:100%;min-width:0;box-sizing:border-box;margin:0;overflow-wrap:anywhere}
+@media(max-width:520px){.admin-account-row{grid-template-columns:minmax(0,1fr)}}
