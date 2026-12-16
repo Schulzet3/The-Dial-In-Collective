@@ -1,3 +1,9 @@
+## December 16 UTC — #4017 Admin account counts and simplified history VERIFIED READY
+
+DIC_PREFLIGHT_VERIFIED development_sha=5a3277961c358faf8aa8b5a7190fce1ca1770dc4 preflight_blob_sha=67e060f5f9542e4d786619ac700182ddc095e6d8
+
+VERIFIED READY: repaired source 43e8b2b3cdc2c303584eea59a5ffa9acf63bcee8; exact candidate 45db51be432c0ef0955440f22712cbb5b89c4a8d, five native jobs SUCCESS (49913959295, 49913959644, 49913959391, 49913959533), actual publisher prepromotion 49914105349/153835002979 SUCCESS, integrated 5a3277961c358faf8aa8b5a7190fce1ca1770dc4 approval 49914705675/153837141610 SUCCESS, final live actual publisher parity 49914781632/153837413697 SUCCESS. Candidate 5415 Node + 4 security PASS, zero failures, six skipped; 107 isolated signed HTTP controls, SQL, lint, one build, Chromium Admin/mobile/desktop and 82 accessibility assertions PASS; cloud-specific lane NOT_APPLICABLE. Live Netlify existing deploy 6b22f0d33537f56da6012b60 current/ready, exact prior production bbbdc3ca58cfc35ccfe423f359a6dcdbac2ef8d8. Queue 478 DEPLOYED, 1 READY (#4017), 2 unfinished #33 scopes excluded. No production writes, grant or publication; no signed-in production or physical-device testing. See [#4017 journal](workstreams/issue-4017.md).
+
 ## December 16 UTC — #4017 Admin account counts and simplified history TESTING
 
 DIC_PREFLIGHT_VERIFIED development_sha=8cbdc6d2c2f318c2f4b0f64534feea6880dbca4c preflight_blob_sha=67e060f5f9542e4d786619ac700182ddc095e6d8
