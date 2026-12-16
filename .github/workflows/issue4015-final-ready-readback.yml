@@ -1,0 +1,37 @@
+name: Issue 4015 final live certified READY readback
+on:
+  push:
+    branches: [transfer/issue4015-certification]
+    paths: ['.github/workflows/issue4015-final-ready-readback.yml']
+permissions:
+  contents: read
+  actions: read
+  checks: read
+jobs:
+  final-ready-readback:
+    if: github.ref == 'refs/heads/transfer/issue4015-certification'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: 1df60a559b6b0c728923e248700fb6824c8b61f9
+          fetch-depth: 0
+          persist-credentials: true
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '22'
+      - name: Exact integrated approval evidence and actual publisher gates, read only
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = '1df60a559b6b0c728923e248700fb6824c8b61f9'
+          test "$(git rev-parse refs/remotes/origin/main)" = '1df60a559b6b0c728923e248700fb6824c8b61f9'
+          test "$(git rev-parse refs/remotes/origin/development/backend-foundation)" = '135fd597bd37a90635e3ed45ef4f4c8f423c9d99'
+          test "$(git rev-parse refs/remotes/origin/release/production)" = 'c683ba5da20ee4e69fced59ccea122aa547d7049'
+          test "$(git rev-parse refs/remotes/origin/release-candidates/ready3347-b34ca664ddc7274cd8b5)" = '195be15e1b9fb863bcb379e679acee32eeaa08b8'
+          test "$(git rev-parse '135fd597bd37a90635e3ed45ef4f4c8f423c9d99:docs/ai/PREFLIGHT.md')" = '67e060f5f9542e4d786619ac700182ddc095e6d8'
+          test "$(git rev-parse '135fd597bd37a90635e3ed45ef4f4c8f423c9d99:docs/RELEASE_QUEUE.json')" = '02f171147b520733649b15a8d5c16db10b7642c0'
+          test "$(git rev-parse '135fd597bd37a90635e3ed45ef4f4c8f423c9d99:docs/READY_BATCH_CERTIFICATION.json')" = '6cb129d89cc780dd29d5620f09cc136e48fe401f'
+          node scripts/release/verify-certified-ready-evidence.mjs '135fd597bd37a90635e3ed45ef4f4c8f423c9d99'
