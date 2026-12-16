@@ -23,3 +23,9 @@ Initial validate 49912228264/job153828255080 failed only obsolete visible "Admin
 DIC_PREFLIGHT_VERIFIED development_sha=43e8b2b3cdc2c303584eea59a5ffa9acf63bcee8 preflight_blob_sha=67e060f5f9542e4d786619ac700182ddc095e6d8
 
 Actual exact source 43e8b2b3cdc2c303584eea59a5ffa9acf63bcee8: validate 49912944335/job153830819322, approval 49912944300/job153830818172, cloud-tests 49912944392/job153830818465 and mobile-browser-qa 49912944392/job153830818808 SUCCESS. Node shards 2238+2026+2250 and 4 security assertions passed, zero failed, 6 skipped; targeted cloud lane NOT_APPLICABLE. Initial actual isolated SQL 49912228323/job153828255078 SUCCESS, 107 signed HTTP assertions; repaired source migration c82bcfa126833cbc350be2605a9fc3355722556e, SQL test 11cb87162aa28125ec7a3e04455a362a336e1003 and HTTP harness 64f61e7425abe5ef49b8cd9ab2849121a788e9dc identical to SQL-tested source. Earlier obsolete fixture failures repaired, not counted as PASS. Queue TESTING pending exact frozen candidate and actual publisher parity; no grant/deployment or production data changes.
+
+## Provisional nonpublishing candidate input (not live READY)
+
+DIC_PREFLIGHT_VERIFIED development_sha=de809e31c33ddbcdd4472610b7c1ec1d89f6d1c2 preflight_blob_sha=67e060f5f9542e4d786619ac700182ddc095e6d8
+
+Only provisional #4017 row selected for exact main planner; live queue remains TESTING until candidate five jobs and actual publisher parity. No grant or publication.
