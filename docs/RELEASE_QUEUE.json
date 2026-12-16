@@ -19405,7 +19405,7 @@
       "issue": 4015,
       "title": "Admin account history inline accordion",
       "state": "TESTING",
-      "merged_source_sha": null,
+      "merged_source_sha": "929dd1d2a4b52bf7bff3b5a54df030f5dfe2c290",
       "scope_paths": [
         "site/admin/view.js",
         "site/admin/main.js",
@@ -19416,11 +19416,15 @@
         "tests/browser/admin_records_qa.py"
       ],
       "tests": [
-        "Focused Node placement and existing Chromium regression extended; execution pending."
+        "Exact development push: approval 49886211727/153734755981, validate 49886211773/153734756564, cloud-tests 49886211733/153734755957, mobile-browser-qa 49886211733/153734756483 all completed SUCCESS. Full disjoint Node corpus 6511 PASS / 0 FAIL / 6 SKIP; separate 4 security PASS. Actual compiled build, transitive imports, Chromium at 390px and 1280px, inline exact selected account, exclusive toggle, keyboard/focus, independent paging, revocation, existing admin invitation, 82 accessibility assertions PASS. Source continuity, approval and coverage PASS. No production sign-in or physical-device testing."
       ],
-      "ci_runs": [],
+      "ci_runs": [
+        49886211727,
+        49886211773,
+        49886211733
+      ],
       "blockers": [
-        "Exact applicable development CI, frozen candidate five-job CI and actual publisher parity not yet verified."
+        "Frozen candidate five-job CI, actual publisher prepromotion and integrated parity remain pending."
       ],
       "owner_source": "Owner direct December 16, 2026: inline account history; get it ready to publish.",
       "notes": "Nonpublishing UI-only refinement; no Auth, SQL, member data, provider, or grant changes. Preserve #4008 and #4012 behavior and exclude both #33 unfinished scopes."
