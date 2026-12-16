@@ -1,3 +1,9 @@
+## December 16, 2026 — Owner-Locked Admin account counts and streamlined history (#4017)
+
+**ADMIN-MEMBER-COUNTS-20261216 (Locked).** For each visible admitted Admin account, replace the active/permanent-access status line with two stacked existing-style helper lines Saved Coffees: N and Logged Shots: N. Show actual exact account totals before expansion, consistent with the #4008 retained library and shot definition (including zero-shot/shared/hidden entries), one bounded administrator-only aggregate request per visible page, with unavailable counts distinct from zero. Preserve removed-access warning, protected label, remove/restore/delete and signup controls. Remove the repeated visible account name/history heading and Close History control; the existing accessible email accordion alone toggles selected history. Keep exact ownership, independent coffee/shot paging, Auth, private notes, data, Community and offline history. Development and nonpublishing readiness only; no release or hosted schema/data changes.
+
+---
+
 ## December 10, 2026 — Owner-Locked one-click signup approval (#4012)
 
 **ADMIN-ONE-CLICK-SIGNUP-APPROVAL-20261210 (Locked; development only).** Owner December 10, 2026 MST: remove the account-approval popup. One intentional Approve click for an email-verified pending signup immediately invokes the existing server-authorized exact-member review RPC with expected pending state, without a browser confirmation. Rejection still requires confirmation, remove/restore access and deletion protections unchanged. Preserve existing Auth, admission checks, pending-state concurrency, audit and notification behavior, member history, notes, Community and offline data. No publication authorization.

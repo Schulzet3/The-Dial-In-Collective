@@ -107,6 +107,23 @@ if(existsSync('supabase/migrations/20261210111301_dic_admin_member_history.sql')
   pass('Signed current admin reads exact '+kind+' without private notes');
  }
 }
+if(existsSync('supabase/migrations/20261216214034_dic_admin_member_counts.sql')){
+ const args={p_member_ids:[member,disabled]};
+ for(const who of ['member','forged','disabled','unadmitted'])await denied('Member counts denies '+who,'/rpc/dic_admin_member_counts',tokens[who],args);
+ await denied('Member counts denies anonymous','/rpc/dic_admin_member_counts',undefined,args);
+ const result=await rpc('dic_admin_member_counts',tokens.admin,args);
+ assert.equal(result.status,200);
+ assert.equal(result.data.items.length,2);
+ for(const member_id of args.p_member_ids){
+  const count=result.data.items.find(row=>row.member_id===member_id);
+  assert.deepEqual(Object.keys(count).sort(),['logged_shots','member_id','saved_coffees']);
+  for(const [kind,key] of [['coffees','saved_coffees'],['shots','logged_shots']]){
+   const page=await rpc('dic_admin_member_history',tokens.admin,{p_member_id:member_id,p_kind:kind,p_offset:0,p_limit:1});
+   assert.equal(page.status,200);assert.equal(count[key],page.data.total);
+  }
+ }
+ pass('Signed current admin reads exact aggregate-only member totals, including removed account');
+}
 // Issue #96: endpoints introduced after the owner's accepted October 20-21
 // two-account checks. Exercise real cryptographic JWTs in disposable PostgREST,
 // never reuse owner credentials or send protected data outside dic_ci.

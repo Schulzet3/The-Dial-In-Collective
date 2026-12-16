@@ -260,6 +260,10 @@ const sdk={
     members_total:fixtureRows.accounts.length,pending_deletions:[]}};
   if(name==='dic_admin_signup_requests')return {data:{items:structuredClone(fixtureRows.signup),
     total:fixtureRows.signup.length,offset:args.p_offset}};
+  if(name==='dic_admin_member_counts'){
+   if(!Array.isArray(args.p_member_ids)||args.p_member_ids.length!==2||!fixtureRows.accounts.every(row=>args.p_member_ids.includes(row.id)))throw Error('Unexpected count subjects');
+   return {data:{items:args.p_member_ids.map(member_id=>({member_id,saved_coffees:member_id===fixtureRows.accounts[0].id?2:0,logged_shots:member_id===fixtureRows.accounts[0].id?1:0}))}};
+  }
   if(name==='dic_admin_records'){
    const rows=fixtureRows[args.p_kind];
    if(!rows)throw Error('Unknown synthetic record kind');
@@ -277,7 +281,7 @@ globalThis.supabase={createClient:()=>sdk};
   page.locator('#admin-refresh').click();check(page.evaluate('requests.filter(x=>x==="dic_admin_dashboard").length')>=2,mode+': Admin Refresh remains read-only')
   page.wait_for_function("document.querySelector('#admin-refresh')?.disabled===false")
   check(page.locator('details.admin-disclosure:not([open])').count()==6,mode+': all admin sections collapsed initially')
-  check(page.evaluate("requests.filter(x=>x==='dic_admin_records'||x==='dic_admin_access_overview').length")==0,mode+': collapsed records are not fetched')
+  check(page.evaluate("requests.filter(x=>x==='dic_admin_records'||x==='dic_admin_access_overview'||x==='dic_admin_member_counts').length")==0,mode+': collapsed records are not fetched')
   check(page.locator('.admin-stats a strong').all_text_contents()==['1','1','3','1','1','1'],mode+': closed metrics use dashboard overview counts')
   for kind,total in [('pending',1),('conflicts',1),('approved',2),('shots',2)]:
    page.locator('#admin-'+kind+' summary.admin-disclosure-summary').click()
@@ -295,6 +299,7 @@ globalThis.supabase={createClient:()=>sdk};
   check(page.locator('#admin-approved .admin-queue-title strong').first.inner_text()=='tester@synthetic.invalid',mode+': record creator attribution is visible')
   check(page.locator('#admin-shots .admin-record-note').first.inner_text()=='Notes: Synthetic private note: sweet berry finish.',mode+': synthetic private shot notes are visible')
   check(page.locator('#admin-accounts .admin-member-row').count()==2 and page.get_by_role('button',name='Restore Access',exact=True).count()==1,mode+': complete accounts include the removed synthetic member')
+  check(page.locator('#admin-accounts .admin-member-counts').all_inner_texts()==['Saved Coffees: 2\nLogged Shots: 1','Saved Coffees: 0\nLogged Shots: 0'],mode+': aggregate counts visible for protected and removed accounts')
   check(page.locator('#admin-new-members .admin-member-row').count()==1 and page.get_by_text('waiting@synthetic.invalid').count()==1,mode+': pending signup request visible instead of codes')
   check(page.locator('#admin-invites').count()==0 and page.locator('.admin-attention-count').count()==1,mode+': invitation removed and attention badge present')
   check(page.locator('.admin-pagination').count()==0,mode+': complete short lists do not show misleading pagination')
@@ -318,7 +323,7 @@ globalThis.supabase={createClient:()=>sdk};
   check(shot_editor.locator('[name="notes"]').input_value()=='Synthetic private note: sweet berry finish.' and shot_editor.locator('[name="notes"]').is_editable(),mode+': shot editor retains the original synthetic private note')
   check(page.evaluate('document.documentElement.scrollWidth<=innerWidth'),mode+': populated mobile editors fit the viewport')
   shot(page,'14-admin-editors-mobile-'+mode)
-  check(all(name in ['dic_session_status','dic_admin_dashboard','dic_admin_access_overview','dic_admin_records','dic_admin_review_candidates','dic_admin_signup_requests'] for name in page.evaluate('requests')),mode+': visual editor inspection makes no mutation RPC')
+  check(all(name in ['dic_session_status','dic_admin_dashboard','dic_admin_access_overview','dic_admin_records','dic_admin_review_candidates','dic_admin_signup_requests','dic_admin_member_counts'] for name in page.evaluate('requests')),mode+': visual editor inspection makes no mutation RPC')
   page.close()
  for width in [320,375,390,768,1280]:
   page=boot(browser,'dark',width,1100)

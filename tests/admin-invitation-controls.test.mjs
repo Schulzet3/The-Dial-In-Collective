@@ -42,7 +42,11 @@ test('unverified accounts cannot be approved in UI; hostile emails are escaped',
 test('Admin member access, deletion choice and unfinished operations remain protected',()=>{
  const state={members,members_total:2,pending_deletions:[{id:'40000000-0000-4000-8000-000000000001',email:'deleted@fixture.invalid',phase:'prepared',community_mode:'keep'}]};
  const html=renderAdminAccessPanel(state);
- assert.match(html,/Administrator · Permanent access/);
+ const protectedRow=html.split('<li class="admin-member-row admin-account-row">').find(row=>row.includes('admin@fixture.invalid'));
+ assert.match(protectedRow,/class="admin-protected">Protected/);
+ assert.doesNotMatch(protectedRow,/data-action="(?:remove-member|restore-member|delete-account)"/);
+ assert.match(protectedRow,/Saved Coffees: —<br>Logged Shots: —/);
+ assert.doesNotMatch(html,/Administrator · Permanent access/);
  assert.match(html,/Member Access/);
  assert.match(html,/data-action="remove-member"/);
  assert.match(html,/data-action="delete-account"/);

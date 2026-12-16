@@ -33,6 +33,7 @@ const getAdminPushStatus=async()=> 'disabled';
 const e=value=>String(value??'').replace(/[&<>"']/g, ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 window.__allowed=true;
 window.__calls=[];
+window.__countsMode='ok';
 window.__audits=[];
 window.__confirmText='';
 window.confirm=text=>{window.__confirmText=String(text);return false;};
@@ -67,6 +68,11 @@ window.__sdk={
   }};
   if(name==='dic_admin_access_overview')return {data:{members:[],members_total:0,pending_deletions:[]}};
   if(name==='dic_admin_signup_requests')return {data:{items:[],total:0,offset:Number(args?.p_offset||0)}};
+  if(name==='dic_admin_member_counts'){
+   if(window.__countsMode==='error')return {error:{message:'Temporarily unavailable',code:'503'}};
+   if(window.__countsMode==='invalid')return {data:{items:[]}};
+   return {data:{items:args.p_member_ids.map(member_id=>({member_id,saved_coffees:member_id===MEMBER?51:0,logged_shots:member_id===MEMBER?1:0}))}};
+  }
   if(name==='dic_admin_member_history'){
    const own=args.p_member_id===MEMBER,kind=args.p_kind,owner=args.p_member_id;
    const all=kind==='coffees'?(own?Array.from({length:51},(_,i)=>({id:id(1000+i),owner_id:owner,coffee_name:'History Coffee '+(i+1),shot_count:0})):[]):(own?[{id:id(101),owner_id:owner,library_entry_id:id(1000),coffee_name:'History Shot',dose_g:18,yield_g:36,time_s:26}]:[]);
@@ -221,11 +227,35 @@ with sync_playwright() as p:
     page.screenshot(path=str(OUT/"admin_records_page2_desktop.png"),full_page=True)
 
     # Account drilldown: exact selected identity, independent paging, switch, close.
+    assert page.evaluate("!window.__calls.some(c=>c.name==='dic_admin_member_counts')")
     page.locator('details[data-admin-section="accounts"] summary').click()
+    page.get_by_text("Saved Coffees: 51",exact=False).wait_for()
+    rows=page.locator('#admin-accounts .admin-account-row')
+    assert rows.count()==2
+    assert rows.nth(0).locator('.admin-member-counts').inner_text()=="Saved Coffees: 51\nLogged Shots: 1"
+    assert rows.nth(1).locator('.admin-member-counts').inner_text()=="Saved Coffees: 0\nLogged Shots: 0"
+    assert "Active · No automatic expiration" not in rows.nth(0).inner_text()
+    assert "Access removed" in rows.nth(1).inner_text()
+    assert page.evaluate("window.__calls.filter(c=>c.name==='dic_admin_member_counts').length")==1
+    assert page.evaluate("!window.__calls.some(c=>c.name==='dic_admin_member_history')")
+    assert page.evaluate("window.__calls.find(c=>c.name==='dic_admin_member_counts').args.p_member_ids.length")==2
+    assert page.evaluate("getComputedStyle(document.querySelector('.admin-member-counts')).fontSize===getComputedStyle(document.querySelector('.admin-account-row:nth-child(2) .admin-member-main p:last-child')).fontSize")
+    for mode in ("error","invalid"):
+      page.evaluate("(mode)=>window.__countsMode=mode",mode)
+      page.get_by_role("button",name="Refresh",exact=True).click()
+      page.wait_for_function("document.querySelector('.admin-member-counts')?.textContent.includes('Saved Coffees: —') && !document.querySelector('#admin-refresh')?.disabled")
+      assert rows.nth(1).locator('.admin-member-counts').inner_text()=="Saved Coffees: —\nLogged Shots: —"
+    page.evaluate("window.__countsMode='ok'")
+    page.get_by_role("button",name="Refresh",exact=True).click()
+    page.get_by_text("Saved Coffees: 51",exact=False).wait_for()
     page.get_by_role("button",name="member@synthetic.invalid",exact=True).click()
     panel=page.locator('#admin-member-history')
     panel.get_by_text("History Coffee 1",exact=True).wait_for()
     panel.get_by_text("History Shot",exact=True).wait_for()
+    assert panel.locator('h2').count()==0
+    assert panel.get_by_role("button",name="Close History").count()==0
+    assert "member@synthetic.invalid" not in panel.inner_text()
+    assert panel.locator('h3').first.inner_text()=="Saved Coffees (51)"
     member_button=page.get_by_role("button",name="member@synthetic.invalid",exact=True)
     other_button=page.get_by_role("button",name="other@synthetic.invalid",exact=True)
     assert member_button.get_attribute("aria-expanded")=="true"
@@ -257,8 +287,14 @@ with sync_playwright() as p:
     assert member_button.get_attribute("aria-expanded")=="false"
     assert other_button.get_attribute("aria-expanded")=="true"
     assert panel.evaluate("(node)=>node.parentElement.querySelector('[data-action=member-history-open]').dataset.id===node.dataset.memberId")
-    panel.get_by_role("button",name="Close History").click()
+    other_button.click()
     panel.wait_for(state="detached")
+    page.locator('#admin-search-query').fill("other@synthetic.invalid")
+    page.get_by_role("button",name="Search",exact=True).click()
+    page.wait_for_function("document.querySelectorAll('#admin-accounts .admin-account-row').length===1 && document.querySelector('.admin-member-counts')?.textContent.includes('Saved Coffees: 0')")
+    assert page.evaluate("window.__calls.filter(c=>c.name==='dic_admin_member_counts').at(-1).args.p_member_ids.length")==1
+    page.get_by_role("button",name="Clear",exact=True).click()
+    page.get_by_text("Saved Coffees: 51",exact=False).wait_for()
     page.get_by_role("button",name="member@synthetic.invalid",exact=True).click()
     panel.get_by_text("History Shot",exact=True).wait_for()
     # Revoking a live session must remove the private document, not merely disable buttons.
@@ -268,6 +304,7 @@ with sync_playwright() as p:
     assert "Updated Fixture Coffee 55" not in page.locator('body').inner_text()
     assert "Amended synthetic private note" not in page.locator('body').inner_text()
     assert "History Shot" not in page.locator('body').inner_text()
+    assert "Saved Coffees:" not in page.locator('body').inner_text()
     assert not errors,errors
 
     # Denied at initial admission: never fetch detailed records or invite metadata.

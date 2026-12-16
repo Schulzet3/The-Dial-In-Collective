@@ -2,11 +2,45 @@
   "schema_version": 1,
   "authority": "OPS-AUTONOMOUS-BUILD-TEST-QUEUE-20261022",
   "published_base": {
-    "tested_source_sha": "8d9d91c3bfa81ee4c41317bb448561b2a98651c1",
-    "release_sha": "c683ba5da20ee4e69fced59ccea122aa547d7049",
-    "netlify_deploy_id": "6b1b0842b060a22a10b72197"
+    "tested_source_sha": "195be15e1b9fb863bcb379e679acee32eeaa08b8",
+    "release_sha": "bbbdc3ca58cfc35ccfe423f359a6dcdbac2ef8d8",
+    "netlify_deploy_id": "6b22f0d33537f56da6012b60"
   },
   "items": [
+    {
+      "id": "DIC-Q-4017-admin-account-counts",
+      "issue": 4017,
+      "title": "Admin per-account saved coffee and logged shot totals; simplified inline history",
+      "state": "READY",
+      "merged_source_sha": "43e8b2b3cdc2c303584eea59a5ffa9acf63bcee8",
+      "scope_paths": [
+        "site/admin/view.js",
+        "site/admin/main.js",
+        "supabase/migrations/20261216214034_dic_admin_member_counts.sql"
+      ],
+      "test_scope_paths": [
+        "tests/admin-member-history.test.mjs",
+        "tests/browser/admin_records_qa.py",
+        "supabase/tests/admin_member_history.sql",
+        "tests/qa/signed-http-acceptance.mjs",
+        "tests/browser/visual_review.py",
+        "tests/admin-invitation-controls.test.mjs"
+      ],
+      "tests": [
+        "Initial integrated SQL 49912228323 SUCCESS; admin_records_qa.py PASS; visual_review.py failed stale read-only RPC fixture; repaired exact mock/allowlist and pre-request bounded identity guard. Repaired source native CI pending.",
+        "Initial validate 49912228264 failed obsolete permanent-access label assertion; corrected to stronger protected-row checks and added exact expanded history count consistency regression. Repaired source CI pending.",
+        "Repaired exact development source 43e8b2b3: validate 49912944335/job153830819322, approval 49912944300/job153830818172, cloud-tests and mobile-browser-qa 49912944392/jobs153830818465,153830818808 SUCCESS. Actual Node 6518 passed, 0 failed, 6 skipped; isolated browser acceptances PASS. Initial SQL 49912228323/job153828255078 SUCCESS with 107 signed HTTP assertions; exact unchanged migration, SQL test and signed HTTP harness blobs verified at repaired source. Frozen candidate certification pending."
+      ],
+      "ci_runs": [
+        49912944335,
+        49912944300,
+        49912944392,
+        49912228323
+      ],
+      "blockers": [],
+      "owner_source": "December 16, 2026 owner approved the annotated account layout and instructed implementation and readiness, not publication.",
+      "notes": "Additive aggregate-only read-only migration source; preserve all data, administrator role/admission and account controls; exclude both unfinished #33 scopes."
+    },
     {
       "id": "DIC-Q-4012-one-click-signup-approval",
       "issue": 4012,
@@ -19404,7 +19438,7 @@
       "id": "DIC-Q-4015-admin-inline-member-history",
       "issue": 4015,
       "title": "Admin account history inline accordion",
-      "state": "READY",
+      "state": "DEPLOYED",
       "merged_source_sha": "929dd1d2a4b52bf7bff3b5a54df030f5dfe2c290",
       "scope_paths": [
         "site/admin/view.js",
@@ -19416,16 +19450,33 @@
         "tests/browser/admin_records_qa.py"
       ],
       "tests": [
-        "Exact development push: approval 49886211727/153734755981, validate 49886211773/153734756564, cloud-tests 49886211733/153734755957, mobile-browser-qa 49886211733/153734756483 all completed SUCCESS. Full disjoint Node corpus 6511 PASS / 0 FAIL / 6 SKIP; separate 4 security PASS. Actual compiled build, transitive imports, Chromium at 390px and 1280px, inline exact selected account, exclusive toggle, keyboard/focus, independent paging, revocation, existing admin invitation, 82 accessibility assertions PASS. Source continuity, approval and coverage PASS. No production sign-in or physical-device testing."
+        "Exact development push: approval 49886211727/153734755981, validate 49886211773/153734756564, cloud-tests 49886211733/153734755957, mobile-browser-qa 49886211733/153734756483 all completed SUCCESS. Full disjoint Node corpus 6511 PASS / 0 FAIL / 6 SKIP; separate 4 security PASS. Actual compiled build, transitive imports, Chromium at 390px and 1280px, inline exact selected account, exclusive toggle, keyboard/focus, independent paging, revocation, existing admin invitation, 82 accessibility assertions PASS. Source continuity, approval and coverage PASS. No production sign-in or physical-device testing.",
+        "Owner current Publish: DIC-20261216-READY1-4015-01 consumed exactly once at 20:13:01.834 UTC; production bbbdc3ca58cfc35ccfe423f359a6dcdbac2ef8d8; frozen candidate 195be15e1b9fb863bcb379e679acee32eeaa08b8; Netlify 6b22f0d33537f56da6012b60 READY/current exact SHA, published 2026-12-16T20:13:21.581Z. Request aee756ad1847255c5d5d7de90fc6049fa5f4146d; controller 49893971708/153762145742 SUCCESS, main acceptance 49893971918 and terminal observer 49894102842/153762606274 SUCCESS (duplicate validation SKIPPED). All five exact candidate jobs SUCCESS (5412 Node PASS/0 FAIL/6 SKIP, 4 security PASS, lint, one build, Chromium Admin, 82 accessibility and 101 isolated signed HTTP assertions PASS; cloud-specific lane NOT_APPLICABLE); actual publisher parity 49888364502 SUCCESS. All 15 non-doc root objects identical to tested candidate; only four expected control docs differ. Five provider function digests and monitored pre/post aggregate counts unchanged, zero secret scan matches; no production member or schema mutation. Main backup pin 49b8ccf9c923b07fe2706df8c4ee6f21c0e3cd65 verified, acceptance 49894299623 SUCCESS; read-only hosted smoke 49894299811/job153763305887 SUCCESS: primary and immutable deploy manifest HTTP 200 application/manifest+json, signed-out mobile 390x844 and desktop 1440x900 member/login, Admin/assets in four contexts; no credentials or writes. Recovery evidence 49878427425/artifact17038190938, private Drive delivery 49878725621, saved encrypted restore 49735911723 SUCCESS. No signed-in production or physical-device test; both unfinished #33 scopes excluded. One Git-connected build, no replay, new backup or additional grant."
       ],
       "ci_runs": [
         49886211727,
         49886211773,
-        49886211733
+        49886211733,
+        49887469409,
+        49887469463,
+        49887469318,
+        49887469506,
+        49888364502,
+        49893971708,
+        49893971918,
+        49894102842,
+        49894299623,
+        49894299811
       ],
       "blockers": [],
       "owner_source": "Owner direct December 16, 2026: inline account history; get it ready to publish.",
-      "notes": "Nonpublishing UI-only refinement; no Auth, SQL, member data, provider, or grant changes. Preserve #4008 and #4012 behavior and exclude both #33 unfinished scopes."
+      "notes": "Nonpublishing UI-only refinement; no Auth, SQL, member data, provider, or grant changes. Preserve #4008 and #4012 behavior and exclude both #33 unfinished scopes.\nOwner current Publish: DIC-20261216-READY1-4015-01 consumed exactly once at 20:13:01.834 UTC; production bbbdc3ca58cfc35ccfe423f359a6dcdbac2ef8d8; frozen candidate 195be15e1b9fb863bcb379e679acee32eeaa08b8; Netlify 6b22f0d33537f56da6012b60 READY/current exact SHA, published 2026-12-16T20:13:21.581Z. Request aee756ad1847255c5d5d7de90fc6049fa5f4146d; controller 49893971708/153762145742 SUCCESS, main acceptance 49893971918 and terminal observer 49894102842/153762606274 SUCCESS (duplicate validation SKIPPED). All five exact candidate jobs SUCCESS (5412 Node PASS/0 FAIL/6 SKIP, 4 security PASS, lint, one build, Chromium Admin, 82 accessibility and 101 isolated signed HTTP assertions PASS; cloud-specific lane NOT_APPLICABLE); actual publisher parity 49888364502 SUCCESS. All 15 non-doc root objects identical to tested candidate; only four expected control docs differ. Five provider function digests and monitored pre/post aggregate counts unchanged, zero secret scan matches; no production member or schema mutation. Main backup pin 49b8ccf9c923b07fe2706df8c4ee6f21c0e3cd65 verified, acceptance 49894299623 SUCCESS; read-only hosted smoke 49894299811/job153763305887 SUCCESS: primary and immutable deploy manifest HTTP 200 application/manifest+json, signed-out mobile 390x844 and desktop 1440x900 member/login, Admin/assets in four contexts; no credentials or writes. Recovery evidence 49878427425/artifact17038190938, private Drive delivery 49878725621, saved encrypted restore 49735911723 SUCCESS. No signed-in production or physical-device test; both unfinished #33 scopes excluded. One Git-connected build, no replay, new backup or additional grant.",
+      "production_deployed": true,
+      "delivered_release_sha": "bbbdc3ca58cfc35ccfe423f359a6dcdbac2ef8d8",
+      "delivered_netlify_deploy_id": "6b22f0d33537f56da6012b60",
+      "delivered_release_id": "DIC-20261216-READY1-4015-01",
+      "delivered_tested_source_sha": "195be15e1b9fb863bcb379e679acee32eeaa08b8",
+      "updated_at": "2026-12-16T20:13:21.581Z"
     }
   ],
   "history": [
@@ -23813,5 +23864,5 @@
     }
   ],
   "publication_policy": "SINGLE_EXPLICIT_OWNER_APPROVED_RELEASE_ONLY",
-  "updated_at": "2026-12-16T19:31:52Z"
+  "updated_at": "2026-12-16T21:50:26.130Z"
 }
