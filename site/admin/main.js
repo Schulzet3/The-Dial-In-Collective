@@ -3,7 +3,7 @@ import {secureOrigin,isAccessDenied} from '../cloud/client.js';
 import {e} from '../lib/ui.js';
 import {applyAppearance,readAppearance} from '../cloud/appearance.js';
 applyAppearance(readAppearance(),{remember:false});
-import {renderAdminDashboard,renderAdminDenied,renderAdminDeleteAccountPrompt,memberHistoryId,validateAdminMemberHistoryPage} from './view.js';
+import {renderAdminDashboard,renderAdminDenied,renderAdminDeleteAccountPrompt,memberHistoryId,validateAdminMemberHistoryPage,validateAdminMemberCounts} from './view.js';
 import {enableAdminPush,disableAdminPush,getAdminPushStatus} from './push.js';
 
 const root=document.querySelector('#admin-root');
@@ -108,6 +108,16 @@ async function start(){
       pending_deletions:nextAccess?.pending_deletions||[]
     }:nextAccess):null;
      signupRequests=nextSignups;
+     // One aggregate-only request for this exact visible page, never N+1 history reads.
+     // Errors and incomplete identities render unavailable, not misleading zero counts.
+     let memberCounts=Object.create(null);
+     const memberIds=loadAccess?accountRows().map(row=>row.id).filter(memberHistoryId):[];
+     if(memberIds.length){
+      try{
+       memberCounts=validateAdminMemberCounts(await adminRpc('dic_admin_member_counts',{p_member_ids:memberIds}),memberIds);
+      }catch(error){if(isAccessDenied(error))throw error;}
+     }
+     if(invalidated)return;
      const historyRequest=memberHistory;
      if(historyRequest&&loadAccess&&openSections.has('accounts')&&accountRows().some(row=>row.id===historyRequest.id)){
       const historyPages=await Promise.all(['coffees','shots'].map(async kind=>{try{const offset=historyRequest.offsets[kind];const data=await adminRpc('dic_admin_member_history',{p_member_id:historyRequest.id,p_kind:kind,p_offset:offset,p_limit:50});return [kind,validateAdminMemberHistoryPage(data,historyRequest.id,kind,offset)];}catch(error){if(isAccessDenied(error))throw error;return [kind,{error:true}];}}));
@@ -132,7 +142,7 @@ async function start(){
 
     pushStatus=await getAdminPushStatus().catch(()=> 'unknown');
     if(invalidated)return;
-    root.innerHTML=renderAdminDashboard(dashboard,access,null,mergeChoices,records,{openSections,openCoffeeGroups,searchText,comparisons,signupRequests,pushStatus,memberHistory});
+    root.innerHTML=renderAdminDashboard(dashboard,access,null,mergeChoices,records,{openSections,openCoffeeGroups,searchText,comparisons,signupRequests,pushStatus,memberHistory,memberCounts});
    }finally{if(trigger)trigger.disabled=false;}
   }
   function actionMessage(message){
@@ -278,12 +288,9 @@ async function start(){
     guarded(async()=>{
      const wasExpanded=memberHistory?.id===id;
      clearMemberHistory();
-     if(!wasExpanded)memberHistory={id,email:row.email,offsets:{coffees:0,shots:0},pages:{}};
+     if(!wasExpanded)memberHistory={id,offsets:{coffees:0,shots:0},pages:{}};
      await refresh();focusMemberHistoryButton(id);
     });return;
-   }
-   if(action==='member-history-close'){
-    guarded(async()=>{const id=memberHistory?.id;clearMemberHistory();await refresh();focusMemberHistoryButton(id);});return;
    }
    if(action==='member-history-page'){
     const kind=button.dataset.kind,offset=Number(button.dataset.offset);

@@ -8,6 +8,31 @@
   },
   "items": [
     {
+      "id": "DIC-Q-4017-admin-account-counts",
+      "issue": 4017,
+      "title": "Admin per-account saved coffee and logged shot totals; simplified inline history",
+      "state": "TESTING",
+      "merged_source_sha": null,
+      "scope_paths": [
+        "site/admin/view.js",
+        "site/admin/main.js",
+        "supabase/migrations/20261216214034_dic_admin_member_counts.sql"
+      ],
+      "test_scope_paths": [
+        "tests/admin-member-history.test.mjs",
+        "tests/browser/admin_records_qa.py",
+        "supabase/tests/admin_member_history.sql",
+        "tests/qa/signed-http-acceptance.mjs"
+      ],
+      "tests": [],
+      "ci_runs": [],
+      "blockers": [
+        "Exact source integration and applicable CI, frozen candidate five jobs and actual publisher parity pending."
+      ],
+      "owner_source": "December 16, 2026 owner approved the annotated account layout and instructed implementation and readiness, not publication.",
+      "notes": "Additive aggregate-only read-only migration source; preserve all data, administrator role/admission and account controls; exclude both unfinished #33 scopes."
+    },
+    {
       "id": "DIC-Q-4012-one-click-signup-approval",
       "issue": 4012,
       "title": "One-click verified signup approval without popup",
@@ -23830,5 +23855,5 @@
     }
   ],
   "publication_policy": "SINGLE_EXPLICIT_OWNER_APPROVED_RELEASE_ONLY",
-  "updated_at": "2026-12-16T20:15:00Z"
+  "updated_at": "2026-12-16T21:40:34Z"
 }

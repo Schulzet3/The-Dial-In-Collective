@@ -103,7 +103,7 @@ export function renderAdminDashboard(data={},access=null,_legacySlot=null,candid
  ${renderAdminRecordCollection('approved',records.approved||(options.openSections?.has('approved')?{loading:true}:{total:stats.verified_coffees}),{expanded:options.openSections?.has('approved')})}
  ${renderAdminRecordCollection('shots',records.shots||(options.openSections?.has('shots')?{loading:true}:{total:stats.shot_records}),{expanded:options.openSections?.has('shots'),openCoffeeGroups:options.openCoffeeGroups})}
  <section class="admin-panel admin-record-section" id="admin-new-members" tabindex="-1">${renderPendingSignups(options.signupRequests,stats.pending_accounts)}</section>
- <section class="admin-panel admin-record-section" id="admin-accounts" tabindex="-1">${adminDisclosure('Accounts','accounts',count('accounts',stats.active_accounts),access?renderAdminAccessPanel(access,records.accounts,options.memberHistory):'<p class="helper" role="status">'+(options.openSections?.has('accounts')?'Loading account records…':'Open to load account records.')+'</p>',{expanded:options.openSections?.has('accounts')})}</section>
+ <section class="admin-panel admin-record-section" id="admin-accounts" tabindex="-1">${adminDisclosure('Accounts','accounts',count('accounts',stats.active_accounts),access?renderAdminAccessPanel(access,records.accounts,options.memberHistory,options.memberCounts):'<p class="helper" role="status">'+(options.openSections?.has('accounts')?'Loading account records…':'Open to load account records.')+'</p>',{expanded:options.openSections?.has('accounts')})}</section>
  <section class="admin-panel admin-health" id="admin-infrastructure" tabindex="-1">${adminDisclosure('Infrastructure','infrastructure',null,'<p>Database status and access are checked on refresh. Verified backup freshness is managed separately in GitHub and private Google Drive; it is not reported as healthy without evidence.</p><p class="helper">Manual coffee review is administrator-only. A manually approved coffee is not mislabeled as independently source-verified. Account approval is administrator-only.</p>',{expanded:options.openSections?.has('infrastructure')})}</section>`;
 }
 
@@ -111,6 +111,17 @@ export const memberHistoryId=value=>typeof value==='string'&&/^[0-9a-f]{8}(?:-[0
 export function validateAdminMemberHistoryPage(page,id,kind,offset){
  if(!memberHistoryId(id)||!['coffees','shots'].includes(kind)||page?.member_id!==id||page.kind!==kind||page.offset!==offset||!Number.isSafeInteger(page.total)||page.total<0||!Array.isArray(page.items)||page.items.length>50||page.items.some(row=>row?.owner_id!==id||!memberHistoryId(row.id)))throw new Error('Member history could not be verified.');
  return page;
+}
+/** Validate only the exact requested, bounded account identities; unavailable is never zero. */
+export function validateAdminMemberCounts(data,ids){
+ if(!Array.isArray(ids)||ids.length<1||ids.length>50||ids.some(id=>!memberHistoryId(id))||new Set(ids).size!==ids.length||!Array.isArray(data?.items)||data.items.length!==ids.length)throw new Error('Member counts could not be verified.');
+ const expected=new Set(ids),counts=Object.create(null);
+ for(const row of data.items){
+  if(!expected.delete(row?.member_id)||Object.keys(row).length!==3||!Number.isSafeInteger(row.saved_coffees)||row.saved_coffees<0||!Number.isSafeInteger(row.logged_shots)||row.logged_shots<0)throw new Error('Member counts could not be verified.');
+  counts[row.member_id]={saved_coffees:row.saved_coffees,logged_shots:row.logged_shots};
+ }
+ if(expected.size)throw new Error('Member counts could not be verified.');
+ return counts;
 }
 export function renderAdminMemberHistory(history){
  if(!memberHistoryId(history?.id))return '';
@@ -134,10 +145,10 @@ export function renderAdminMemberHistory(history){
   const button=(label,offset,disabled)=>'<button type="button" class="ghost compact" data-action="member-history-page" data-kind="'+kind+'" data-offset="'+offset+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
   return '<h3>'+title+' ('+formatCount(page.total)+')</h3><ul class="admin-member-list">'+(items||'<li class="helper">No '+(kind==='coffees'?'saved coffees':'logged shots')+' on this page.</li>')+'</ul>'+((page.offset>0||page.offset+page.items.length<page.total)?'<div class="admin-pagination">'+button('Previous',Math.max(0,page.offset-50),page.offset===0)+button('Next',page.offset+50,page.offset+page.items.length>=page.total)+'</div>':'');
  };
- return '<section id="admin-member-history" class="admin-panel admin-inline-history" data-member-id="'+value(history.id)+'" tabindex="-1" aria-label="Member history"><h2>'+value(history.email||'Member')+' — History</h2><button type="button" class="ghost compact" data-action="member-history-close">Close History</button>'+list('coffees')+list('shots')+'</section>';
+ return '<section id="admin-member-history" class="admin-panel admin-inline-history" data-member-id="'+value(history.id)+'" tabindex="-1" aria-label="Member history">'+list('coffees')+list('shots')+'</section>';
 }
 /** Strictly administrator-only member access projection. */
-export function renderAdminAccessPanel(access={},accountPage=null,memberHistory=null){
+export function renderAdminAccessPanel(access={},accountPage=null,memberHistory=null,memberCounts={}){
  const hasAccountPage=Array.isArray(accountPage?.items)&&!accountPage?.error;
  const members=hasAccountPage?accountPage.items:Array.isArray(access?.members)?access.members:[];
  const offset=hasAccountPage&&Number.isSafeInteger(accountPage.offset)&&accountPage.offset>=0?accountPage.offset:0;
@@ -152,9 +163,10 @@ export function renderAdminAccessPanel(access={},accountPage=null,memberHistory=
  const memberRows=members.map(row=>{
   const admin=row.admin===true,enabled=row.enabled===true;
   const expanded=memberHistoryId(row.id)&&memberHistory?.id===row.id;
+  const counts=memberHistoryId(row.id)&&Object.hasOwn(memberCounts,row.id)?memberCounts[row.id]:null;
   return `<li class="admin-member-row admin-account-row">
    <div class="admin-member-main">${memberHistoryId(row.id)?'<button type="button" class="ghost compact admin-history-toggle" data-action="member-history-open" data-id="'+e(String(row.id))+'" aria-expanded="'+String(expanded)+'"'+(expanded?' aria-controls="admin-member-history"':'')+'><span class="admin-history-email">'+e(String(row.email||'Account email unavailable'))+'</span></button>':'<strong>'+e(String(row.email||'Account email unavailable'))+'</strong>'}
-    <p class="helper">${admin?'Administrator · Permanent access':enabled?'Active · No automatic expiration':'Access removed · Personal history retained'}</p></div>
+    <p class="helper admin-member-counts">Saved Coffees: ${formatCount(counts?.saved_coffees)}<br>Logged Shots: ${formatCount(counts?.logged_shots)}</p>${!admin&&!enabled?'<p class="helper">Access removed · Personal history retained</p>':''}</div>
    ${admin?'<span class="admin-protected">Protected</span>':`<div class="admin-member-actions"><button type="button" class="ghost compact" data-action="${enabled?'remove-member':'restore-member'}" data-id="${e(String(row.id||''))}">${enabled?'Remove Access':'Restore Access'}</button><button type="button" class="ghost compact admin-delete-action" data-action="delete-account" data-id="${e(String(row.id||''))}">Delete Account</button></div>`}
    ${expanded?renderAdminMemberHistory(memberHistory):''}
   </li>`;

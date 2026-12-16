@@ -1,3 +1,9 @@
+## December 16 UTC — #4017 Admin account counts and simplified history TESTING
+
+DIC_PREFLIGHT_VERIFIED development_sha=8cbdc6d2c2f318c2f4b0f64534feea6880dbca4c preflight_blob_sha=67e060f5f9542e4d786619ac700182ddc095e6d8
+
+Owner-authorized nonpublishing change; actual source and isolated regression tests submitted; exact integrated CI, frozen five jobs and actual publisher parity pending. See [#4017](workstreams/issue-4017.md). Preserve prior deployed #4015, protected account controls and both unfinished #33 scopes. No production changes.
+
 ## December 16 UTC — DIC-20261216-READY1-4015-01 DEPLOYED / terminal postflight VERIFIED
 
 DIC_PREFLIGHT_VERIFIED development_sha=24585a56b8c38c268f8d2443c5ca64b95e8506b9 preflight_blob_sha=67e060f5f9542e4d786619ac700182ddc095e6d8

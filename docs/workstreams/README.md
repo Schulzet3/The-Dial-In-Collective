@@ -1,5 +1,7 @@
 # Scoped GitHub Work Journals
 
+- [Issue #4017 Admin account counts and streamlined history](issue-4017.md) — owner-approved refinement; use live queue for readiness.
+
 - [Issue #4012 one-click signup approval](issue-4012.md) — owner request; TESTING, preserve separate release closeout.
 
 - [Issue #4010 public setup guide before account creation](issue-4010.md) — owner-authorized source and responsive acceptance; TESTING, no publication.

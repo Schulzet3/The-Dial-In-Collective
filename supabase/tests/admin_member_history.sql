@@ -78,6 +78,21 @@ begin
  data:=public.dic_admin_member_history(other_id,'coffees',0,50);
  if (data->>'total')::int<>1 or data->'items'->0->>'id'<>other_library::text or (data->'items'->0->>'shot_count')::int<>0 then raise exception 'Removed-member shared library history incorrect';end if;
  if (public.dic_admin_member_history(other_id,'shots',0,50)->>'total')::int<>0 then raise exception 'Foreign shot leaked';end if;
+ -- #4017 aggregate-only bounded exact identities, same definition as history.
+ if to_regprocedure('public.dic_admin_member_counts(uuid[])') is not null then
+  data:=public.dic_admin_member_counts(array[member_id,other_id]);
+  if jsonb_array_length(data->'items')<>2 or not exists(select 1 from jsonb_array_elements(data->'items') i where i=jsonb_build_object('member_id',member_id,'saved_coffees',2,'logged_shots',1))
+   or not exists(select 1 from jsonb_array_elements(data->'items') i where i=jsonb_build_object('member_id',other_id,'saved_coffees',1,'logged_shots',0)) then raise exception 'Exact active/removed member counts incorrect';end if;
+  if has_function_privilege('anon','public.dic_admin_member_counts(uuid[])','execute') or has_function_privilege('anon','private.dic_admin_member_counts(uuid[])','execute') then raise exception 'Anonymous counts grant';end if;
+  denied:=false;begin perform public.dic_admin_member_counts(array[member_id,member_id]);exception when invalid_parameter_value then denied:=true;end;
+  if not denied then raise exception 'Duplicate aggregate subjects accepted';end if;
+  denied:=false;begin perform public.dic_admin_member_counts(array_fill(member_id,array[51]));exception when invalid_parameter_value then denied:=true;end;
+  if not denied then raise exception 'Unbounded aggregate accepted';end if;
+  denied:=false;begin perform public.dic_admin_member_counts(array[member_id,gen_random_uuid()]);exception when invalid_parameter_value then denied:=true;end;
+  if not denied then raise exception 'Unknown aggregate subject accepted';end if;
+  denied:=false;begin perform public.dic_admin_member_counts(array[null::uuid]);exception when invalid_parameter_value then denied:=true;end;
+  if not denied then raise exception 'Null aggregate subject accepted';end if;
+ end if;
  denied:=false;begin perform public.dic_admin_member_history(member_id,'shots',0,51);exception when invalid_parameter_value then denied:=true;end;
  if not denied then raise exception 'Unbounded history page';end if;
  denied:=false;begin perform public.dic_admin_member_history(gen_random_uuid(),'shots',0,50);exception when invalid_parameter_value then denied:=true;end;
@@ -88,6 +103,12 @@ begin
  execute 'set local role authenticated';
  denied:=false;begin perform public.dic_admin_member_history(other_id,'coffees',0,50);exception when insufficient_privilege then denied:=true;end;
  if not denied then raise exception 'Non-admin history leaked';end if;
+ if to_regprocedure('public.dic_admin_member_counts(uuid[])') is not null then
+  denied:=false;begin perform public.dic_admin_member_counts(array[other_id]);exception when insufficient_privilege then denied:=true;end;
+  if not denied then raise exception 'Non-admin counts leaked';end if;
+  denied:=false;begin perform private.dic_admin_member_counts(array[other_id]);exception when insufficient_privilege then denied:=true;end;
+  if not denied then raise exception 'Private aggregate role bypass';end if;
+ end if;
  execute 'reset role';
  if (select count(*) from public.shots)<>before_count or (select to_jsonb(s) from public.shots s where id=shot_id)<>shot_before then raise exception 'History read mutated shots';end if;
 end;

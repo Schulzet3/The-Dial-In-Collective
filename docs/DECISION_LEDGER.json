@@ -5164,5 +5164,14 @@
     "owner_source": "Owner December 16: move account history inline beneath account; get it ready to publish.",
     "decision": "Existing administrator-only member history opens directly beneath its selected account within the account list, with a single expanded account at a time. Clicking the same account collapses it; switching accounts replaces the prior history. Preserve independently paginated read-only coffee/shot history, exact member ownership checks, counts, ratings, linkage, search/reset/revocation, existing account actions, Auth, private notes, Community and offline data. No change to RPCs, schema, data or publication authority.",
     "implementation_status": "VERIFIED READY; integrated approval 49888217213 and actual live publisher parity 49888364502 SUCCESS. No publication.\nDEPLOYED / terminal postflight VERIFIED: DIC-20261216-READY1-4015-01, production bbbdc3ca58cfc35ccfe423f359a6dcdbac2ef8d8, Netlify 6b22f0d33537f56da6012b60, controller 49893971708, hosted smoke 49894299811 SUCCESS. No change to Locked decision; one owner publication consumed."
+  },
+  "current_owner_admin_member_counts_20261216": {
+    "status": "Locked; development and readiness only",
+    "decision_id": "ADMIN-MEMBER-COUNTS-20261216",
+    "date": "2026-12-16",
+    "issue": 4017,
+    "owner_source": "December 16 owner approved account-count/streamlined-history preview and requested implementation and readiness.",
+    "decision": "For each visible admitted Admin account, replace the active/permanent-access status line with two stacked existing-style helper lines Saved Coffees: N and Logged Shots: N. Show actual exact account totals before expansion, consistent with the #4008 retained library and shot definition (including zero-shot/shared/hidden entries), one bounded administrator-only aggregate request per visible page, with unavailable counts distinct from zero. Preserve removed-access warning, protected label, remove/restore/delete and signup controls. Remove the repeated visible account name/history heading and Close History control; the existing accessible email accordion alone toggles selected history. Keep exact ownership, independent coffee/shot paging, Auth, private notes, data, Community and offline history. Development and nonpublishing readiness only; no release or hosted schema/data changes.",
+    "implementation_status": "TESTING; exact source and CI pending."
   }
 }
