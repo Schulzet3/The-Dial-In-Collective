@@ -2,16 +2,16 @@
   "schema_version": 1,
   "authority": "OPS-AUTONOMOUS-BUILD-TEST-QUEUE-20261022",
   "published_base": {
-    "tested_source_sha": "195be15e1b9fb863bcb379e679acee32eeaa08b8",
-    "release_sha": "bbbdc3ca58cfc35ccfe423f359a6dcdbac2ef8d8",
-    "netlify_deploy_id": "6b22f0d33537f56da6012b60"
+    "tested_source_sha": "45db51be432c0ef0955440f22712cbb5b89c4a8d",
+    "release_sha": "32c51c1912efe6749be350c49022179d78abd995",
+    "netlify_deploy_id": "6b23234dee3c3f7f09151f94"
   },
   "items": [
     {
       "id": "DIC-Q-4017-admin-account-counts",
       "issue": 4017,
       "title": "Admin per-account saved coffee and logged shot totals; simplified inline history",
-      "state": "READY",
+      "state": "DEPLOYED",
       "merged_source_sha": "43e8b2b3cdc2c303584eea59a5ffa9acf63bcee8",
       "scope_paths": [
         "site/admin/view.js",
@@ -29,17 +29,34 @@
       "tests": [
         "Initial integrated SQL 49912228323 SUCCESS; admin_records_qa.py PASS; visual_review.py failed stale read-only RPC fixture; repaired exact mock/allowlist and pre-request bounded identity guard. Repaired source native CI pending.",
         "Initial validate 49912228264 failed obsolete permanent-access label assertion; corrected to stronger protected-row checks and added exact expanded history count consistency regression. Repaired source CI pending.",
-        "Repaired exact development source 43e8b2b3: validate 49912944335/job153830819322, approval 49912944300/job153830818172, cloud-tests and mobile-browser-qa 49912944392/jobs153830818465,153830818808 SUCCESS. Actual Node 6518 passed, 0 failed, 6 skipped; isolated browser acceptances PASS. Initial SQL 49912228323/job153828255078 SUCCESS with 107 signed HTTP assertions; exact unchanged migration, SQL test and signed HTTP harness blobs verified at repaired source. Frozen candidate certification pending."
+        "Repaired exact development source 43e8b2b3: validate 49912944335/job153830819322, approval 49912944300/job153830818172, cloud-tests and mobile-browser-qa 49912944392/jobs153830818465,153830818808 SUCCESS. Actual Node 6518 passed, 0 failed, 6 skipped; isolated browser acceptances PASS. Initial SQL 49912228323/job153828255078 SUCCESS with 107 signed HTTP assertions; exact unchanged migration, SQL test and signed HTTP harness blobs verified at repaired source. Frozen candidate certification pending.",
+        "Owner current Publish: DIC-20261216-READY1-4017-01 consumed once at 23:48:24.158 UTC; candidate 45db51be432c0ef0955440f22712cbb5b89c4a8d; production 32c51c1912efe6749be350c49022179d78abd995; Netlify 6b23234dee3c3f7f09151f94 READY/current exact SHA, published 2026-12-16T23:48:43.135Z. Controller 49935077119, main acceptance 49935076959, terminal observer 49935196251 SUCCESS. Five frozen CI jobs and actual parity 49914781632 SUCCESS: 5415 Node PASS/0 FAIL/6 SKIP, 4 security PASS, lint/build, Chromium, 82 accessibility, 107 signed HTTP controls PASS; cloud-specific NOT_APPLICABLE. Additive aggregate-only migration source 20261216214034/provider 20261216234702 verified; guarded RPCs, grants and monitored aggregate data counts preserved. All 15 non-doc root objects and five function digests identical. Backup pin e78c45f2048eaebd2207054bb4deb6f616afb0d6, acceptance 49935421737 SUCCESS; hosted smoke 49935421860/153909536741 SUCCESS, primary and immutable deploy mobile/desktop manifest MIME, member/login, signed-out Admin/assets. Recovery evidence 49878427425, private Drive courier 49878725621, saved restore 49735911723 SUCCESS. No production signed-in/physical-device test, no row equality claim, both unfinished #33 scopes excluded; no replay or additional grant. Historical individual artifact endpoint unavailable; verified private Drive anchor retained."
       ],
       "ci_runs": [
         49912944335,
         49912944300,
         49912944392,
-        49912228323
+        49912228323,
+        49913959295,
+        49913959644,
+        49913959391,
+        49913959533,
+        49914781632,
+        49935077119,
+        49935076959,
+        49935196251,
+        49935421737,
+        49935421860
       ],
       "blockers": [],
       "owner_source": "December 16, 2026 owner approved the annotated account layout and instructed implementation and readiness, not publication.",
-      "notes": "Additive aggregate-only read-only migration source; preserve all data, administrator role/admission and account controls; exclude both unfinished #33 scopes."
+      "notes": "Additive aggregate-only read-only migration source; preserve all data, administrator role/admission and account controls; exclude both unfinished #33 scopes.\nOwner current Publish: DIC-20261216-READY1-4017-01 consumed once at 23:48:24.158 UTC; candidate 45db51be432c0ef0955440f22712cbb5b89c4a8d; production 32c51c1912efe6749be350c49022179d78abd995; Netlify 6b23234dee3c3f7f09151f94 READY/current exact SHA, published 2026-12-16T23:48:43.135Z. Controller 49935077119, main acceptance 49935076959, terminal observer 49935196251 SUCCESS. Five frozen CI jobs and actual parity 49914781632 SUCCESS: 5415 Node PASS/0 FAIL/6 SKIP, 4 security PASS, lint/build, Chromium, 82 accessibility, 107 signed HTTP controls PASS; cloud-specific NOT_APPLICABLE. Additive aggregate-only migration source 20261216214034/provider 20261216234702 verified; guarded RPCs, grants and monitored aggregate data counts preserved. All 15 non-doc root objects and five function digests identical. Backup pin e78c45f2048eaebd2207054bb4deb6f616afb0d6, acceptance 49935421737 SUCCESS; hosted smoke 49935421860/153909536741 SUCCESS, primary and immutable deploy mobile/desktop manifest MIME, member/login, signed-out Admin/assets. Recovery evidence 49878427425, private Drive courier 49878725621, saved restore 49735911723 SUCCESS. No production signed-in/physical-device test, no row equality claim, both unfinished #33 scopes excluded; no replay or additional grant. Historical individual artifact endpoint unavailable; verified private Drive anchor retained.",
+      "production_deployed": true,
+      "delivered_release_sha": "32c51c1912efe6749be350c49022179d78abd995",
+      "delivered_netlify_deploy_id": "6b23234dee3c3f7f09151f94",
+      "delivered_release_id": "DIC-20261216-READY1-4017-01",
+      "delivered_tested_source_sha": "45db51be432c0ef0955440f22712cbb5b89c4a8d",
+      "updated_at": "2026-12-16T23:48:43.135Z"
     },
     {
       "id": "DIC-Q-4012-one-click-signup-approval",
@@ -23864,5 +23881,5 @@
     }
   ],
   "publication_policy": "SINGLE_EXPLICIT_OWNER_APPROVED_RELEASE_ONLY",
-  "updated_at": "2026-12-16T21:50:26.130Z"
+  "updated_at": "2026-12-16T23:48:43.135Z"
 }
