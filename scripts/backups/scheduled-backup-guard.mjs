@@ -1,25 +1,39 @@
 // Fail open on GitHub API uncertainty: a second encrypted snapshot is safer than a missed backup.
-// This guard ONLY deduplicates scheduled UTC-day backups. Push/manual recovery stays unchanged.
+// This guard ONLY deduplicates scheduled 08:00-to-08:00 UTC backup cycles. Push/manual recovery stays unchanged.
 import { appendFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 
 const WORKFLOW = 'nightly-backup.yml';
+const HOUR_MS = 60 * 60 * 1000;
+const DAY_MS = 24 * HOUR_MS;
+
+// Keep the existing 08:00 UTC anchor but cover every instant, including delayed
+// scheduled runs after midnight. The start is inclusive and the end exclusive.
+export function backupCycle(now) {
+  const date = new Date(now.getTime() - 8 * HOUR_MS).toISOString().slice(0, 10);
+  const start = `${date}T08:00:00Z`;
+  const end = new Date(Date.parse(start) + DAY_MS).toISOString().replace('.000Z', 'Z');
+  return { date, start, end };
+}
 
 export function sameDayScheduledRun(run, date, currentRunId) {
+  // date is the UTC date on which this backup cycle starts.
+  const start = Date.parse(`${date}T08:00:00Z`);
+  const created = typeof run?.created_at === 'string' ? Date.parse(run.created_at) : NaN;
   return run && run.event === 'schedule' && run.head_branch === 'main' &&
     run.conclusion === 'success' && String(run.id) !== String(currentRunId) &&
-    typeof run.created_at === 'string' && run.created_at >= `${date}T08:00:00Z` &&
-    run.created_at <= `${date}T23:59:59Z`;
+    Number.isFinite(created) && created >= start && created < start + DAY_MS;
 }
 
 export async function findCompletedBackup({ repository, token, currentRunId, now = new Date(), fetcher = fetch, diagnostic = () => {} }) {
   if (!/^[-\w]+\/[-\w.]+$/.test(repository) || !token || !/^\d+$/.test(String(currentRunId))) {
     throw new Error('Missing or invalid GitHub schedule-guard inputs');
   }
-  const date = now.toISOString().slice(0, 10);
+  const { date, start, end } = backupCycle(now);
+  diagnostic(`DIC backup guard UTC cycle: ${start} to ${end} (end exclusive)`);
   const search = new URLSearchParams({
     event: 'schedule', branch: 'main', status: 'success',
-    created: `${date}T08:00:00Z..${date}T23:59:59Z`, per_page: '100',
+    created: `${start}..${end}`, per_page: '100',
   });
   const headers = {
     Authorization: `Bearer ${token}`,
@@ -39,7 +53,7 @@ export async function findCompletedBackup({ repository, token, currentRunId, now
     }
     // An unfiltered page can include older runs and more than 100 total results.
     // A positive match is sufficient; absence on that page never proves a backup exists.
-    const candidates = listing.workflow_runs.filter(run => sameDayScheduledRun(run, date, currentRunId));
+    const candidates = listing.workflow_runs.filter(run => sameDayScheduledRun(run, date, currentRunId) && Date.parse(run.created_at) <= now.getTime());
     diagnostic(`DIC backup guard ${filtered ? 'filtered' : 'unfiltered'} lookup: ${listing.workflow_runs.length} runs, ${candidates.length} eligible`);
     for (const run of candidates) {
       // A skipped fallback has conclusion=success but NO ciphertext artifact.
@@ -79,7 +93,7 @@ export async function decideScheduledBackup(env, { fetcher = fetch, now = new Da
       repository: env.GITHUB_REPOSITORY, token: env.GH_TOKEN,
       currentRunId: env.GITHUB_RUN_ID, now, fetcher, diagnostic,
     });
-    if (existing) return { runBackup: false, reason: `Already encrypted successfully today: run ${existing.runId}, artifact ${existing.artifactId}` };
+    if (existing) return { runBackup: false, reason: `Already encrypted successfully in this UTC backup cycle: run ${existing.runId}, artifact ${existing.artifactId}` };
     return { runBackup: true, reason: 'No completed scheduled ciphertext artifact in this UTC backup window' };
   } catch (error) {
     return { runBackup: true, reason: `Cannot prove a prior completed backup; fail open (${error.message})` };
