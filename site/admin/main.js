@@ -22,7 +22,14 @@ async function start(){
  let records={};
  let access=null;
  let memberHistory=null;
- const clearMemberHistory=()=>{memberHistory=null;root.querySelector('#admin-member-history')?.remove?.();};
+ const focusMemberHistoryButton=id=>Array.from(root.querySelectorAll('[data-action="member-history-open"]')).find(node=>node.dataset.id===id)?.focus?.();
+ const clearMemberHistory=()=>{
+  memberHistory=null;
+  const expanded=root.querySelector('[data-action="member-history-open"][aria-expanded="true"]');
+  expanded?.setAttribute('aria-expanded','false');
+  expanded?.removeAttribute('aria-controls');
+  root.querySelector('#admin-member-history')?.remove?.();
+ };
  const accountRows=()=>Array.isArray(records.accounts?.items)&&!records.accounts.error?records.accounts.items:(access?.members||[]);
  let signupRequests=null,signupOffset=0,lastAttentionCount=null;
  let pushStatus='unknown';
@@ -268,15 +275,20 @@ async function start(){
    if(action==='member-history-open'){
     const id=button.dataset.id,row=accountRows().find(item=>item.id===id);
     if(!memberHistoryId(id)||!row||!openSections.has('accounts'))return;
-    guarded(async()=>{clearMemberHistory();memberHistory={id,email:row.email,offsets:{coffees:0,shots:0},pages:{}};await refresh();root.querySelector('#admin-member-history')?.focus?.();});return;
+    guarded(async()=>{
+     const wasExpanded=memberHistory?.id===id;
+     clearMemberHistory();
+     if(!wasExpanded)memberHistory={id,email:row.email,offsets:{coffees:0,shots:0},pages:{}};
+     await refresh();focusMemberHistoryButton(id);
+    });return;
    }
    if(action==='member-history-close'){
-    guarded(async()=>{const id=memberHistory?.id;clearMemberHistory();await refresh();Array.from(root.querySelectorAll('[data-action="member-history-open"]')).find(node=>node.dataset.id===id)?.focus?.();});return;
+    guarded(async()=>{const id=memberHistory?.id;clearMemberHistory();await refresh();focusMemberHistoryButton(id);});return;
    }
    if(action==='member-history-page'){
     const kind=button.dataset.kind,offset=Number(button.dataset.offset);
     if(!memberHistory||!['coffees','shots'].includes(kind)||!Number.isSafeInteger(offset)||offset<0||offset>1000000)return;
-    guarded(async()=>{memberHistory={...memberHistory,offsets:{...memberHistory.offsets,[kind]:offset},pages:{}};root.querySelector('#admin-member-history')?.remove?.();await refresh();root.querySelector('#admin-member-history')?.focus?.();});return;
+    guarded(async()=>{memberHistory={...memberHistory,offsets:{...memberHistory.offsets,[kind]:offset},pages:{}};await refresh();root.querySelector('#admin-member-history')?.focus?.({preventScroll:true});});return;
    }
    if(action==='record-page'){
     const kind=button.dataset.kind,offset=Number(button.dataset.offset);

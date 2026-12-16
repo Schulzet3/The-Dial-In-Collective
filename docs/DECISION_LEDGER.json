@@ -6,7 +6,7 @@
     "issue": 4012,
     "owner_source": "Owner December 10, 2026 MST: remove the account-approval popup.",
     "decision": "One intentional Approve click for an email-verified pending signup immediately invokes the existing server-authorized exact-member review RPC with expected pending state, without a browser confirmation. Rejection still requires confirmation, remove/restore access and deletion protections unchanged. Preserve existing Auth, admission checks, pending-state concurrency, audit and notification behavior, member history, notes, Community and offline data. No publication authorization.",
-    "implementation_status": "TESTING; exact CI and certification pending."
+    "implementation_status": "Merged; five exact candidate CI checks and actual publisher prepromotion parity PASS; integrated approval and final live parity pending."
   },
   "current_owner_admin_member_history_20261210": {
     "status": "Locked",
@@ -5135,5 +5135,14 @@
     "date": "2026-12-10",
     "owner_source": "Owner December 10, 2026: add a link to the setup guide on the website home screen before account creation so visitors can view the video and guide before deciding to sign up.",
     "decision": "On the signed-out home/sign-in screen, expose an optional View Setup Guide & Video control before Create An Account. It opens the existing fixed Getting Started guide with the approved V6 native video, no account required; closing returns to the unchanged sign-in screen. Preserve existing welcome and Settings help, email verification, administrator admission, private workspace, data and release gates. No public member data, authentication bypass, media replacement or publication authorized."
+  },
+  "current_owner_admin_inline_member_history_20261216": {
+    "status": "Locked; development and readiness only",
+    "decision_id": "ADMIN-INLINE-MEMBER-HISTORY-20261216",
+    "date": "2026-12-16",
+    "issue": 4015,
+    "owner_source": "Owner December 16: move account history inline beneath account; get it ready to publish.",
+    "decision": "Existing administrator-only member history opens directly beneath its selected account within the account list, with a single expanded account at a time. Clicking the same account collapses it; switching accounts replaces the prior history. Preserve independently paginated read-only coffee/shot history, exact member ownership checks, counts, ratings, linkage, search/reset/revocation, existing account actions, Auth, private notes, Community and offline data. No change to RPCs, schema, data or publication authority.",
+    "implementation_status": "TESTING; exact CI, frozen candidate and publisher parity required."
   }
 }
