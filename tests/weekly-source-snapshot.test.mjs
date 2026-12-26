@@ -15,6 +15,7 @@ function check(source){
   assert.match(jobs[name],/^    needs: resolve-source$/m,name+' dependency missing');
   assert.match(jobs[name],/ref: \$\{\{ needs\.resolve-source\.outputs\.sha \}\}/,name+' not pinned');
  }
+ assert.match(jobs['node-build'],/ref: \$\{\{ needs\.resolve-source\.outputs\.sha \}\}\n(?:[^\n]*\n)*?          fetch-depth: 0\n/,'node-build must fetch full Git history for source-bound release fixtures');
  assert.equal((source.match(/persist-credentials: false/g)||[]).length,4);
  assert.match(source,/cron: '0 8 \* \* 0'/);
  assert.match(source,/permissions:\n  contents: read\n/);
@@ -27,3 +28,6 @@ test('missing source dependency fails',()=>assert.throws(()=>check(workflow.repl
 test('broken source output binding fails',()=>assert.throws(()=>check(workflow.replace('steps.source.outputs.sha','steps.wrong.outputs.sha'))));
 test('permission escalation fails',()=>assert.throws(()=>check(workflow.replace('contents: read','contents: write'))));
 test('lost offline coverage fails',()=>assert.throws(()=>check(workflow.replace('pwa_offline_qa.py','removed.py')),/lost regression/));
+
+test('shallow Node checkout cannot certify historical release fixtures',()=>assert.throws(()=>check(workflow.replace('          fetch-depth: 0\n','')), /must fetch full Git history/));
+test('depth-one Node checkout cannot certify historical release fixtures',()=>assert.throws(()=>check(workflow.replace('fetch-depth: 0','fetch-depth: 1')), /must fetch full Git history/));
